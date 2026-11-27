@@ -303,7 +303,7 @@ sequenceDiagram
     C->>R: interpolate a display state
 ```
 
-A field's meaning depends on the kind of message carrying it. In [Lesson 9.1's move north](/pages/6/01/#client-and-server), `(10, 14)` in the request is a desired destination, an **intent**; the same `(10, 14)` in the server's reply is an accepted position. An **acknowledgment** confirms that a command arrived or was applied. A **snapshot** reports enough state to stand alone, while a **delta** reports only changes from an identified earlier state, its **baseline**. Equal-looking bytes can have different authority.
+A field's meaning depends on the kind of message carrying it. In [Lesson 9.1's move north](/pages/6/01/#client-and-server), a request that asked for `(10, 14)` would state a desired destination, an **intent**; the same `(10, 14)` in the server's reply is an accepted position. An **acknowledgment** confirms that a command arrived or was applied. A **snapshot** reports enough state to stand alone, while a **delta** reports only changes from an identified earlier state, its **baseline**. Equal-looking bytes can have different authority.
 
 Several similar-looking states can therefore coexist:
 
@@ -332,7 +332,7 @@ whose own timestamps refer to different moments. Protocols commonly carry:
 - a bit mask acknowledging several earlier packets;
 - a baseline ID telling which snapshot a delta modifies.
 
-Sequence numbers often wrap. For an unsigned `N`-bit counter, comparisons must
+Sequence numbers often wrap around: after the largest value, the counter returns to 0. For an unsigned `N`-bit counter, comparisons must
 use modular arithmetic and accept only a bounded forward window, not a plain
 `incoming > current` test.
 
@@ -366,4 +366,4 @@ Applying a delta to the wrong baseline may parse perfectly and still create
 nonsense. Robust tooling keeps the baseline ID with the bytes, refuses missing
 dependencies, and bounds how long incomplete state may wait.
 
-The live bot in Lesson 8.5 returns to the simpler Wesnoth lobby conversation. It uses the same separation between framed bytes, decoded messages, and legal session actions that replay made visible.
+The live bot in Lesson 9.6 returns to the simpler Wesnoth lobby conversation. It uses the same separation between framed bytes, decoded messages, and legal session actions that replay made visible.
