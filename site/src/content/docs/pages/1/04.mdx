@@ -24,7 +24,7 @@ program uses before we try to find them in a running game.
 
 Call the two players in this lesson Ada and Bo. Ada starts with 100 gold
 and Bo with 40. The short Rust fragments each explain one idea, and the
-next lesson runs a separate complete program. Here we will also compare
+next lesson runs a separate complete program. This lesson also covers
 program logic, collections, and ways to organize code.
 
 ## Data, values, and types
@@ -32,7 +32,9 @@ program logic, collections, and ways to organize code.
 **Data** is information stored or sent as bytes. A **value** is what those
 bytes mean when interpreted, and a **type** tells the program how to
 interpret and use them. For example, the four bytes `50 00 00 00` can
-represent the number 80 when read as a little-endian `u32`. We will work
+represent the number 80 when read as a little-endian `u32`. The bytes are
+written in hexadecimal (Lesson 1.2), so `50` is 5 × 16 + 0 = 80, and little-endian
+means the lowest byte comes first. We will work
 through the byte order in Lesson 1.8. For now, notice that “four bytes”
 and “80 health” describe different levels of the same information.
 
@@ -107,8 +109,8 @@ observation into an experiment.
 ## An algorithm is a repeatable procedure
 
 What if gold is only 10 and the cost is 25? A purchase should not be
-allowed. Because `u32` cannot represent a negative number, blindly
-subtracting would also be the wrong operation. We need the branch from
+allowed. Because `u32` cannot represent a negative number, 10 − 25 (which would be −15) has no valid result, so blindly
+subtracting would also be wrong. We need the branch from
 Lesson 1.2:
 
 ```rust
@@ -137,8 +139,8 @@ This gives us a repeatable **algorithm**, meaning a procedure with
 ordered steps: read the current gold, compare it with the cost, and
 subtract only if the player can pay. The same procedure works for 100 gold
 and for 10 gold. An algorithm is the plan; Rust code is one exact way to
-express it. Its three building blocks are already visible here: do steps
-in **sequence**, use `if` to **select** a path, and later use a loop to
+express it. Two of its three building blocks are already visible here: do steps
+in **sequence** and use `if` to **select** a path. The third, a loop, will
 **repeat** work for several players.
 
 <PredictReveal
@@ -213,8 +215,8 @@ variable by themselves; the caller must store the returned value:
 gold = spend_if_possible(gold, cost);
 ```
 
-This simple result does not tell the caller whether a purchase happened
-when the cost is zero. A later lesson introduces types that can
+This simple result does not always tell the caller whether a purchase
+happened: with a cost of zero, the returned gold equals the original gold, just as it does when the purchase is rejected. A later lesson introduces types that can
 represent success or failure explicitly. We only need the resulting
 gold amount here.
 
@@ -226,13 +228,14 @@ variable. `cost` stays fixed during the calculation. Input, output, and
 mutable are therefore overlapping descriptions, not three separate kinds
 of variable. They answer “where does the value flow?” and “may it change?”
 
-Two other descriptions concern where a name is usable and how long its
-storage exists. A **local** name belongs to a scope such as one function.
+Two other descriptions concern where a name can be used and how long its
+storage exists. A **local** name can be used only inside the part of the program
+where it is declared, such as one function (its scope).
 People often use **global** for a name available outside a single function,
-although the language's visibility controls which code can use it. A Rust **static** item has storage for the entire program run. That
-storage duration does not by itself mean its contents can never change;
-Rust separately checks how code obtains shared or editable access; a long
-lifetime does not grant permission to mutate. See the
+although the language's visibility rules control which code can use it. A Rust **static** item has storage for the entire program run. Living that long
+says nothing about whether its contents can change: Rust separately checks how code
+gets shared or editable access to it.
+See the
 [Rust Reference's static-item explanation](https://doc.rust-lang.org/reference/items/static-items.html)
 for the complete access requirements. Our purchase calculation needs only its supplied
 inputs, so it does not need a shared global gold value.
@@ -242,10 +245,10 @@ inputs, so it does not need a shared global gold value.
 ## Check affordability at the price boundary
 
 The ordinary 100-gold purchase is a useful **baseline case**, sometimes
-informally called a base case. In recursive algorithms, “base case” has a more
-specific meaning: a case solved directly without another recursive call.
-For this affordability check, we are checking ordinary and unusual inputs. It is not
-enough to check only that example. An **edge case** exercises an unusual
+informally called a base case. In recursion, where a function calls itself, “base case” has a more
+specific meaning: the case solved directly, without another such call.
+Checking only the ordinary purchase is not
+enough, so we also try unusual inputs. An **edge case** exercises an unusual
 end of the allowed range, such as having zero gold. A **boundary case**
 checks where a decision changes: just below, exactly at, and just above
 the price. A **corner case** combines unusual conditions, such as zero
@@ -360,8 +363,8 @@ questions. We will compare other useful collections after tracing this array.
 
 ## Trace the two-player result
 
-The function, record, and loop fragments above show
-both outcomes without seeing a longer program yet:
+The function, record, and loop fragments above give both players'
+results without needing a longer program:
 
 | Player | Gold before | Cost | Gold after | Health afterward |
 | --- | ---: | ---: | ---: | --- |
@@ -406,8 +409,9 @@ on that pass. Follow the stored gold, not just the prices:
 | 2 | 90 | 75 ≥ 90 is false | remains 75 |
 | 3 | 10 | 75 ≥ 10 is true | 75 → 65 |
 
-The final gold is 65. Order matters: if the 90-gold purchase came first,
-it could succeed while the later 25-gold purchase would fail. This is why
+The final gold is 65 (100 − 25 − 10). Order matters: if the 90-gold purchase came first,
+it would succeed (100 − 90 = 10 gold left), and the later 25-gold purchase
+would fail (10 ≥ 25 is false). This is why
 reading unfamiliar logic means finding both **which** steps can run and
 **when** they run. A `while` loop also repeats, but it keeps going while
 its condition remains true; the `for` loop here has a known collection
@@ -446,9 +450,10 @@ let mut recent_gold = vec![100, 75];
 recent_gold.push(65);
 ```
 
-The values are now 100, 75, and 65. A hash map instead looks up a value by
-key, and a queue takes waiting items in arrival order. `T` in `Vec<T>` names
-the stored item type. A grid groups rows and columns; a graph records
+The values are now 100, 75, and 65. This vector's type is written `Vec<T>`,
+where `T` names the stored item type. A hash map instead looks up a value by
+key, and a queue takes waiting items in arrival order.
+A grid groups rows and columns; a graph records
 connections. The operation you need determines the useful arrangement.
 [Lesson 3.3 compares these choices](/pages/1/14/#choose-a-collection-for-the-question)
 with the full table and decision diagram before its bounded byte examples.

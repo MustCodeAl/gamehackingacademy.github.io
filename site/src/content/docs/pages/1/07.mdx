@@ -91,7 +91,7 @@ adding debuggers, games, or course code to the problem.
 ## Install the 32-bit Windows target
 
 The specific Wesnoth, AssaultCube, Urban Terror, Wyrmsun, and Flare builds used
-in the historical lessons are 32-bit Windows programs.
+in the historical lessons are 32-bit Windows programs: they store memory addresses in 32 bits and use the 32-bit form of the processor instructions.
 
 ```powershell
 rustup target add i686-pc-windows-msvc
@@ -102,15 +102,15 @@ Read the target name in parts:
 - `i686` — 32-bit x86 instructions and plain pointers, which store
   32-bit addresses;
 - `pc-windows` — Windows is the target operating system;
-- `msvc` — use Microsoft's Windows ABI and linker toolchain.
+- `msvc` — use Microsoft's linker toolchain and its ABI, the agreed rules for how compiled code lays out data and calls functions.
 
-Code loaded *inside* a process must match that process's architecture. A 64-bit
-DLL cannot be loaded into a 32-bit game. Later code changes, register choices,
-stored-address widths, and calling conventions also depend on the architecture.
+Code loaded *inside* a process must match that process's architecture (32-bit or 64-bit). A 64-bit
+DLL (a file of code that a program loads while it runs) cannot be loaded into a 32-bit game. The instructions, the registers,
+the size of stored addresses, and the rules for calling functions also depend on the architecture.
 
 <MarginNote kind="alternative">Think of plugs and sockets: a 64-bit DLL is a plug that will not fit a 32-bit game's socket, however well it is made.</MarginNote>
 
-An external tool can sometimes have a different bitness because Windows copies
+An external tool can sometimes be 64-bit even when the game is 32-bit, because Windows copies
 bytes across the process boundary. The course keeps its Windows labs 32-bit so
 addresses and machine-code examples stay consistent. For another game build,
 inspect its executable and choose the matching target instead of copying this
@@ -217,12 +217,13 @@ Use a **snapshot** to return one VM to recorded files and settings. Use a
 **clone** when you want a separate experiment copy beside the baseline.
 VirtualBox offers two disk arrangements: a **full clone** copies the
 dependent virtual disks; a **linked clone** writes into its own differencing
-disks while relying on source base disks. Keep that base available. The
+disks (each stores only what differs) while relying on source base disks. Keep
+that base available. The
 [VirtualBox cloning guide](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html#cloning-virtual-machines)
 describes these choices and its network-adapter address policy.
 
 Disk separation is one boundary. Before starting both copies, review their
-network adapter MAC addresses, guest host names and fixed IP settings, and
+network adapter MAC addresses, the VM's computer name and fixed IP settings, and
 host sharing. A MAC address identifies an adapter on its local network;
 cloning disk content alone does not make all copied network settings unique.
 Changes in a shared host folder are outside the guest disk snapshot.
