@@ -19,7 +19,7 @@ import LiveCells from '../../../../components/LiveCells.astro';
 
 ## A named pipe is a local client/server channel
 
-Shared memory in Lesson 8.7 gave two programs views of the same bytes, but a concurrent writer needed an additional timing agreement. For one request followed by one reply, a named pipe gives us a connection with an explicit read/write order.
+Shared memory in Lesson 9.8 gave two programs views of the same bytes, but a concurrent writer needed an additional timing agreement. For one request followed by one reply, a named pipe gives us a connection with an explicit read/write order.
 
 A **named pipe server** creates a known pipe name and waits. A **client** opens that name. After they connect, both sides can exchange bytes through ordinary Windows read and write calls.
 
@@ -92,7 +92,7 @@ the limit: 1,028 bytes whose header says 1,024 pass, because the limit is on the
 The server accepts one client, handles one request, sends one fixed reply, and exits. Small limits make the behavior easy to reason about.
 
 
-This byte-stream counterexample shows why a single successful read need not contain a complete payload. The Windows lab below chooses message mode and still checks lengths.
+The trace below is a byte-stream counterexample: it shows why a single successful read need not contain a complete payload. The Windows lab chooses message mode and still checks lengths.
 
 <CodeTrace trace="handoff-pipe-fragments" />
 
@@ -117,7 +117,7 @@ fn create_server_pipe() -> anyhow::Result<OwnedHandle> {
 }
 ```
 
-Add the **local-only capability boundary** to the creation mode. It rejects remote clients at the Windows pipe boundary; it does not replace the normal access check for local clients.
+Add the **local-only flag**, `PIPE_REJECT_REMOTE_CLIENTS`, to the creation mode. It makes Windows refuse connections from other computers; it does not replace the normal access check for local clients.
 
 <CodeGroup>
 <Tab label="Improved code">
@@ -355,7 +355,7 @@ A client can open the pipe after `CreateNamedPipeW` creates it but just before t
 
 <MarginNote kind="narration">A client can connect before the server starts waiting; that successful connection must not be mistaken for a failed session.</MarginNote>
 
-The match arm accepts only that documented condition and returns every other error:
+The sequence below shows where the client slips in:
 
 ```mermaid
 sequenceDiagram
