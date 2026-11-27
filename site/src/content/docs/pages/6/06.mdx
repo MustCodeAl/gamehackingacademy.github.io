@@ -61,7 +61,7 @@ This course proxy is intentionally not a general remote interception tool.
 
 ## Relay one direction
 
-The standard library can copy a stream until EOF:
+The standard library can copy a stream until EOF, the end of the stream, which happens when the sender closes its side:
 
 ```rust
 use std::{io, net::TcpStream};
@@ -71,7 +71,7 @@ fn relay(mut source: TcpStream, mut destination: TcpStream) -> io::Result<u64> {
 }
 ```
 
-TCP is full duplex, so run two relays:
+TCP is full duplex, meaning data flows in both directions at the same time, so run two relays:
 
 <SpeedType id="c4-proxy-pair-relays" title="Recall which socket each relay gets" recall={[{"text": "relay(client_to_server, server)", "mask": "server", "kind": "argument", "hint": "The upstream relay writes into the socket connected to the game server."}, {"text": "relay(client_to_server, server)", "mask": "client_to_server", "kind": "argument", "hint": "The upstream relay reads what the game client sent, through its own clone."}, {"text": "relay(server_to_client, client)", "mask": "server_to_client", "kind": "argument", "hint": "The downstream relay reads from the clone of the server socket."}, {"text": "let client_to_server = client.try_clone()?;", "mask": "try_clone", "kind": "api", "hint": "Make a second handle to the same socket so another thread can own it."}, {"text": "upstream.join()", "mask": "join", "kind": "api", "hint": "Wait for the upstream thread to finish and collect its result."}]}>
 
@@ -142,7 +142,7 @@ Do not bypass certificate validation. For encrypted protocols, create a developm
 
 ## Parse without changing
 
-The safest next step is a **tee**:
+The safest next step is a **tee**, which sends a copy of the bytes to a side channel while the originals continue unchanged:
 
 ```text
 read bytes
@@ -158,8 +158,8 @@ explicitly.
 
 Bound the parser's queue as well as each frame. What a full queue may discard
 depends on the message meaning: a newer position snapshot may replace an older
-one under a documented policy, but discarding an unprocessed item grant loses
-the item. The tee can drop its log copies only because the relay still
+one under a documented policy, but discarding an unprocessed message that grants
+an item loses that item. The tee can drop its log copies only because the relay still
 forwards every original frame; the forwarding path itself never drops game
 bytes to keep up.
 
@@ -205,7 +205,7 @@ Keep the server-to-client direction as an ordinary transparent relay. The handsh
 
 The `contains` check is enough only for this controlled one-command fixture.
 It could match that text inside an unrelated WML field. A general proxy
-should parse the WML tree from Lesson 8.3 and inspect the actual chat-message
+should parse the WML tree from Lesson 9.4 and inspect the actual chat-message
 field and session state before inserting a response. The complete lab below
 uses the same narrow shortcut, so do not treat it as a general message router.
 
@@ -348,4 +348,4 @@ fn main() -> Result<()> {
 
 Only the upstream task writes to the server. That single-writer rule prevents the original frame and injected frame from being interleaved. The downstream task stays byte-for-byte transparent, so one experimental hook cannot accidentally rewrite both directions.
 
-The proxy needs TCP because its two endpoints are network clients. When two cooperating programs run on the same computer, they can exchange the same kind of bounded message through shared memory or a named pipe instead. Lessons 8.7–8.8 compare those local transports.
+The proxy needs TCP because its two endpoints are network clients. When two cooperating programs run on the same computer, they can exchange the same kind of bounded message through shared memory or a named pipe instead. Lessons 9.8 and 9.9 compare those local transports.
