@@ -50,7 +50,7 @@ it asks for:
 
 </PredictReveal>
 
-Code that allocates from that claim could request nearly four gigabytes.
+Code that allocates from that claim could request about four gigabytes.
 First reject any length above the configured maximum; only then wait for
 the advertised number of payload bytes, with a bounded buffer and a way to
 stop a stalled connection. Having only some payload bytes *so far* does not
@@ -134,9 +134,9 @@ impl<'a> Cursor<'a> {
 
 
 <MarginNote kind="alternative">The cursor is a bookmark: every accepted field advances it only after its bytes fit.</MarginNote>
-This cursor replaces direct indexing and hopeful conversion:
+This cursor replaces direct indexing and hopeful conversion.
 
-The original parser takes four header bytes, trusts their length, and indexes the payload. **This is a failure example:** a short header or a length beyond the captured buffer can panic; extra bytes are silently accepted.
+A first-draft parser takes four header bytes, trusts their length, and indexes the payload. **This is a failure example:** a short header or a length beyond the captured buffer can panic; extra bytes are silently accepted.
 
 ```rust title="Before: index directly into an untrusted frame"
 fn parse_payload(bytes: &[u8]) -> Result<&[u8], ParseError> {
@@ -146,7 +146,7 @@ fn parse_payload(bytes: &[u8]) -> Result<&[u8], ParseError> {
 }
 ```
 
-The **bounded cursor** makes every read fallible and advances only after a valid range has been obtained. Requiring the cursor to finish at the end rejects trailing bytes in this one-frame format.
+The **bounded cursor** makes every read fallible (it can return an error) and advances only after a valid range has been obtained. Requiring the cursor to finish at the end rejects trailing bytes in this one-frame format.
 
 <CodeGroup>
 <Tab label="Improved code">
@@ -288,7 +288,7 @@ universal.
 
 ## Compress and frame a real chat message
 
-Use `flate2`:
+Use `flate2`, a Rust library for gzip compression:
 
 ```toml
 [dependencies]
