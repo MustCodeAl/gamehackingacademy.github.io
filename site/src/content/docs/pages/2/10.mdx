@@ -42,7 +42,7 @@ In the forms below, `reg` means a register, `imm` means a number encoded in the 
 
 An expression such as `[esi+ecx*4+8]` identifies a location. `esi` is the **base**, `ecx` is an **index**, `4` is the **scale**, and `8` is the **displacement**, a fixed extra distance in bytes. In these usual 32-bit addressing forms, the encoded scale is 1, 2, 4, or 8; some base/index combinations have encoding restrictions.
 
-With base `0x1000`, index `2`, and a scale of `4`, the address is `0x1000 + 2×4 + 8 = 0x1010`. A `mov` with this memory source reads bytes there. A `lea` with the same expression only calculates the address.
+With base `0x1000`, index `2`, and a scale of `4`, the address is `0x1000 + 2×4 + 8 = 0x1010` (2×4 is 8, and 8 + 8 is 16, which is `0x10`). A `mov` with this memory source reads bytes there. A `lea` with the same expression only calculates the address.
 
 <CellFrames id="address-versus-read" title="One address calculation, lea versus mov" scenarios={addressReadCells} />
 
@@ -97,6 +97,8 @@ mov ecx, 2              ; third player's index
 shl ecx, 2              ; pre-scale: 2 becomes 8
 lea eax, [esi+ecx*4+8]   ; base + 2*16 + field offset
 ```
+
+Each toy player record is 16 bytes, and the field we want sits 8 bytes into the record. `shl ecx, 2` turns the index 2 into 8, the scale 4 turns 8 into 32 (2 × 16), and `eax` becomes `0x1000 + 32 + 8 = 0x1028`.
 
 <CodeTrace trace="asm-lea" />
 
