@@ -42,7 +42,7 @@ flowchart LR
 
 Windows maps virtual addresses separately for each process. Reading a local
 pointer with the same number would inspect the tool's own memory. A process
-**handle** names the target and carries the rights granted for this opening;
+**handle** names the target and carries the rights Windows granted when the tool opened it;
 the Windows read uses that handle with the target address and a byte count.
 Lesson 11.6 later examines handles in more depth.
 
@@ -89,13 +89,13 @@ Zero means the read failed. `GetLastError` then says why, such as
 </ResponseField>
 </Fields>
 
-For this lab, the program discovers `wesnoth.exe` with the Windows ToolHelp API,
+For this lab, the program discovers `wesnoth.exe` with the Windows ToolHelp API (which lists the running processes),
 opens it, resolves the verified pointer chain, and performs the guarded write.
-There is no PID or raw-address placeholder for the reader to fill in.
+There is no PID (process ID number) or raw-address placeholder for you to fill in.
 
 An external tool cannot dereference a target-process pointer directly. Windows
 mediates the boundary, and the handle represents the particular access the
-observer was granted:
+observer (our tool) was granted:
 
 ```mermaid
 flowchart TD
@@ -107,15 +107,15 @@ flowchart TD
     F --> G["Owned typed snapshot"]
 ```
 
-The returned bytes belong to the observer, but their interpretation is valid
-only for the target build and moment that justified the layout. A write is a
-separate, stronger capability and needs its own expected-value check.
+The returned bytes belong to the observer, but they describe the game only
+for the build (exact version) we verified, and only at the moment of the read. A write is a
+separate, stronger permission and needs its own expected-value check: read the value first, and write only if it matches what we expect.
 
 <MarginNote kind="brief">An external tool asks Windows to copy bytes out of the game, then reads its own copy. A write is a stronger power and needs its own check.</MarginNote>
 
 Even two successful reads can describe different moments. Suppose the tool
 follows a player pointer, the game removes that player and reuses the same
-allocation, and the tool then reads health. Both requests can succeed while
+block of memory, and the tool then reads health. Both requests can succeed while
 the combined result describes no real player:
 
 ```mermaid
@@ -130,16 +130,16 @@ sequenceDiagram
     Note over Tool: reports enemy A<br/>with enemy B's health
 ```
 
-Watch that race. Each read can succeed while the pair of observations
+This is a race between the tool and the game. Each read can succeed while the pair of observations
 becomes inconsistent:
 
 <Scene name="torn-read-pair" />
 
 <SimLab sim="torn-read" label="Explore when a swap tears a pair of reads" />
 
-Check the returned byte count and revalidate the object path after a multi-step
-read. That reduces stale observations; it does not turn several Windows calls
-into one atomic snapshot. [Lesson 4.4](/pages/4/02/) builds a bounded
+Check the returned byte count and, after a multi-step
+read, check that the pointer chain still leads to the same object. That reduces stale observations; it does not turn several Windows calls
+into one atomic snapshot (one instant at which nothing in the game changes). [Lesson 4.4](/pages/4/02/) builds a bounded
 double-capture check for that remaining uncertainty.
 
 ## Hands-on target: Wesnoth 1.14.9
@@ -160,7 +160,7 @@ These constants belong to **Wesnoth 1.14.9, 32-bit Windows**. They are intention
 
 ## Own the handle with a type
 
-A Windows handle is an **opaque ticket** stored in one process's handle table.
+A Windows handle is an **opaque ticket** (a number that only Windows can interpret) stored in one process's handle table.
 It is not the process, file, event, or section itself, and it is not an address
 you should dereference. Windows uses the ticket to find the kernel-managed
 object and to remember which access rights this particular opening received.
@@ -256,7 +256,7 @@ fn load_gold(
 }
 ```
 
-**RAII** moves handle ownership into `Process`. Its `open_with_access` method requests the same rights, and `read_u32` requires a complete four-byte copy. Leaving the function drops the owner on success and on every early return, while the original error still reaches the caller.
+**RAII** (Resource Acquisition Is Initialization: a value owns a resource and releases it when it goes out of scope) moves handle ownership into `Process`. Its `open_with_access` method requests the same rights, and `read_u32` requires a complete four-byte copy. Leaving the function drops the owner on success and on every early return, while the original error still reaches the caller.
 
 <CodeGroup>
 <Tab label="Improved code">
@@ -352,8 +352,8 @@ pub fn find(name: &str) -> anyhow::Result<ProcessEntry> {
 
 `Process::list` creates a `TH32CS_SNAPPROCESS` snapshot, initializes
 `PROCESSENTRY32W.dwSize`, and repeatedly calls `Process32FirstW` and
-`Process32NextW`. That code is shown in full in the linked source rather than
-being replaced by “enumerate processes here.”
+`Process32NextW` to step through the snapshot. The full code is in the linked source.
+A snapshot is a frozen copy of the process list, so entries do not change while the loop runs.
 
 ## Read into a byte buffer
 
@@ -563,9 +563,9 @@ The complete entry point is [`wesnoth_gold.rs`](/windows-labs/src/bin/wesnoth_go
 
 Test these cases:
 
-- wrong PID;
+- wrong process name;
 - target closed;
-- malformed hex address;
+- a gold amount that is not a number;
 - unreadable address;
 - expected value does not match;
 - pointer in the chain is zero.
