@@ -25,8 +25,8 @@ appear? We can answer without knowing a programming language yet.
 
 The game's files stay on a **storage drive** when the game is closed. When
 you start it, the computer puts the code and the information needed soon into
-**RAM** (random-access memory). RAM is fast working storage; its contents are
-temporary. The **CPU** (central processing unit) runs the code and changes
+**RAM** (random-access memory). RAM is fast working storage; its contents are lost when the power
+goes off. The **CPU** (central processing unit) runs the code and changes
 values such as your gold. A keyboard, mouse, or controller supplies input.
 The **GPU** (graphics processing unit) helps turn the game's drawing work
 into the picture you see.
@@ -80,16 +80,23 @@ now, follow the value: 100 went in, one was added, and 101 came out.
 
 ## Working values live at different distances from the CPU
 
-A **register** holds a value named by an instruction. A **cache** holds memory
-lines the processor may reuse; it is not another set of variables the game
-names. Common CPUs have L1, L2, and L3 cache levels. A cache hit can serve a
-memory request nearby; a miss may require a farther cache level or RAM.
+A **register** holds the value an instruction is working on. A **cache** is a
+small, fast store on the CPU chip that holds copies of memory
+the processor used recently, so it can reuse them without waiting for RAM;
+it is not another set of variables the game
+names. Common CPUs have three cache levels, L1, L2, and L3, from smallest
+and closest to largest and farthest. A cache hit means the copy was found
+there, so it can serve a
+memory request quickly. A miss means the copy is not there, so the request
+goes to a farther cache level or to RAM.
 Intel's [cache explanation](https://www.intel.com/content/www/us/en/docs/vtune-profiler/user-guide/2024-2/cpu-metrics-reference.html)
 describes why those extra fetches can make the CPU wait.
 
-RAM holds the running program's resident code and data. An **SSD** or **HDD**
-keeps persistent files; the operating system performs file I/O to bring their
-contents into working memory. Their capacities and access times depend on the
+RAM holds the code and data of the running program. An **SSD** (solid-state
+drive) or **HDD** (hard disk drive)
+keeps files even when the power is off; the operating system (the software
+that manages the computer, explained below) reads a file to bring its
+contents into RAM. Their capacities and access times depend on the
 machine, so this hierarchy gives roles rather than fixed speed numbers.
 
 <MemoryHierarchyDiagram />
@@ -110,7 +117,7 @@ output: 101
 ```
 
 The **input** is the value supplied to this calculation. The **output** is
-its result. A running program can also remember values, cause effects, and
+its result. A running program can also remember values, have effects (such as drawing on the screen), and
 keep working rather than stop after one output. In a game, the gold count is
 part of the game's changing **state**: information describing what is
 happening now. The input might be the event “collect a coin,” and the new
@@ -131,7 +138,8 @@ function add_one(number):
 add_one(100) gives back 101
 ```
 
-This is explanatory pseudocode, not code you can run as written. The name
+This is pseudocode, plain steps written to look like code, not code you
+can run as written. The name
 `number` stands for the input supplied on each use; `result` is the value
 after adding one. A function can also do work without taking an input or
 returning a useful value. Naming behavior lets the program reuse and
@@ -204,8 +212,9 @@ same number, not three different kinds of gold.
   caption="The same one-byte value, split into two groups of four bits and written in hexadecimal."
 />
 
-One byte can represent 0 through 255. Larger values use several bytes. The
-memory lesson just before the first scan will show where those bytes sit and
+One byte can represent 0 through 255 (all eight bits set: 128 + 64 + 32 + 16 +
+8 + 4 + 2 + 1 = 255). Larger values use several bytes. The
+memory lesson just before the first scan (Lesson 1.8) will show where those bytes sit and
 how a program reads them together.
 
 ## Languages help people write programs
@@ -217,8 +226,10 @@ human-readable names to operations such as <HoverCard kind="example" body="In x8
 and branches, without spelling out every CPU operation.
 
 Our add-one function and collect-or-spend branch can be written in a
-language like Rust. A compiler translates source code into machine code
-for a chosen target. The translation is not necessarily one source line to
+language like Rust. A compiler is a program that translates source code
+(the text a person writes) into machine code (the bit patterns the CPU executes)
+for a chosen target, meaning a kind of CPU and operating system. The
+translation is not necessarily one source line to
 one CPU instruction. Here is our same small function in Rust:
 
 <SpeedType id="add-one-function" title="Type the add_one function" recall={[{"text": "add_one", "hint": "Name the behavior that increases its input by one."}, {"text": "number: u32", "hint": "Accept one non-negative whole-number input stored in 32 bits."}, {"text": "number + 1", "hint": "Give back one more than the received input."}]}>
@@ -256,9 +267,11 @@ keeps its own changing state.
 
 ## From a file to a running game
 
-The Rust source a developer writes has already been translated into machine
-instructions and linked with other code before the native game file exists.
-Other games may load scripts that an interpreter runs while the game is open.
+The Rust source a developer writes is translated into machine instructions
+and linked (joined) with other code before you ever run the game. The result
+is the native game file, which the CPU can run directly.
+Other games may load scripts instead; an interpreter, a program that reads a
+script and does what it says, runs them while the game is open.
 Either way, the CPU eventually carries out instructions. [Lesson 2.2](/pages/1/10/)
 follows those routes in detail; here we start with the native game file.
 
