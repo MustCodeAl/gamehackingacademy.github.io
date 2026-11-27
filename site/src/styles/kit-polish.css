@@ -51,8 +51,8 @@
 }
 
 /* Link cards: a coloured edge that thickens on hover, so the card reads as one thing to press. */
-:root .sl-link-card { border-radius: 0.8rem; border-inline-start: 0.3rem solid var(--chapter-accent); transition: box-shadow 160ms ease, border-color 160ms ease; }
-:root .sl-link-card:is(:hover, :focus-within) { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+:root .sl-link-card { border-radius: 0.5rem; transition: border-color 160ms ease; }
+:root .sl-link-card:is(:hover, :focus-within) { border-color: var(--chapter-accent); }
 
 /* Cards: the same rounded box and coloured edge as the link cards, with a smaller title and body so a pair of cards is not taller
    than the sentence they hold. */
@@ -76,7 +76,7 @@
 /* Code blocks: one accent edge. The block used to carry a 3 px border on the outside and an inset stripe on the pre, which read
    as a doubled, glitchy edge on every listing. */
 :root .expressive-code { border-left: 0; }
-:root .expressive-code .frame pre { box-shadow: inset 0.25rem 0 0 var(--chapter-accent, #9f3d20); }
+:root .expressive-code .frame pre { box-shadow: none; }
 
 /* Fields, prompts and tab titles: sentence-case labels in the body font. */
 :root :is(.kit-fields__title, .kit-tab__title, .kit-prompt__label, .kit-field__flag) { text-transform: none; letter-spacing: 0; }

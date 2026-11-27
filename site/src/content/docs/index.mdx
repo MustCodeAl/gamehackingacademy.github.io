@@ -25,38 +25,35 @@ The examples use version-pinned open-source games, local matches, and determinis
 
 ## How the book fits together
 
-A game shows you a result: a number changes, a character moves, or a frame is
-drawn. To understand that result, you can look closer at the rule that changed
-the game's state, the bytes that held it, and the instructions that acted on
-those bytes. You can also look outward at the files, messages, and operating
-system boundaries around the process. Those are connected views of the same
-running game, and each chapter gives you another way to explain what you see.
+When a game's health bar drops from 100 to 75, three things happened. A rule in
+the game decided to subtract 25, a stored number in memory changed, and
+instructions in the program carried the change out. This book teaches you to
+find and read each of those steps, and then to look at what surrounds the
+program: its files, its network messages and the operating system.
 
-The opening chapters establish the computer, game, programming, Rust, and
-memory concepts. The middle of the book follows state through debuggers,
-object layouts, executable analysis, hooks, graphics, networks, and game files.
-The later chapters connect scripting and virtual machines to Windows processes,
-driver boundaries, integrity checks, hardware, and emulators. Worked labs stay beside the
-ideas they demonstrate, so you can read an explanation and then test its
-consequences.
+The first chapters cover what a computer does, how a game keeps its state in
+memory, and enough Rust to read and write small programs. The middle of the
+book follows one value into a running game with debuggers and memory scans,
+then covers object layouts, executable files, hooks, graphics, networks and game
+files. The last chapters cover scripting, virtual machines, Windows processes,
+drivers, integrity checks, hardware and emulators. Each lab sits next to the
+idea it tests, so you read an explanation and then try it yourself.
 
-Read from the beginning for the guided path. For a particular question, use
-the [complete contents](./contents/) or site search to return to the relevant
-concept, diagram, code example, or lab. Each lesson explains its own example;
-you only need the ideas introduced in earlier lessons, not the names or values
-from an earlier exercise.
+Read from the beginning for the guided path. To look up one topic, use the
+[complete contents](./contents/) or the site search. Each lesson explains its own
+example, so you only need the ideas from earlier lessons, not their names or
+values.
 
 <CourseMap />
 
 <div class="why-rust not-content">
   <div>
-    <span class="eyebrow">How the code is taught</span>
-    <h2>Make every assumption visible.</h2>
+    <h2>How the Rust code is taught</h2>
   </div>
   <div class="why-rust__points">
-    <p><strong>The compiler is a coach.</strong> It catches dangling references, mixed-up types, and many memory mistakes before the program runs.</p>
-    <p><strong>Danger stays visible.</strong> When an operating-system call needs raw pointers, that small <code>unsafe</code> boundary states exactly why the operation is valid.</p>
-    <p><strong>Feedback stays close.</strong> Builds, tests, formatting, and documentation use a small set of repeatable commands.</p>
+    <p><strong>The compiler checks your work.</strong> It rejects dangling references, mixed-up types and many memory mistakes before the program runs.</p>
+    <p><strong>Risky code is marked.</strong> When an operating-system call needs raw pointers, a small <code>unsafe</code> block holds them and a comment says why the call is valid.</p>
+    <p><strong>Checking takes one command.</strong> Builds, tests, formatting and documentation each run with a single command you can repeat.</p>
   </div>
 </div>
 
@@ -66,7 +63,7 @@ The portable algorithms used throughout the book are collected in the repository
 
 ## Interactive learning tools
 
-Ownership lessons include step-by-step memory models inspired by [Aquascope](https://github.com/cognitive-engineering-lab/aquascope), which presents both Rust's execution behavior and the facts checked by the borrow checker. Knowledge checks are inspired by [mdbook-quiz](https://github.com/cognitive-engineering-lab/mdbook-quiz), including multiple-choice, short-answer, and compile-tracing questions with saved attempts. Memory figures and diagrams are drawn by the site itself, so every one follows your chosen palette.
+Ownership lessons include step-by-step memory models inspired by [Aquascope](https://github.com/cognitive-engineering-lab/aquascope), which shows how Rust runs a program and what its borrow checker (the part of the compiler that tracks who may use a value) accepts or rejects. Knowledge checks are inspired by [mdbook-quiz](https://github.com/cognitive-engineering-lab/mdbook-quiz), including multiple-choice, short-answer, and compile-tracing questions with saved attempts. Memory figures and diagrams are drawn by the site itself, so every one follows your chosen palette.
 
 ## Where this book came from
 

@@ -488,7 +488,6 @@
 .expressive-code .frame:has(> pre[data-language="diff"]) { --code-accent: var(--syntax-added); --code-label: "before → after"; }
 
 .expressive-code .frame pre {
-  box-shadow: inset 3px 0 0 var(--code-accent);
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
