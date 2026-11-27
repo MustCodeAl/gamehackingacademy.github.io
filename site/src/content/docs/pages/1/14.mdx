@@ -14,7 +14,7 @@ import PredictReveal from '../../../../components/PredictReveal.astro';
 import CodeTrace from '../../../../components/CodeTrace.astro';
 import { MarginNote, SpeedType } from '../../../../components/kit';
 
-A memory reader and a packet parser both receive sequences of bytes.
+A memory reader and a packet parser (code that reads data sent over a network) both receive sequences of bytes.
 Before using those bytes, they need to check the available length, decide
 how to group elements, and choose the numeric interpretation. Ordinary
 Rust collections let us learn those decisions in a small local example.
@@ -51,7 +51,7 @@ recent_gold.push(65);
 ```
 
 A hash map answers “what value belongs to this key?” A queue answers
-“what item arrived next?” The following Rust fragments use all three,
+“which item has waited longest?” The following Rust fragments use all three,
 including a lookup or queue removal with no answer.
 
 A grid can be a vector of rows, so `tiles[row][column]` reaches a tile.
@@ -121,7 +121,7 @@ The grid/graph distinction above connects these choices to map tiles and paths.
 ## Read an iterator chain one item at a time
 
 An **iterator** yields a sequence of items on demand. `filter` keeps items
-that satisfy a predicate, `map` transforms each kept item, and `fold`
+that satisfy a predicate (a yes-or-no test), `map` transforms each kept item, and `fold`
 combines items into one running answer. The closures describe those
 operations; a consuming operation such as `fold` drives the sequence.
 
