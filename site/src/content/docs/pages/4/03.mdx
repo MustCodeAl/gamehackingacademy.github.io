@@ -83,7 +83,7 @@ If the row stride includes padding, `y * width + x` is wrong even when the first
 
 </PredictReveal>
 
-Visibility is often a **derived view** of terrain, units, teams, and line-of-sight checks for range and blocking terrain. A cached visibility layer can be useful to read without being the source of truth, because the game rebuilds it from those inputs. What matters is which system recomputes it and when.
+Visibility is often a **derived view**: the game computes it from terrain, units, teams, and line-of-sight checks (range and blocking terrain) instead of storing it as an independent fact. A cached visibility layer can be useful to read without being the source of truth, because the game rebuilds it from those inputs. What matters is which system recomputes it and when.
 
 <MarginNote kind="alternative">Think of fog as a sheet of tracing paper over the map: the terrain underneath is shared, but each player has their own sheet showing what they have seen.</MarginNote>
 
@@ -122,7 +122,7 @@ Look for:
 - a player or team index;
 - the value written for hidden, explored, and visible states.
 
-Do not assume a value such as `0xFFFF_FFFF` means “visible.” It may mean `-1`, a bit mask, or an uninitialized sentinel. Collect examples for every state you name.
+Do not assume a value such as `0xFFFF_FFFF` means “visible.” It may mean `-1`, a bit mask, or an uninitialized sentinel (a placeholder meaning “not set yet”). Collect examples for every state you name.
 
 ## Model visibility as states
 
@@ -186,7 +186,7 @@ The `unwrap` is safe here because `chunks_exact(4)` guarantees every chunk has f
 
 ## Prefer an external visualization
 
-Instead of patching the game, print a small text map or draw a separate window for your local lab:
+Instead of patching the game, print a small text map or draw a separate window for your local lab. In this example, `?` is a hidden tile, `.` and `#` are visible terrain, and `@` is a unit:
 
 ```text
 ? ? ? ? ?
@@ -212,13 +212,13 @@ For **Wesnoth 1.14.9**, the write-breakpoint trail leads to `0x006CD519`. The or
 This build does not store one `u32` per tile the way the model earlier in this
 lesson does. It packs 32 tiles into a single 32-bit **column**, one bit per
 tile, so the instructions below are bit-level field assignment rather than the
-`y * width + x` array indexing shown above. `mov eax, ebp` then `shl eax, cl`
-builds a single set bit, shifted into the position `cl` names — the bit that
-belongs to one specific tile in that column. `not eax` flips every bit, which
+`y * width + x` array indexing shown above. `mov eax, ebp` copies `ebp` into `eax`, and `shl eax, cl` shifts it left
+by `cl` places. When `ebp` holds 1, that builds a single set bit at the
+position `cl` names: the bit that belongs to one specific tile in that column. `not eax` flips every bit, which
 turns that into a mask that is `0` at the tile's position and `1` everywhere
 else. `and dword ptr [esi], eax` applies the mask to the stored column,
 clearing only that one tile's visibility bit while leaving the other 31 alone.
-Replacing that full span with the following bytes forces the column bits to `1` using `or [esi], 0xFF`:
+Replacing that full span with the following bytes forces all 32 column bits to `1` using `or dword ptr [esi], -1` (the immediate byte `0xFF` is sign-extended to `0xFFFF_FFFF`):
 
 ```rust
 const MAP_VISIBILITY_HOOK: usize = 0x006C_D519;
@@ -236,8 +236,8 @@ const REVEAL_PATCH: [u8; 8] = [
 ```
 
 The observation, grid model, and debugger experiment above are the core
-exercise here. For an automated repeat **after Lesson 6.4 teaches patch
-ownership and DLL lifecycle**, the verified patch object expresses the same
+exercise here. For an automated repeat **after Lesson 8.3 teaches patch
+ownership (and Lessons 8.1 and 8.2 the DLL lifecycle)**, the verified patch object expresses the same
 byte check and restoration in code:
 
 ```rust
@@ -249,10 +249,10 @@ let plan = PatchPlan::new(
 let mut patch = plan.apply(&process)?;
 ```
 
-Move a unit in a **local match**. As each visibility column is updated, every bit becomes `0xFFFF_FFFF`, revealing the map as shown above. Call `patch.restore()` and start a fresh map to confirm fog behaves normally again.
+Move a unit in a **local match**. As each visibility column is updated, every bit in the column becomes 1, so the column reads `0xFFFF_FFFF`, revealing the map as shown above. Call `patch.restore()` and start a fresh map to confirm fog behaves normally again.
 
-The expected bytes are no longer an unnamed profile placeholder: they encode
-the four instructions shown in the debugger. The injected implementation is
+The `ORIGINAL` bytes encode the four instructions shown in the debugger, and
+the patch object's byte check compares them with the game's code. The injected implementation is
 [`enable_wesnoth_map_reveal`](/windows-labs/src/windows_impl/wesnoth_hooks.rs).
 After injection, **F3** toggles it and **End** restores it.
 
