@@ -29,7 +29,7 @@ every return is easy to get wrong when another failure path is added.
 
 Rust's **RAII** pattern puts cleanup in the owner of a resource. The name
 comes from “Resource Acquisition Is Initialization”: creating an owner
-establishes its responsibility; leaving its scope ends that responsibility.
+acquires the resource; when the owner leaves its scope, Rust runs its cleanup.
 Owned files and lock guards already use this pattern. A custom guard can use
 `Drop` to perform a small cleanup action when the guard leaves scope.
 
@@ -158,7 +158,7 @@ values; `maximum` then limits the amounts this application accepts.
 <CodeTrace trace="idiom-error-layers" />
 
 `thiserror` is an external dependency. Add it to the small example project's
-manifest with `cargo add thiserror`; a library exposing this error type keeps
+manifest (`Cargo.toml`) with `cargo add thiserror`; a library exposing this error type keeps
 the enum in its public interface. The derive requires `Debug`, and
 `#[from]` also identifies the underlying error as a source.
 
@@ -167,7 +167,7 @@ the enum in its public interface. The derive requires `Debug`, and
 The derive writes code you can also write yourself. A parser shared by
 several tools, such as a packet, PE (Portable Executable, the
 header-and-sections layout Windows uses for `.exe` and `.dll` files), or
-byte-pattern parser, can implement the two traits directly:
+byte-pattern parser, can implement the two traits (`Display` and `Error`) directly:
 
 ```rust
 use std::{error::Error, fmt};
@@ -195,7 +195,7 @@ impl Error for ParseError {}
 ```
 
 `Debug` shows the exact failure variant while you debug a parser. `Display`
-gives the learner a useful sentence such as “the input ended too soon.”
+gives a person reading the message a plain sentence such as “the input ended too soon.”
 Implementing `Error` lets the scanner, proxy, or PE inspector keep that
 parser failure underneath its own context instead of flattening it into a
 string. The portable [`rust-labs` implementation](/rust-labs/src/lib.rs)
@@ -223,7 +223,7 @@ fn main() -> Result<()> {
 }
 ```
 
-This `main` uses `parse_amount` from the preceding listing. Add `anyhow`
+This `main` uses `parse_amount` from the `thiserror` listing above. Add `anyhow`
 with `cargo add anyhow`. When `parse_amount` fails, the context describes
 the attempted operation and preserves the original error underneath it.
 The `Option` returned by `.nth(1)` also accepts `.context(...)`: an absent
