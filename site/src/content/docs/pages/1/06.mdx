@@ -177,7 +177,7 @@ read of the intended field in the intended build. A failed read does not mean
 the player has zero gold. Stop at that failed step and preserve its error,
 rather than letting later code act on an invented value. The purchase itself
 depends on the current gold and price; the display depends on an update of its
-copy. Following those relationships tells you which earlier assumption to
+copy. Following those dependencies tells you which earlier assumption to
 check when a later result is wrong.
 
 A later tool may replace the temporary address with a **module-relative
@@ -246,7 +246,7 @@ to a new run of the same build.
 Each kind of check rules out a different mistake. A second scan with a
 different amount rules out an unrelated value that happened to match once. A
 **write breakpoint** pauses the game when an instruction writes to a chosen
-address. Chapter 2 teaches how to use one. It shows which instruction
+address. Chapter 2 teaches how to use one. A write breakpoint shows which instruction
 changed the candidate; a restart shows whether the path survives a new
 process.
 
@@ -255,8 +255,8 @@ process.
 If a scanner is slow, ask where its time goes. A **bottleneck** is the step
 that limits the overall work. It might be reading another process, comparing
 many values locally, sorting the remaining candidates, or writing a large log.
-Finding a number and accessing its bytes are different operations, and neither
-requires sorting the results unless the tool needs that order.
+Searching for a value, reading its bytes, and sorting the results are separate steps,
+and sorting is needed only if the tool needs that order.
 
 Measure a repeatable scan before changing its design. Record how many reads it
 made, how many bytes it compared, how many matches it kept, and the time spent
@@ -370,7 +370,7 @@ again after that sample was read.
 [Lesson 4.3](/pages/4/02/#validate-write-verify-and-recover) rechecks the
 value immediately before a write and reads it back afterward.
 
-Keep the smallest implementation to the contract above, with the decision
+Build the smallest tool that meets the contract above, with the decision
 separate from process access so you can test it with ordinary values. Reuse
 an existing tool or library when it supports your target and you can check
 its behavior, version, error handling, and maintenance. Writing every
@@ -408,8 +408,8 @@ Keep a compact experiment record:
 - **Decisions:** why you chose this candidate, data type, limit, or dependency;
   include the observation that would make you reconsider it.
 
-For a tool you build, document one complete supported path from a fresh source
-checkout to a runnable artifact, including the compiler, target, dependency
+For a tool you build, document one complete supported path from a fresh copy of the
+source code to a runnable program, including the compiler, target, dependency
 versions, required options, and tests. Keep that path consistent with the
 instructions you actually verify. Reproducible steps let another person repeat
 the experiment; they do not automatically guarantee an identical executable
@@ -451,8 +451,8 @@ searched.
 >
 
 The scan compared memory with the bytes `4B 00 00 00`: 75 is `0x4B`
-(4 × 16 + 11), stored lowest byte first. Gold kept as a 32-bit floating-point
-number (Rust's `f32`) would be the bytes `00 00 96 42` instead, which
+(4 × 16 + 11, since B is the hex digit for 11), stored lowest byte first. Gold kept as a 32-bit floating-point
+number (a format for fractions; Rust's `f32`) would be the bytes `00 00 96 42` instead, which
 [How Bytes Become Numbers and Pointers](/pages/3/09/#fractions-how-an-f32-splits-its-32-bits)
 works out, so a whole-number scan can never match it. A scan that checks only
 every fourth position also misses a value that starts between them. Each of
