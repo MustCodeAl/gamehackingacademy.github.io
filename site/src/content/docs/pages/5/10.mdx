@@ -20,10 +20,10 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## The OpenGL method does not transfer
 
-Lesson 7.3 found `glDrawElements` by its exported name, and the Urban Terror
+Lesson 7.3 wrapped `glDrawElements` by its exported name, and the Urban Terror
 wallhack in [Lesson 8.8](/pages/8/08/#turn-the-wrapper-into-the-actual-urban-terror-wallhack)
 detours an instruction inside it. OpenGL is a C API: `opengl32.dll` exports that
-function, so `GetProcAddress` can hand you its entry address. Lesson 6.5
+function, so `GetProcAddress` can hand you its entry address. Lesson 8.4
 used the import table as a different redirection point for named functions.
 
 An **export** is a function a DLL makes findable by name. Ask
@@ -42,15 +42,16 @@ methods as exports. It exposes objects.
 
 A C++ object may begin with a pointer to a table of function addresses,
 called a **vtable**. A COM interface pointer uses that arrangement as a
-published ABI contract, rather than leaving it for us to infer from
-disassembly. Lesson 3.4 showed the same memory shape in a game object:
+published ABI contract (a fixed agreement on memory layout and calling rules),
+rather than leaving it for us to infer from disassembly. Lesson 3.8 showed the
+same memory shape in a game object.
 
-Picture a numbered control panel. Button 8 on an `IDXGISwapChain` is labeled
-`Present` by the interface contract, but the panel does not contain a universal
-street address for the code behind it. One object supplies a vtable pointer;
-slot 8 in that table supplies the function pointer for this implementation.
-The panel picture helps with the stable *number*. The two real memory reads
-below are what locate the code in this process:
+The contract fixes the slot number and nothing else. `Present` on an
+`IDXGISwapChain` is always slot 8, but the code in that slot sits at a different
+address in every process. Two reads in a 64-bit process find it. The first 8
+bytes of the object hold a pointer to its vtable. The vtable is an array of
+function pointers, one per slot, so slot 8 is stored at the vtable's address
+plus 8 slots of 8 bytes each. Here are example addresses:
 
 ```text
 swap_chain          ->  0x0000_01F4_8A20_0000   the object
@@ -59,8 +60,11 @@ vtable + 8 * 8      ->  0x0000_7FFA_1C30_5040   the slot for method 8
 read that slot      ->  0x0000_7FFA_1C28_9A10   the function that runs
 ```
 
-Two lookups, the same shape as the virtual call you traced in Chapter 3. The
-difference is that here the layout is a contract. Microsoft cannot reorder the
+The third line is the arithmetic: 8 slots of 8 bytes is 64 bytes, which is
+`0x40`, and `0x7FFA_1C30_5000 + 0x40 = 0x7FFA_1C30_5040`. The fourth line reads
+the 8 bytes stored at that address, and they are the address of the code that
+runs. Those two reads have the same shape as the virtual call you traced in
+Chapter 3. The difference is that here the layout is a contract. Microsoft cannot reorder the
 methods of a published interface without breaking every compiled program that
 uses it, which is what makes a vtable index a usable, stable fact.
 
@@ -80,7 +84,9 @@ tells you immediately when a list is talking about a different interface.
 
 The method order follows the inherited interface layout: a vtable begins with the methods of the interfaces it
 inherits, in inheritance order, each in declaration order. `IDXGISwapChain`
-inherits like this:
+inherits like this. `IUnknown` is the base interface of every COM object; its
+three methods, `QueryInterface`, `AddRef` and `Release`, look up other
+interfaces and count references:
 
 <MarginNote kind="alternative">Derive a vtable like a numbered family list: inherited entries come first, then the new interface’s own methods in declaration order.</MarginNote>
 
@@ -92,13 +98,14 @@ inherits like this:
   caption="`IDXGISwapChain`'s vtable. Each inherited interface contributes its methods in declaration order before `Present` gets its own slot."
 />
 
-3 + 4 + 1 = 8. `Present` is index 8, and now you know *why*, which means you
+3 + 4 + 1 = 8 inherited methods. Slots count from 0, so slots 0 to 7 are
+taken and `Present` is index 8, and now you know *why*, which means you
 can work out `ResizeBuffers` the same way instead of searching for it.
 
 The same count applied to `ID3D11DeviceContext` gives `IUnknown` (3) plus
 `ID3D11DeviceChild` (4) = 7, then the context's own methods in declaration
 order: `VSSetConstantBuffers`, `PSSetShaderResources`, `PSSetShader`,
-`PSSetSamplers`, `VSSetShader`, and then `DrawIndexed` at index 12.
+`PSSetSamplers`, `VSSetShader` (slots 7 to 11), and then `DrawIndexed` at index 12.
 
 Written out as slots:
 
@@ -149,13 +156,13 @@ There are now three distinct ways to find code: a named export asks a DLL for a
 public function, a byte pattern searches for an instruction sequence, and this
 temporary COM object supplies the address of its own method. Only the last
 one tells us where this object's `Present` implementation lives. It still
-requires a compatibility check against the actual object and runtime. Lesson 5.4 expands the byte-pattern case.
+requires a compatibility check against the actual object and runtime. Lesson 5.7 expands the byte-pattern case.
 
 **Do not copy that absolute pointer from a separate helper process into a
 game.** Each process has its own virtual address space, and a graphics runtime
 or driver can expose a different implementation. To study a separate offline
 target, inspect its own swap chain or create the probe inside its process using
-the DLL lifecycle from Chapter 6. A module-relative address may
+the DLL lifecycle from Lesson 8.1. A module-relative address may
 be translated only after confirming the same module build and method body in
 both processes. [Microsoft's virtual-address documentation](https://learn.microsoft.com/en-us/windows/win32/memory/virtual-address-space)
 explains why identical numbers alone do not identify the same object.
@@ -202,13 +209,13 @@ unsafe {
 Restore the previous protection rather than leaving the page writable. A page
 you widened stays widened for the life of the process. This short code shows
 the two protection changes and the pointer swap; a complete hook guard must
-also roll back if the second protection change fails. Lesson 6.4 applies the
+also roll back if the second protection change fails. Lesson 8.3 applies the
 same verification and rollback reasoning to patched instruction bytes.
 
 ## The replacement must match the ABI exactly
 
 A COM method has a hidden first parameter — the interface pointer, the same
-`this` you met in Lesson 3.4 — and uses the `system` convention:
+`this` you met in Lesson 3.8 — and uses the `system` convention:
 
 <MarginNote kind="brief">A COM method receives its interface pointer before the visible arguments; the replacement must include that hidden receiver.</MarginNote>
 
@@ -274,7 +281,7 @@ anything you allocated.
 
 **`Present` is not guaranteed to be your thread.** Whatever the replacement
 touches is shared with the render thread, so it needs the discipline from
-Lesson 4.11: copy a small fixed-size sample, return, and analyze elsewhere. A
+Lesson 6.11: copy a small fixed-size sample, return, and analyze elsewhere. A
 lock, an allocation, or a file write on this path is a frame-time cost paid
 thousands of times per second.
 
