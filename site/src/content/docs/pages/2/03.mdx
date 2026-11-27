@@ -26,8 +26,8 @@ A breakpoint asks the debugger to pause when a specific event happens. The two k
 The pause is useful because the thread's register state and instruction location
 are still available. A code breakpoint normally stops before its instruction;
 a data watchpoint may report an access after the instruction performed it.
-Inspect the triggering access and the state at the pause before deciding which
-side of that instruction the debugger shows.
+So when a write watchpoint fires, look at the highlighted instruction and also at
+the one just before it: the write you want may be the previous one.
 
 A breakpoint tells you that one condition happened, not why. A write breakpoint
 on health may fire for damage, healing, loading, respawning, and
@@ -76,7 +76,7 @@ Access breakpoints can fire constantly. More pauses do not automatically mean mo
 
 Hardware watchpoints are limited resources—x86 provides only a small number of
 debug-address registers per thread—and supported widths/alignment are
-restricted. A debugger may emulate larger memory watches with guarded pages,
+restricted. A debugger may emulate larger memory watches with guarded pages (whole 4096-byte blocks of memory that trap on any access),
 which is noisier because unrelated data on the same page can trigger.
 
 Be precise about the event:
@@ -86,8 +86,8 @@ Be precise about the event:
 - a read-modify-write instruction such as `sub [address], eax` does both;
 - **execute** means the watched bytes are being treated as code.
 
-Watching four bytes does not tell the debugger that they are a `u32`. Width is
-about overlapping addresses. Type meaning still comes from the instruction and
+Watching four bytes does not tell the debugger that they are a `u32`: the watch fires when
+an access overlaps any of those four addresses. Type meaning still comes from the instruction and
 behavior.
 
 ## Code breakpoints
@@ -169,7 +169,7 @@ flowchart TD
 
 The instruction pointer needs rewinding because the CPU has already consumed
 the one-byte `int3`. The one-instruction step lets the real instruction run
-before the breakpoint byte is restored. [Lesson 5.7](/pages/7/07/) models this as explicit
+before the breakpoint byte is restored. [Lesson 6.10](/pages/7/07/) models this as explicit
 `Armed` and `Stepping` states so the byte is never restored at the wrong time.
 
 On x86, single stepping uses the **trap flag** in the thread’s flags register.
@@ -208,7 +208,7 @@ place a temporary breakpoint at the instruction after the call and resume. If
 the call never returns normally, that temporary breakpoint may never fire.
 
 “Run to return” relies on the current call frame and can be confused by tail
-calls, exceptions, corrupted stacks, or optimized code. These controls are
+calls (a function that ends by jumping into another one), exceptions, corrupted stacks, or optimized code. These controls are
 convenient ways to express a debugging goal, not guarantees about source-level
 functions.
 
@@ -227,8 +227,8 @@ If this removes gold and you temporarily replace the whole instruction with `nop
 
 NOPing an instruction removes all of its effects, including effects that are
 easy to overlook. Arithmetic instructions often update flags used by the next
-conditional branch. A floating-point store may also pop a value from an x87
-stack. A test that appears visually correct can still damage later control flow
+conditional branch. A floating-point store may also pop a value from the old x87 floating-point unit's
+stack of values. A test that appears visually correct can still damage later control flow
 or machine state.
 
 <MarginNote kind="narration">A NOP that looks right on screen can still break the game later, because the instruction it removed also set flags that the next jump relied on.</MarginNote>
