@@ -54,7 +54,7 @@ Recovering a class works upward through several levels, and each level is shown 
 | Data flow | The value reaches the view-angle calculation. | Register and memory tracing. |
 | Field | Offset `+0x40` behaves like yaw. | Controlled turns across many instances. |
 | Object | Several fields share one stable base address. | Repeated `base + offset` accesses. |
-| Class behavior | Objects sharing one table dispatch related methods. | Checked indirect calls and object lifetimes. |
+| Class behavior | Objects sharing one table of method addresses (a vtable) call related methods. | Checked indirect calls and object lifetimes. |
 | Game meaning | This is the active player entity. | Behavior, call context, and lifecycle tests. |
 
 ```mermaid
@@ -68,7 +68,7 @@ flowchart BT
 ```
 
 Each level rests on the ones below it. If `+0x40` turns out not to be yaw, the
-object and class levels built on that field have to be checked again, which is
+object and class levels built on that field have to be checked again. That is
 why a jump from “bytes changed” straight to “this is a `Player` class” is so
 easy to get wrong.
 
@@ -97,7 +97,7 @@ An **offset is a distance**, not an address by itself. Many player objects can u
 
 ## What an object looks like in memory
 
-For the course build of AssaultCube, our recovered player model contains these useful landmarks:
+The simplified `Player` class above leaves out many fields, so it does not match these offsets (for example, the game reads the dead flag as a four-byte `u32`, not a one-byte `bool`). For the course build of AssaultCube, our recovered player model contains these useful landmarks:
 
 | Offset from player base | Candidate field | How to test it |
 | ---: | --- | --- |
@@ -119,7 +119,7 @@ Notice the gaps. We have not claimed that every byte between `0x0C` and `0x40` i
 
 Padding is especially easy to miss. CPUs and compilers often place a field at an
 aligned address — usually a multiple of that field's own size — leaving unused
-bytes in between. Three fields declared in this order produce a layout with a
+bytes in between. Take a one-byte dead flag, then a four-byte `health`, then a four-byte `yaw`, declared in that order. They produce a layout with a
 hole in it:
 
 <MemoryStrip
@@ -153,7 +153,7 @@ You may find an instruction shaped like this:
 movss xmm0, dword ptr [ecx+40h]
 ```
 
-Read it as: “copy the 32-bit float located `0x40` bytes after the object in `ecx` into `xmm0`.” If the stopped yaw address is `0x12340040`, then `ecx` should be `0x12340000`.
+Read it as: “copy the 32-bit float located `0x40` bytes after the address in `ecx` (the object's base) into `xmm0` (a register that holds floating-point numbers).” If the stopped yaw address is `0x12340040`, then `ecx` should be `0x12340000`.
 
 Verify the arithmetic in the debugger:
 
@@ -182,10 +182,10 @@ absolute field address. In the invented layout below, both objects store
 health at `base + 8`. Ada's base is `0x1000`, so her health is at `0x1008`.
 Bo's base is `0x2000`, so his health is at `0x2008`.
 
-Choose the receiver and follow the same method body. The example uses the
+Choose the receiver (the object the method is called on) and follow the same method body. The example uses the
 x86 Microsoft `__thiscall` convention's `ECX` receiver and limits damage so
 this small subtraction cannot make health negative. It illustrates address
-selection; it does not define a universal C++ layout or model the whole ABI.
+selection; it does not define a universal C++ layout or model the whole ABI (the binary-level calling rules compilers follow).
 Microsoft documents this receiver convention in its
 [`__thiscall` reference](https://learn.microsoft.com/en-us/cpp/cpp/thiscall?view=msvc-170).
 
@@ -216,9 +216,9 @@ different lifetimes:
   caption="One thread's stack on 32-bit x86. Each call claims a frame below the previous one. When `apply_damage` returns, `esp` moves back up; a later call can reuse those bytes. The player object reached through `this` need not disappear with this frame."
 />
 
-This explains why a debugger's call stack can lead you to the caller but a
-saved address of one of its temporary values cannot be assumed valid after
-the call returns. Lesson 3.6 will trace the longer lifetimes of heap objects.
+So a debugger's call stack can lead you to the caller but a
+saved address of a finished call's temporary value cannot be assumed valid after
+the call returns, since a later call reuses those bytes. Lesson 3.10 traces the longer lifetimes of heap objects.
 
 For the 32-bit Microsoft C++ convention commonly called `__thiscall`, `this` usually arrives in `ecx`:
 
@@ -277,7 +277,7 @@ read [0x00A1_B20C]   -> 0x004C_7710    the function that finally runs
 />
 
 The offset `0x0C` is 12, and a pointer in a 32-bit process is four bytes, so
-`12 / 4 = 3`: this is the fourth entry counting from zero, which is why it is
+`12 / 4 = 3`: this is the fourth entry, and slots count from zero, which is why it is
 called slot 3. Two objects of different classes executing this identical
 instruction end up in different functions, because the second step read a
 different table.

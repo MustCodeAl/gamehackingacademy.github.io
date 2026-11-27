@@ -59,7 +59,7 @@ Each part of the contract follows from something the machine code does. A callee
 
 ## Begin with the caller
 
-On 64-bit Windows, the first four integer or pointer arguments normally arrive in `rcx`, `rdx`, `r8`, and `r9`. A return value normally leaves in `rax`. On 32-bit Windows, several calling conventions exist, so also inspect stack cleanup and decorated export names.
+On 64-bit Windows, the first four integer or pointer arguments normally arrive in `rcx`, `rdx`, `r8`, and `r9`. A return value normally leaves in `rax`. On 32-bit Windows, several calling conventions exist, so also inspect stack cleanup and decorated export names (names with extra characters, such as `_Func@8`, that record how many bytes of arguments the function takes).
 
 Suppose a call site looks like this:
 
@@ -97,7 +97,7 @@ That supports a tentative contract:
 type GhaStart = unsafe extern "system" fn(argument: *mut core::ffi::c_void) -> u32;
 ```
 
-`extern "system"` selects the platform's Windows **ABI**—application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level API. `unsafe` is honest: the compiler cannot prove that a raw address really points to a function with this exact contract.
+`extern "system"` selects the platform's Windows **ABI**—application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level API. `unsafe` is required here: the compiler cannot prove that a raw address really points to a function with this exact contract.
 
 ## Where each part of the contract shows up
 
@@ -122,7 +122,7 @@ One call with a null argument does not prove the argument must always be null. F
 
 ## Separate lookup from calling
 
-`GetProcAddress` returns an untyped address. Keep the dangerous conversion in one function:
+`GetProcAddress` returns an untyped address. Keep the dangerous conversion (`transmute`, which reinterprets one type as another with no checks) in one function:
 
 ```mermaid
 flowchart LR
@@ -220,9 +220,9 @@ flowchart TD
     C -.->|"caller follows ABI 2, callee expects ABI 1"| X["callee reads ecx and gets an unrelated value"]
 ```
 
-A wrong ABI can appear to work in one small test and still corrupt registers or the stack. The call itself may return without crashing; the damage shows up later, when an unrelated function reads garbage from a register it expected the callee to preserve, or when a mismatched stack-cleanup convention leaves `esp` off by a few bytes and a later `ret` lands somewhere nonsensical. Check:
+A wrong ABI can appear to work in one small test and still corrupt registers or the stack. The call itself may return without crashing. The damage shows up later in one of two ways: an unrelated function reads garbage from a register it expected the callee to preserve, or a mismatched stack-cleanup convention leaves `esp` (the stack pointer) off by a few bytes and a later `ret` lands somewhere nonsensical. Check:
 
-1. Which architecture is the caller and DLL?
+1. Which architecture (32-bit or 64-bit) are the caller and the DLL?
 2. Who removes stack arguments on 32-bit builds?
 3. Does the callee return with a plain `ret` or `ret N`?
 4. Does a decorated name encode argument bytes?

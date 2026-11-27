@@ -50,7 +50,7 @@ Follow one address through two different owners:
 />
 
 A pointer being non-null and readable therefore does not prove object identity.
-Check its owner, generation or other identity fields, and the event that ends
+Check its owner, a generation counter (a number that changes each time a slot is reused) or other identity fields, and the event that ends
 its lifetime. This is the deeper version of the brief address warning in
 Lesson 1.8.
 
@@ -132,7 +132,7 @@ but not one that happens to divide evenly like this, so the element size has to
 come from somewhere else: the stride the code actually uses when it walks from
 one element to the next.
 
-Those checks describe meaning. They remain useful even if a compiler changes field order.
+Those checks describe what begin, end, and capacity end mean, not where one compiler stores them, so they still work if a compiler changes the field order.
 
 
 <CodeTrace trace="handoff-vector-range" />
@@ -163,9 +163,9 @@ field. Player 1's information is now spread among the collections:
 The diagrams show *logical order*, not exact byte sizes. Both layouts
 represent the same players. The first can be convenient when code handles
 one complete player at a time. The second can reduce unrelated data read
-into the CPU cache when code sweeps across only positions or only health.
+into the CPU cache (a small, fast memory that the CPU fills from RAM in chunks) when code sweeps across only positions or only health.
 Neither is automatically faster for every workload. Watch the addresses a
-repeating instruction visits: a fixed stride through records suggests the
+repeating instruction visits: a fixed stride (the same gap from one visit to the next) through records suggests the
 first arrangement; separate dense runs of one field suggest the second.
 An entity-component system can take the separation further by putting
 components in distinct pools, as shown later in this lesson.
@@ -223,7 +223,7 @@ readable address alone cannot identify a container.
 ## Raw pointers, smart pointers, and handles
 
 A field that leads to another object may own it alone, share it through
-reference counts, or name it indirectly. [The optional ownership
+reference counts (each owner adds one, and the object is destroyed when the count returns to zero), or name it indirectly. [The optional ownership
 reference](#unique-ownership) shows the clues that unique and shared owners
 leave. A handle is the indirect form.
 
@@ -490,7 +490,7 @@ The visited set is important. Corrupted data could form a cycle and otherwise tr
 
 <Accordion title="Optional reference: unique ownership">
 
-If one owner’s destructor directly destroys the pointed object, and moves clear the old pointer, unique ownership is likely. That resembles C++ `unique_ptr`, but use a neutral label until symbols confirm it.
+If one owner’s destructor directly destroys the pointed object, and a move (a transfer of ownership) clears the old pointer, unique ownership is likely. That resembles C++ `unique_ptr`, but use a neutral label until symbols confirm it.
 
 </Accordion>
 
@@ -509,6 +509,6 @@ flowchart LR
     W["a weak observer"] --> CB
 ```
 
-Never edit a suspected count. The calls around it show whether its updates are atomic, as a thread-safe reference count's must be; a plain integer that happens to rise and fall is not enough to call something a reference count.
+Never edit a suspected count. The calls around it show whether its updates are atomic (each change is one uninterruptible step), as a thread-safe reference count's must be; a plain integer that happens to rise and fall is not enough to call something a reference count.
 
 </Accordion>

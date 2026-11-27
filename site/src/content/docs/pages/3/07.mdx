@@ -35,7 +35,7 @@ Keep four layers separate:
 4. the **bytes** are the actual memory representation, with byte order relevant for multi-byte code units.
 
 One visible character can use several code units. That is why byte count,
-UTF-16 unit count, Unicode scalar count, and what a reader sees on screen are
+UTF-16 unit count, Unicode scalar count (the number of code points), and what a reader sees on screen are
 not interchangeable lengths. Four short examples show every column coming
 apart:
 
@@ -254,12 +254,12 @@ The zero ends this C-style string; bytes after it do not belong to the
 displayed text. In a live process, cap the copy length before searching for
 the zero so a missing terminator cannot make the tool read indefinitely.
 
-[Lesson 6.4](/pages/8/03/#reuse-the-same-detour-for-a-live-text-field)
+[Lesson 8.3](/pages/8/03/#reuse-the-same-detour-for-a-live-text-field)
 returns to this exact call after teaching patch ownership and DLL lifecycle.
-There, the debugger cave changes one letter, and the complete F2 hook displays
-the second player's gold. The original call, verified five-byte patch,
-`near_call`/`near_jump` code, naked cave, and restoration are preserved
-with that worked implementation.
+There, a code cave (a spare block of memory holding our own instructions) changes one letter, and the complete F2 hook displays
+the second player's gold. That lesson also shows the original call, the five-byte patch with its byte check,
+the helper functions `near_call` and `near_jump`, the cave code, and how to restore
+the original bytes.
 
 ## Prefer an overlay for new UI
 

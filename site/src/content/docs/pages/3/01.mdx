@@ -19,13 +19,13 @@ import OwnershipScope from '../../../../components/OwnershipScope.astro';
 import Scene from '../../../../components/Scene.astro';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
-Chapter 2 found game state and the code that changes it. Now we need to carry
-that knowledge into a tool without mistaking a remote address for our own
-memory. This chapter begins with safe type and ownership boundaries, then
+Chapter 2 found where a game keeps its state (such as health) and the code that changes it. Now we write a tool that reads that state from outside the game.
+The tool is a separate process with its own memory, so an address copied from the game (a remote address) is not an address in the tool's own memory.
+Treating it as one is the mistake this lesson guards against. This chapter begins with the Rust types and ownership rules that keep the two apart, then
 derives how bytes represent numbers and pointers. An external reader turns
-those representations into local values; objects, collections, encoded
-fields, and text show what those values can mean inside a game. DLL call
-contracts return later when our code enters the process itself.
+those bytes into local values; objects, collections, encoded
+fields, and text show what the values can mean inside a game. DLL call
+contracts return later, when our own code runs inside the game process as a DLL (a library file that Windows loads into a program).
 
 The Rust primer extension explains [ownership, typed handles and cleanup](/pages/1/15/) with a small local
 example before those ideas are applied here. Its [cleanup companion](/pages/1/16/) shows why ordinary early returns still drop an owner.
@@ -41,7 +41,7 @@ Keep the two responsibilities separate:
 > Write safe code for the algorithm. Put unavoidable raw-pointer work in one small wrapper, document its assumptions, and return an ordinary owned type.
 
 :::note
-🧠 **Boundary idea:** safe code should occupy most of the program. Small `unsafe` sections act like clearly marked doors where you check every assumption before crossing.
+🧠 **Boundary idea:** safe code should occupy most of the program. Small `unsafe` sections (blocks where the compiler stops checking and you must) act like clearly marked doors where you check every assumption before crossing.
 :::
 
 ## Local memory and game memory are different trust zones
@@ -51,8 +51,8 @@ borrowed slice has a known length and owner. A `Vec<u8>` keeps its allocation
 alive. A reference cannot normally outlive the value it borrows.
 
 It cannot prove equivalent facts about an address copied from another
-process. The target can free an object, change page permissions, exit, or race
-with our read. That is why cross-process code should not manufacture a normal
+process. The target can free an object, exit, change a page's permissions (Windows manages memory in 4096-byte pages, each with its own read and write rules), or
+change the bytes while we are reading them. That is why cross-process code should not manufacture a normal
 reference such as `&Player` from a remote address.
 
 Instead, use a clear boundary:
@@ -79,7 +79,7 @@ let address: usize = 0x1000; // pointer-sized integer
 Use `usize` for address calculations, not for game values just because it is convenient.
 
 The target process does not store the words `u32` or `f32` beside each value.
-For example, `00 00 20 41` reads as 1,092,616,192 with `u32` and 10.0 with
+For example, the bytes `00 00 20 41` (the number 0x41200000, because x86 stores the lowest byte first) read as 1,092,616,192 with `u32` and 10.0 with
 `f32`; the type tells the reader which interpretation to use. We need the widths now
 to read memory safely. [Lesson 3.6](/pages/3/09/) derives the bit patterns
 behind those interpretations before we build the external reader.
@@ -155,7 +155,7 @@ the only usable borrow of that value for its lifetime.
 This is the borrow checker doing memory-safety bookkeeping before the program
 runs. `Vec::push` may need to move the vector's heap allocation to a larger
 space. Keeping `view` alive across that operation could leave a dangling
-reference, so Rust rejects the overlap.
+reference (one that still points at the old, freed location), so Rust rejects the overlap.
 
 The shared borrow can end before mutation when its final use comes first:
 
@@ -178,9 +178,9 @@ fn read_u32(bytes: &[u8]) -> Option<u32> {
 }
 ```
 
-The `?` means “if this step fails, return `None` now.” No out-of-bounds read and no panic are needed.
+The `?` means “if this step fails, return `None` now.” A short buffer therefore causes no out-of-bounds read and no panic.
 
-`from_le_bytes` names the byte order explicitly. `transmute` or an unchecked
+`from_le_bytes` names the byte order explicitly (`le` is little-endian: lowest byte first). `transmute`, which reinterprets a value's bytes as another type with no checks, or an unchecked
 pointer cast would silently depend on layout, alignment, size, and host byte
 order. Low-level code is easier to review when every conversion states its
 assumption.
@@ -213,17 +213,17 @@ fn add_offset(address: usize, offset: usize) -> Result<usize, ReadError> {
 
 </SpeedType>
 
-For a one-purpose tool such as `memory_scanner.exe`, the `anyhow` crate is useful
+For a one-purpose tool such as `memory_scanner.exe`, the `anyhow` crate (a library that lets any error carry added context) is useful
 because each failed Windows call can say which process, address, or operation
-failed. Code reused by several lessons—such as a packet, PE (Portable Executable, the
-header-and-sections layout Windows uses for `.exe` and `.dll` files), or byte-pattern
-parser—benefits from a typed error enum. The caller can then handle truncated
+failed. Code reused by several lessons needs a typed error enum instead. Examples are a packet parser, a byte-pattern parser, and a PE parser (PE, Portable Executable, the
+header-and-sections layout Windows uses for `.exe` and `.dll` files).
+The caller can then handle truncated
 bytes differently from an unsupported size or invalid text. Those errors should
 also explain themselves when printed. `Debug` shows the exact failure variant
-while you debug a parser. `Display` gives the learner a useful sentence such as
+while you debug a parser. `Display` gives the person running the tool a useful sentence such as
 “the input ended too soon.”
 [Lesson 3.5 implements both traits by hand for a parser error](/pages/1/16/#write-the-error-traits-by-hand), the code that
-`thiserror` would otherwise derive.
+the `thiserror` library would otherwise write for you.
 
 ### Separate the cause from the decision
 
@@ -293,7 +293,7 @@ The reader trait now gives that idea a concrete shape.
 
 ## Give each game helper one obvious import path
 
-Avoid `pub use windows_impl::*` in the shared lab crate. A wildcard could expose
+Avoid `pub use windows_impl::*` (the `*` re-exports every public item) in the shared lab crate. A wildcard could expose
 an unfinished hook or internal address helper merely because somebody marked it
 `pub` inside that module. It can also make the same type appear under several
 paths. Export only the tools the lessons are meant to use:
@@ -317,7 +317,7 @@ to discover which process wrapper is the supported one.
 A raw pointer is written `*const T` for reading or `*mut T` for writing. Rust does not automatically know whether it is:
 
 - non-null;
-- aligned;
+- aligned (a `u32` must start at an address divisible by 4);
 - inside readable memory;
 - pointing to a real `T`;
 - still valid.
@@ -333,8 +333,8 @@ unsafe fn read_raw_u32(pointer: *const u32) -> u32 {
 }
 ```
 
-This function reads a pointer in the tool's own address space only when its
-caller can uphold every safety condition in the comment. A numeric address
+This function is safe to call only with a pointer into the tool's own memory, and only when its
+caller upholds every safety condition in the comment. A numeric address
 from the game process is different: the external tool must ask Windows to
 copy those bytes rather than casting the remote address to `*const u32` and
 dereferencing it locally.
@@ -367,7 +367,7 @@ assert_eq!(unsafe { third.read() }, 30);
 
 The signed `isize` argument is what makes `.offset()` different from `.add()`.
 `first.add(2)` can move forward by two elements; `third.offset(-1)` can move
-backward by one element. When the number you recovered is a **byte offset**,
+backward by one element. When the number is a **byte offset** (such as the `0x30` health offset used below),
 use a byte pointer or `.byte_offset()` so the unit is obvious:
 
 ```rust
@@ -387,7 +387,7 @@ inside the **same allocation** (or exactly one element past its end). The byte
 calculation must also fit in an `isize`. An address that merely looks plausible
 does not satisfy those promises.
 
-This distinction matters in a game-memory tool:
+The allocation rule matters most in a game-memory tool.
 
 This original example tries to load health by casting a remote address to a local Rust pointer. **Do not execute it:** the address belongs to another process, so the required local allocation and pointer-validity guarantees cannot be established.
 
@@ -446,9 +446,9 @@ Never use `unsafe` to “make the borrow checker stop complaining.” First unde
 
 ## Set up a Windows project
 
-Those pointer checks and ownership guarantees become easier to inspect in a small executable. Create a
-separate Cargo project for the external-memory examples; `cargo new` makes
-its source file and manifest, and `cd` selects that project for later builds.
+Create a separate Cargo project (Cargo is Rust's build tool) for the
+external-memory examples. `cargo new` makes
+its source file and manifest, and `cd` moves the terminal into that project's folder so later builds use it.
 
 ```powershell
 cargo new memory_lab
@@ -470,7 +470,7 @@ features = [
 ]
 ```
 
-The `windows` crate generates typed bindings from Microsoft’s Windows metadata. We enable only the API groups we use.
+The `windows` crate generates typed bindings (ready-made Rust declarations of the Windows functions and types) from Microsoft’s Windows metadata. We enable only the API groups we use.
 
 ## Make the tools teach you
 
@@ -519,8 +519,8 @@ reason = "...")]`. Prefer `expect` to a broad `allow`: the compiler can then tel
 when the expected warning no longer occurs and the exception has become stale.
 Never disable a lint for an entire crate just to hide one unexplained cast.
 
-Learn syntax by typing tiny examples, but focus on the tools that matter most
-here: ownership, `Result`, enums, exact integer sizes, and small
+Learn syntax by typing tiny examples. The Rust features that matter most
+here are ownership, `Result`, enums, exact integer sizes, and small
 documented `unsafe` boundaries. If you forget a spelling, look it up. Useful
 programming is not a closed-book memory contest.
 
@@ -560,6 +560,6 @@ borrowed slice lends access to bytes without transferring ownership.
 failure reason. Raw pointers cannot prove their own validity, so every
 dereference needs a safety contract. Before building the external reader,
 [How Bytes Become Numbers and Pointers](/pages/3/09/) works through the
-representations we will read. The reader then keeps the necessary `unsafe`
+representations we will read. The external reader then keeps the necessary `unsafe`
 Windows calls at one boundary and hands ordinary owned, typed values to
 the rest of the program.

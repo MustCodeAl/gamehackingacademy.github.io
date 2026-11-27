@@ -19,9 +19,9 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 The safe boundary keeps an address separate from an owned byte buffer.
 We still need to know how the copied bytes become a number or another
 address. The introductory memory lesson made two claims without proving
-them. The four bytes
+them. First, the four bytes
 `00 00 20 41` are the whole number 1,092,616,192 when a `u32` reads them, and
-10.0 when an `f32` reads them. And a pointer's type decides what is read at the
+10.0 when an `f32` reads them. Second, a pointer's type decides what is read at the
 far end, while the pointer's own size stays fixed.
 
 This lesson proves both, one bit at a time, until you can work out every number
@@ -137,7 +137,7 @@ exponent decides where the binary point floats to.
 
 <MarginNote kind="alternative">Think of a number as a few digits plus a zoom setting: the fraction holds the digits, and the exponent slides the binary point to the right size.</MarginNote>
 
-Here is 10.0 as it sits in memory: the bytes `00 00 20 41`. Little endian put
+Here is 10.0 as it sits in memory: the bytes `00 00 20 41`. Little endian puts
 the least-significant byte first, so written most-significant first, the way you
 write a number, they are `41 20 00 00`. In binary, `0x41` is `0100 0001` and
 `0x20` is `0010 0000`.
@@ -428,7 +428,7 @@ The pointee type also decides how far a pointer moves. Adding 1 to a pointer
 means "the next value of this type", not "the next byte", as
 [Lesson 3.1's `.offset()` example](/pages/3/01/#what-offset-actually-does) showed. Rust writes
 this `p.add(1)` inside `unsafe`, because the compiler cannot check that the new
-address still lands inside the list:
+address still lands inside the row of values:
 
 <MemoryStrip
   cells="0x5000=0A|=00|=00|=00|0x5004=14|=00|=00|=00|0x5008=1E|=00|=00|=00"
@@ -460,7 +460,7 @@ copy a checked byte range first, then interpret the local result.
 
 These derivations show where the rounded value of 10.1 comes from. The
 decoding steps above do not depend on them. [Lesson 5.6](/pages/2/12/) relies
-on the same binary32 rounding when floating-point instructions add, scale, or
+on the same binary32 (the formal name of `f32`) rounding when floating-point instructions add, scale, or
 convert values.
 
 <span id="what-the-rest-of-the-fraction-bits-are-for" aria-hidden="true" />
