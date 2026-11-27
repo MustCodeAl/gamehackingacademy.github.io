@@ -19,7 +19,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## Keep target identity explicit
 
-Lesson 6.2 built a DLL with a tiny `DllMain` and an explicit `gha_start`, but that file is still on disk. To run it inside the course game, the injector must ask the target process to load the exact DLL, wait for loading to finish, and only then call its start function. Every temporary handle and allocation needs an owner along the way.
+Lesson 8.1 built a DLL with a tiny `DllMain` and an explicit `gha_start`, but that file is still on disk. To run it inside the course game, the injector must ask the target process to load the exact DLL, wait for loading to finish, and only then call its start function. Every temporary handle and allocation needs an owner along the way.
 
 This injector accepts only the exact target builds used in the book. Put the allowlist in code so a mistyped command cannot select an unrelated process.
 
@@ -37,16 +37,15 @@ fn allowed_target(name: &str) -> bool {
 }
 ```
 
-This chapter covers the classic Windows loader sequence. Protected-process work and anti-cheat bypasses are separate subjects and are outside this tool's contract.
+This lesson covers the classic Windows loader sequence. Protected-process work and anti-cheat bypasses are separate subjects and are outside this tool's contract.
 
-It is worth knowing that this is one route among several, so you do not mistake
-it for the only one. The approaches differ along three axes: who allocates the
-memory in the target, what causes the target to start executing it, and —
-the important one — whether the Windows loader is involved at all.
+Asking the target to call `LoadLibraryW` is one route among several. The routes
+differ in three ways: who allocates the memory in the target, what makes the
+target start executing it, and whether the Windows loader is involved at all.
 
 This route uses the loader. You hand the target a path and ask it to run
-`LoadLibraryW`, and the loader then maps the sections, applies relocations,
-resolves imports, prepares thread-local storage, runs `DllMain`, and adds the
+`LoadLibraryW`. The loader then maps the sections, applies relocations,
+resolves imports, prepares thread-local storage (TLS, per-thread variables), runs `DllMain`, and adds the
 module to the process's module list.
 
 That last step is easy to overlook and is precisely why this book takes this
@@ -55,12 +54,11 @@ inventory that Lesson 12.1 builds, `GetModuleHandle` can find it, and unloading
 runs through the same bookkeeping in reverse. Every step is observable and
 reversible.
 
-Routes that avoid the loader have to do the loader's job themselves — walking
-the relocation table, resolving each import by hand, and handling TLS — which
-is where the PE structure from Lesson 5.1 stops being background reading. They
-exist mainly so that a module does not appear in that list, which is a goal
-about avoiding detection rather than about understanding the program, and it is
-not what this book is for.
+Routes that avoid the loader have to do the loader's job themselves: walking
+the relocation table, resolving each import by hand, and handling TLS. That work
+needs the PE structure from Lesson 5.1. They exist mainly so that a module does
+not appear in that list. That goal is about avoiding detection, not about
+understanding the program, so this book does not teach it.
 
 ## The classic loader sequence
 
@@ -120,7 +118,7 @@ flowchart TD
 process handle and remote address, then its `Drop` method releases the address
 whether the caller finishes normally or returns early with an error.
 
-<MarginNote kind="alternative">Treat a remote allocation as borrowed workspace with a named custodian, responsible for returning it on every exit path.</MarginNote>
+<MarginNote kind="alternative">Treat a remote allocation as memory borrowed from the game: one named owner in the injector must give it back on every exit path.</MarginNote>
 
 <SpeedType id="win32-remote-free-on-drop" title="Recall the remote allocation owner" recall={[{"text": "VirtualFreeEx(self.process.raw_handle(), self.address, 0, MEM_RELEASE)", "mask": "VirtualFreeEx", "kind": "api", "hint": "Call the function that releases memory allocated inside another process."}, {"text": "VirtualFreeEx(self.process.raw_handle(), self.address, 0, MEM_RELEASE)", "mask": "MEM_RELEASE", "kind": "argument", "hint": "Choose the release type that returns the whole region, which requires a size of zero."}, {"text": "impl Drop for RemoteAllocation<'_>", "mask": "Drop", "kind": "type", "hint": "Name the trait whose method runs when the owner goes out of scope."}]}>
 
@@ -169,7 +167,7 @@ process.write_exact(remote_path.address as usize, path_bytes)?;
 
 ## Verify every boundary
 
-The high-level loader has several checked steps. One address-sharing assumption in this course version is called out immediately after the code:
+The high-level loader has several checked steps. One assumption, that an address valid in the injector is also valid in the game, is explained right after the code:
 
 ```rust
 let kernel32 = unsafe { GetModuleHandleW(w!("kernel32.dll")) }?;
@@ -198,8 +196,8 @@ Two things about that sequence deserve an explanation, because both look wrong
 the first time you read them.
 
 **Why does the sample pass a locally resolved `LoadLibraryW` address to the
-game?** `GetProcAddress` returns an address in the injector's process. DLLs
-often map at the same base in both processes, which makes this common course
+game?** `GetProcAddress` returns an address in the injector's process. System
+DLLs such as `kernel32.dll` often load at the same base address in both processes, which makes this common course
 shortcut work, but that is an assumption to check, not a Windows guarantee.
 Microsoft documents that a DLL can load at a different base when its preferred
 one is unavailable, and `CreateRemoteThread` can even succeed with an invalid
@@ -212,7 +210,7 @@ See [DLL memory protection](https://learn.microsoft.com/en-us/windows/win32/memo
 and [`CreateRemoteThread`](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createremotethread).
 
 **Why can `LoadLibraryW` be used as a thread start routine in this 32-bit lab?**
-Both use the Windows system calling convention and take one pointer argument.
+A thread start routine and `LoadLibraryW` both use the Windows system calling convention and take one pointer argument.
 Here the `HMODULE` result fits in the thread's 32-bit `DWORD` exit code. The
 remote allocation holding the wide path is the argument. The code requires a
 nonzero exit code before calculating the DLL-relative `gha_start` address.
