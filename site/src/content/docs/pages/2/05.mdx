@@ -92,7 +92,7 @@ A conventional EBP frame makes the saved return address visible at EBP + 4. The 
 <MemoryMechanism kind="cdecl" id="cdecl-call-frame" />
 
 Intel's [`CALL` and `RET` descriptions](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html)
-define the instruction behavior. The EBP prologue is a conventional frame
+define the instruction behavior. The EBP prologue (`push ebp` then `mov ebp, esp`) is a conventional frame
 layout, not something `call` creates by itself. Releasing or popping stack
 space need not erase its old bytes, so readable leftovers do not prove a
 local object is still alive. The compiler caveats above explain why a real
@@ -105,8 +105,8 @@ specific player, requested action, operands, and checks that caused it.
 At the gold write, knowing “subtract 25” is incomplete: is that an item
 price, a fine, or a different player's payment?
 
-The original course called the move from a small helper toward its callers
-**bubbling**. Treat that name as a method, not a promise that every caller
+Following a write up from a small helper toward its callers is sometimes called
+**bubbling**. Treat it as a method, not a promise that every caller
 has a recoverable source name. Record each confirmed level:
 
 **Context cheatsheet:** keep these levels together when following a write toward its callers.
@@ -120,12 +120,12 @@ has a recoverable source name. Record each confirmed level:
 
 Reproduce one action, confirm its write, inspect the caller, and repeat until
 you can explain that action. Compare a second action that shares the helper:
-it can reach the same write for a different reason. A breakpoint above the
-shared helper needs that caller context to distinguish them.
+it can reach the same write for a different reason. A breakpoint inside the
+shared helper fires for both, so only the caller on the call stack tells you which action ran.
 
 <CodeTrace trace="original-bubbling" />
 
-The final steps inspect a recorded path; they do not rewind or repeat a
+The trace above replays a recorded path; it does not rewind or repeat a
 purchase. In a live debugger, **Run until return** executes the rest of the
 current function. **Step over** executes a call and pauses after it returns;
 **Step into** follows its executed instructions. None undoes previous writes.
@@ -151,7 +151,7 @@ je close_menu
 The constants will not have friendly names in the debugger. You create those names from experiments.
 
 Triggering one menu item at a time shows which branch each one takes. In one run
-of this book's build:
+of the Wesnoth 1.14.9 target:
 
 ```text
 Action: Recruit
@@ -194,11 +194,11 @@ That distinction matters:
 
 - patching the subtraction changes the stored cost result;
 - changing a branch may select a different feature;
-- hooking the dispatcher lets you observe every menu action.
+- hooking the dispatcher (running extra code of ours there) lets you observe every menu action.
 
 Do not make all three changes at once. Test one layer at a time.
 
-This is also a lesson about **abstraction levels**. The subtraction is a low-level side effect. The recruitment function groups validation and side effects into one operation. The dispatcher chooses among operations. Moving upward explains more behavior but also adds more unrelated branches, so stop when the original question is answered.
+The three layers are different **abstraction levels**: each hides the detail of the one below. The subtraction is a low-level side effect. The recruitment function groups validation and side effects into one operation. The dispatcher chooses among operations. Moving upward explains more behavior but also adds more unrelated branches, so stop when the original question is answered.
 
 <MarginNote kind="brief">The write shows where gold changes, and the callers show why. Stop climbing once you can answer your question.</MarginNote>
 
@@ -212,7 +212,7 @@ This is also a lesson about **abstraction levels**. The subtraction is a low-lev
 
 Compilers can move calculations away from the source statement that inspired them. The instruction immediately above the anchor may be unrelated, while the important value was loaded twenty instructions earlier or passed by the caller. Track one value and one decision at a time.
 
-A practical stopping condition is: stop tracing callers when you can name the input, the decision, and the observable result in plain English. Going farther may reveal the whole menu framework, but it no longer answers the focused gold question.
+Stop tracing callers when you can name the input, the decision, and the observable result in plain English. Going farther may reveal the whole menu framework, but it no longer answers the focused gold question.
 
 <MarginNote kind="alternative">Think of tracing a delivery: who ordered it is the caller, where the goods came from is data, and which check let it ship is the branch.</MarginNote>
 
@@ -236,7 +236,7 @@ They are genuinely different searches, and the answers usually live in
 different places. `eax` may have been loaded two instructions above, or handed
 in by the caller and untouched since. `esi` is the one that matters most here:
 find where it was set and you have the object the field belongs to, which is
-the whole of Lesson 2.8. The comparison that guarded the block may sit
+the subject of Lesson 2.8. The comparison that guarded the block may sit
 immediately above, or in the caller, having already decided this purchase was
 affordable before the call was made.
 
@@ -320,7 +320,7 @@ when the player chooses a menu item:
         run the matching menu action
 ```
 
-Pseudocode separates the idea from register names and addresses, so the same sketch describes the function in any build even though every address changes. Parts whose purpose is not known yet can keep neutral names instead of invented ones:
+Pseudocode separates the idea from register names and addresses, so the same sketch describes the function in any build even though every address changes. Parts whose purpose is not known yet can keep neutral names instead of invented ones, and the comments record the evidence (here, that the constant was Recruit in three separate trial runs):
 
 ```text
 if candidate_action == 3:       # Recruit in all three trials

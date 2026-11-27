@@ -109,7 +109,7 @@ count.
 
 A hardware memory breakpoint does not replace the game’s instruction bytes.
 The debugger programs special CPU debug registers with an address, access type,
-and width. When an instruction writes across that watched range, the CPU raises
+and width. When an instruction writes into that watched range, the CPU raises
 a debug exception and Windows reports it to the debugger.
 
 The width matters. Gold is believed to be a four-byte value, so watch all four
@@ -137,8 +137,8 @@ sub dword ptr [reg+offset], eax
 
 Do not copy the exact register or offset from this page. Read the
 instruction in your own debugger. A hardware data breakpoint can report
-an access after the instruction has run, so the highlighted next
-instruction may not be the one that wrote gold. Use the breakpoint's
+an access after the instruction has run. The highlighted
+instruction is often the one after the write, so check the line above it. Use the breakpoint's
 access information and nearby disassembly to identify the triggering
 write, then confirm that its calculated destination is your gold
 address. Builds and runs can differ.
@@ -210,7 +210,7 @@ read it from the inside outward:
 1. take the address currently stored in `esi`;
 2. add hexadecimal offset `0x30`;
 3. treat the four bytes at that final address as the destination;
-4. subtract the lower 32 bits of `eax` from that destination;
+4. subtract the 32-bit value in `eax` from that destination;
 5. store the result back to the same four bytes;
 6. update CPU flags for later branches.
 

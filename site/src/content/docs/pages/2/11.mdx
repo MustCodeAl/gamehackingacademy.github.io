@@ -151,7 +151,7 @@ mov [gold], eax          ; resume here after its ret
 
 <CodeTrace trace="asm-call" />
 
-Takeaway: a call saves a continuation; it does not guarantee what the helper will return or preserve.
+Takeaway: a call saves the place to resume; it does not guarantee what the helper will return or preserve.
 
 ### ret
 
@@ -169,7 +169,7 @@ ret                     ; eax was changed by add, not ret
 
 <CodeTrace trace="asm-ret" />
 
-Takeaway: an unbalanced stack can make `ret` read data as an address; restoring one register is not enough.
+Takeaway: an unbalanced stack can make `ret` read data as an address, so every `push` needs its matching `pop` before the `ret`.
 
 ### push
 
@@ -359,7 +359,7 @@ mov [ammo], eax
 
 <MarginNote kind="context">A debugger that temporarily replaces another instruction's first byte has extra work: restore the byte, move execution back to the original instruction, step it, and re-arm safely. The deliberate `int3` here is already part of our toy code.</MarginNote>
 
-Takeaway: a breakpoint is an exception with a continuation decision, not an automatic no-op.
+Takeaway: a breakpoint is an exception, and the debugger or operating system decides how execution continues; it is not an automatic no-op.
 
 ## Cheatsheet
 
@@ -368,7 +368,7 @@ Takeaway: a breakpoint is an exception with a continuation decision, not an auto
 | Equal or affordable? | `cmp` sets subtraction flags; pick signed or unsigned `jcc` deliberately. |
 | Is this bit present? | `test value, mask` keeps the original value. |
 | Where does execution go? | `jmp` always redirects; `jcc` reads a condition; neither creates a return address. |
-| Where does the helper return? | Near `call` saves the continuation; `ret` consumes it. |
+| Where does the helper return? | Near `call` saves the return address; `ret` uses it. |
 | How is a temporary value preserved? | Balance `push`/`pop` and the convention's other stack work. |
 | How do bits move? | `shl` fills low bits with zero; `shr` fills high bits with zero; `sar` repeats the sign. |
 | Which bit operation is needed? | `and` keeps, `or` sets, `xor` toggles, `not` inverts. |
