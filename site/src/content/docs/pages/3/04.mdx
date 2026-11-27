@@ -22,12 +22,12 @@ A C++ programmer may write a class named `EnemyFactory`, a `State` interface, an
 
 That sounds discouraging, but design patterns still leave **shapes** in memory and code. A vtable is a row of function pointers. A factory allocates an object and initializes it. An observer loop walks a collection and calls similar functions. One shape alone is common in unrelated code, but several that fit together usually point to one pattern. 🧩
 
-When debug symbols exist for a build, they give the real names and layouts, so they can check a layout recovered from the version-pinned executable.
+When debug symbols exist for a build, they give the real names and layouts, so they can check a layout recovered from the executable of that exact version.
 
 ## A pattern name communicates intent
 
-A design pattern names recurring roles and expected changes, not just
-dependency removal. Similar machine-code shapes can have different **intent**.
+A design pattern names a recurring role in a program and the kind of change it makes easy.
+Similar machine-code shapes can have different **intent**.
 
 For example, both State and Strategy may delegate through a function table.
 State usually represents behavior that changes as an object moves through a
@@ -283,7 +283,7 @@ Composition stores behavior in separate components rather than one deep inherita
   caption="A movement system walks this array and touches nothing else."
 />
 
-If position records are contiguous while unrelated entity fields live elsewhere, do not force them into one giant `Player` structure. The game may be data-oriented.
+If position records are contiguous while unrelated entity fields live elsewhere, do not force them into one giant `Player` structure. The game may be data-oriented (organized around arrays of one kind of data instead of around whole objects).
 
 
 <CodeTrace trace="handoff-vtable-receiver" />
@@ -305,9 +305,9 @@ mov qword ptr [rcx+10h], 0 ; likely pointer or 64-bit field
   caption="Each box is four bytes. The three stores reach `+0x18`; the bytes at `+0x0C` are never written, so they stay unknown."
 />
 
-The last store starts at `+0x10` and writes a `qword`—eight bytes—so it touches
+The last store starts at `+0x10` and writes a `qword` (eight bytes; a `dword` is four bytes), so it touches
 offsets `+0x10` through `+0x17`; `+0x18` is the first byte after the store.
-That gives a minimum object size of at least `0x18` bytes, but alignment may
+That gives an object size of at least `0x18` (24) bytes, but alignment may
 make the allocation larger. Compare the allocator’s requested size, constructor
 stores, destructor reads, and ordinary methods. No single function tells the
 whole story.
@@ -340,8 +340,8 @@ When inspecting object-oriented code, separate three questions:
 
 These answers can differ. A pointer passed to a base-class method may point a
 few bytes into the complete allocation. A **thunk** — a tiny compiler-generated
-stub that fixes something up and then jumps to the real function — may adjust
-`this` before jumping to the real method. Subtracting every observed field from
+stub that runs just before the real function — may adjust
+`this` before jumping to the real method. Measuring every observed field from
 that adjusted pointer can produce negative offsets and a broken layout even
 though the pointer is valid for its particular base view.
 
