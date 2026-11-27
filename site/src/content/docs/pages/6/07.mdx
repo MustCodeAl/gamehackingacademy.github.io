@@ -329,7 +329,7 @@ fn main() {
 
 `MapViewOfFile` returns a raw pointer. The compiler cannot prove how many bytes it covers, whether the view is writable, or when Windows unmaps it. `MappedView` establishes those facts once, then ordinary methods return bounded slices.
 
-The writer receives `&mut [u8]`; the reader receives `&[u8]`. That is semantic highlighting at the type-system level: mutability shows which side is allowed to change data.
+The writer receives `&mut [u8]`; the reader receives `&[u8]`. The types record which side may change the bytes: `&mut` allows writing and `&` allows only reading.
 
 ## Run two copies
 
@@ -354,7 +354,7 @@ cargo run --release --target i686-pc-windows-msvc `
 Return to window one and press Enter. The mapping object disappears after the last handle closes, so another reader should then receive a clear “open the writer first” error.
 
 
-<MarginNote kind="narration">Both the reader and writer must take the same mutex; signalling an event does not exclude a partial read.</MarginNote>
+<MarginNote kind="narration">Both the reader and writer must take the same mutex (a lock that only one program can hold at a time); signalling an event does not exclude a partial read.</MarginNote>
 ## Where shared memory fits
 
 A Wesnoth add-on or game build could publish a tiny turn/event record. A separate visualizer could read it. The producer defines the shared-memory contract, so both sides agree on its layout and lifetime.
@@ -365,4 +365,4 @@ The buildable source is [`shared_memory_lab.rs`](/windows-labs/src/bin/shared_me
 
 References: [sharing files and memory](https://learn.microsoft.com/en-us/windows/win32/memory/sharing-files-and-memory), [creating named shared memory](https://learn.microsoft.com/en-us/windows/win32/memory/creating-named-shared-memory), [`CreateFileMappingW`](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-createfilemappingw), and [`MapViewOfFile`](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile).
 
-Lesson 8.8 uses a named pipe when the producer and consumer would rather exchange one request and one reply than coordinate reads of a shared region.
+Lesson 9.9 uses a named pipe when the producer and consumer would rather exchange one request and one reply than coordinate reads of a shared region.
