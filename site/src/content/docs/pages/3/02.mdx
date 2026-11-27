@@ -44,7 +44,7 @@ Windows maps virtual addresses separately for each process. Reading a local
 pointer with the same number would inspect the tool's own memory. A process
 **handle** names the target and carries the rights Windows granted when the tool opened it;
 the Windows read uses that handle with the target address and a byte count.
-Lesson 11.6 later examines handles in more depth.
+Lesson 6.4 later examines handles in more depth.
 
 <FlowDiagram id="process-memory-copy" title="Reading four bytes from another process" scenarios={processReadFlows} />
 
@@ -139,7 +139,7 @@ becomes inconsistent:
 
 Check the returned byte count and, after a multi-step
 read, check that the pointer chain still leads to the same object. That reduces stale observations; it does not turn several Windows calls
-into one atomic snapshot (one instant at which nothing in the game changes). [Lesson 4.4](/pages/4/02/) builds a bounded
+into one atomic snapshot (one instant at which nothing in the game changes). [Lesson 4.3](/pages/4/02/) builds a bounded
 double-capture check for that remaining uncertainty.
 
 ## Hands-on target: Wesnoth 1.14.9
