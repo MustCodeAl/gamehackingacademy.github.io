@@ -24,13 +24,13 @@ values, add a check, or run several instructions and then resume the game?
 
 A **code cave** is a spare executable area used for extra code. A **detour** redirects execution there and then returns.
 
-The road-diversion image behind the name is worth taking literally, because
-every part of it maps onto something you have to get right. You put a sign at
-one junction sending traffic down a side road that rejoins the main road
-further along. You have not demolished the main road, so traffic can be
-restored by removing the sign. The side road must rejoin — a diversion that
-just stops leaves everyone stranded, which is what a detour with no return jump
-does. And the sign has to replace a whole junction, not half of one, which is
+The name comes from a road diversion, and each part maps to something real. At
+the hook site (the junction) you overwrite the original instructions with a jump (the
+sign) that sends the CPU into the cave (the side road). The cave ends with a jump
+back to the first untouched instruction, so the game rejoins the main road. The
+original code is not destroyed, because you saved its bytes, so writing them back
+removes the diversion. A cave that just stops, with no return jump, leaves the game
+stranded. And the jump must overwrite whole instructions, not half of one, which is
 the instruction-boundary problem below.
 
 ```mermaid
@@ -135,7 +135,7 @@ implementation also has to verify the original bytes, encode a reachable
 relative jump, and restore the patch when disabled.
 
 Lesson 2.10 uses x64dbg to trace that route with breakpoints before adding
-behavior. [Lesson 6.4](/pages/8/03/#apply-it-to-wesnoth-1149) then builds the
+behavior. [Lesson 8.3](/pages/8/03/#apply-it-to-wesnoth-1149) then builds the
 full DLL version: checked gold pointer path, naked x86 cave, relative jump
 bytes, saved registers and flags, injector commands, F1 toggle, and restoration.
 The exact code and stack diagram live beside that runnable implementation.
@@ -183,6 +183,6 @@ A patch is not complete until it has a cleanup path. Plan restoration before app
 
 This habit will shape the wrappers we build later.
 
-The key distinction is **lifecycle code versus boundary code**. The manager owns
+The key distinction is **lifecycle code versus boundary code**. The Rust patch manager owns
 the patch, validates the target, reports failures, and restores state. Assembly describes
-the few CPU instructions that must run at the exact hijacked boundary.
+the few CPU instructions that must run at the hook site itself.
