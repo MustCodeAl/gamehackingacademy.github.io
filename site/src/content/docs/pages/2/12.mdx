@@ -92,7 +92,7 @@ movss [speed], xmm0
 
 <CodeTrace trace="asm-mulss" />
 
-Takeaway: changing a multiplier changes the computed speed; it does not change the encoding into an integer operation.
+Takeaway: changing the multiplier changes the computed speed, but `mulss` is still a floating-point multiply, never an integer one.
 
 ## Numeric conversion
 
@@ -100,7 +100,7 @@ Takeaway: changing a multiplier changes the computed speed; it does not change t
 
 **Meaning:** convert a signed integer into one single-precision floating-point value.
 
-**Legacy 32-bit form:** `cvtsi2ss xmm, r32/m32`. **Effects:** write the low binary32 value, preserve the upper 96 XMM bits and integer flags, and leave the integer source unchanged. MXCSR rounding applies when the integer cannot be represented exactly. For example, nearest, ties-to-even rounding converts 16,777,217 to 16,777,216.
+**Legacy 32-bit form:** `cvtsi2ss xmm, r32/m32`. **Effects:** write the low binary32 value, preserve the upper 96 XMM bits and integer flags, and leave the integer source unchanged. MXCSR rounding applies when the integer cannot be represented exactly. For example, a binary32 float holds whole numbers exactly only up to 16,777,216 (2^24); beyond that it skips every other integer. So 16,777,217 sits exactly halfway between 16,777,216 and 16,777,218, and nearest, ties-to-even rounding picks 16,777,216.
 
 ```nasm
 mov eax, [score_int]
