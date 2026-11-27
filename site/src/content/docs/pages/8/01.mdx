@@ -24,16 +24,16 @@ An external tool uses Windows to cross a process boundary. An in-process library
 
 <MarginNote kind="brief">Sharing the game’s address space removes a copying boundary, but object lifetimes and valid function signatures still matter.</MarginNote>
 
-The previous lesson reconstructed a DLL function's contract: how arguments
-arrive, what the result means, and who owns pointed-to data. The preceding
-chapter showed how code and imports become a running image. Here we
+Lesson 6.7 reconstructed a DLL function's contract: how arguments
+arrive, what the result means, and who owns pointed-to data. Chapter 5
+showed how code and imports become a running image. Here we
 create the other side of that boundary: a Rust library loaded as a guest
 inside one exact game build. We will follow its loading and cleanup, learn
 how detours and import hooks redirect calls, and give the tool input and menus.
 The chapter closes by putting those pieces into an architecture with one owner
 for each resource and an explicit cleanup path.
 
-The two routes reach the same bytes through different doors:
+The two routes reach the same bytes in different ways: the external tool asks Windows for them one call at a time, and the DLL reads them directly:
 
 ```mermaid
 flowchart LR
@@ -68,7 +68,7 @@ The safe path has distinct stages instead of one giant startup function:
 
 <Scene name="dll-lifetime" />
 
-Each stage earns the capabilities used by the next one, and shutdown releases them in a controlled order.
+Each stage may use only what the earlier stages have set up, and shutdown releases those resources in a controlled order.
 
 ## Create a DLL project
 
@@ -99,7 +99,7 @@ windows = { version = "0.62", features = [
 
 ## Keep `DllMain` tiny
 
-Windows calls `DllMain` while holding the **loader lock**. Many operations are unsafe there: starting complicated work, loading other DLLs, waiting on threads, or calling code that might do those things.
+Windows calls `DllMain` while holding the **loader lock**, the lock that lets only one thread at a time load or unload DLLs in a process. Any thread that needs that lock must wait until `DllMain` returns, so waiting inside `DllMain` for such a thread freezes the game. Many operations are therefore unsafe there: starting complicated work, loading other DLLs, waiting on threads, or calling code that might do those things.
 
 ```rust
 use std::ffi::c_void;
@@ -126,7 +126,9 @@ pub extern "system" fn DllMain(
 }
 ```
 
-Normally the compiler mangles a function's name so it can tell apart two functions with the same short name in different modules. `#[no_mangle]` turns that off and exports the bare name `DllMain` instead. If another object linked into the same DLL also exports a symbol named `DllMain`, or if some other code calls this export assuming a different signature, the linker or loader cannot catch the mismatch the way Rust's type checker normally would. Rust 2024 marks `#[unsafe(no_mangle)]` to make that unchecked, program-wide promise visible at the call site instead of leaving it implicit.
+This `DllMain` does one small thing: `DisableThreadLibraryCalls` tells Windows not to call `DllMain` again each time a thread starts or ends in the game. Returning `true` on attach tells Windows that the DLL loaded successfully.
+
+Normally the compiler mangles a function's name, so that two functions with the same short name in different modules stay distinct. `#[no_mangle]` turns that off and exports the bare name `DllMain` instead. If another object linked into the same DLL also exports a symbol named `DllMain`, or if other code calls this export with a different signature, neither the linker nor the loader can catch the mismatch the way Rust's type checker normally would. Rust 2024 requires you to write `#[unsafe(no_mangle)]`, so that this unchecked, program-wide promise is visible where it is made.
 
 ## Export an explicit start function
 
@@ -182,11 +184,11 @@ impl PlayerAddress {
 }
 ```
 
-An even better design resolves the object each time from a module-relative path and checks readable regions before dereferencing.
+An even better design starts from the game module's base address plus a fixed offset each time, instead of one hard-coded absolute address, and checks that every address is readable before reading it.
 
 ## Make the Wesnoth gold DLL actually change gold
 
-For **Wesnoth 1.14.9, 32-bit Windows**, use the same chain as the external tool. Only the two offsets and the root address are fixed; the two pointer values in between are whatever Wesnoth allocated this run:
+For **Wesnoth 1.14.9, 32-bit Windows**, use the same chain that the external snapshot tool read in Lesson 4.2. Only the two offsets and the root address are fixed; the two pointer values in between are whatever Wesnoth allocated this run:
 
 ```mermaid
 flowchart LR
@@ -242,8 +244,8 @@ This is a real internal memory hack: the DLL shares Wesnoth's address space and 
 ## Load it and call the exported start function
 
 The matching injector performs two remote calls. First it runs `LoadLibraryW`
-in Wesnoth. Then it maps the same DLL locally without running it, finds the
-relative offset of `gha_start`, adds that offset to the DLL base returned by
+in Wesnoth. Then it maps the same DLL locally without running it, finds how
+far `gha_start` sits from the start of the DLL, adds that distance to the DLL base returned by
 Wesnoth, and starts a second remote thread at that export.
 
 That second step is important. `LoadLibraryW` returning means Windows finished
