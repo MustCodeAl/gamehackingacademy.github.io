@@ -172,7 +172,7 @@ flowchart TD
 
 In a real game, spending may also need a rule such as “do not spend when
 gold is zero.” That is another comparison and branch. Lesson 1.4 will turn
-this small calculation into a program written in Rust.
+this small calculation into Rust code, including that rule.
 
 <MarginNote kind="alternative">Picture a branch as a fork in a road: the program reads a sign, then walks down exactly one path.</MarginNote>
 
@@ -246,7 +246,7 @@ fn add_one(number: u32) -> u32 {
 whole number stored in 32 bits. The arrow says the function gives back a
 `u32`, and `return` sends back the sum. Calling `add_one(100)` therefore
 gives back 101, just as the earlier pseudocode did. This is a function
-fragment, not a whole program; Lesson 1.4 builds and runs the complete Rust
+fragment, not a whole program; Lesson 1.5 builds and runs a complete Rust
 example. Lesson 2.2 follows the later steps that turn source into a program
 file.
 
@@ -314,7 +314,7 @@ loads the file as a process the CPU can execute.
 The gold value changed while the game was running. The next question is
 what the game's rules do with it and how several players can each have
 their own value. [Game Fundamentals](/pages/1/03/) starts there. We will
-return to bytes and addresses just before the first memory scan in
+return to bytes and addresses, just before the first memory scan, in
 [Lesson 1.8](/pages/1/08/).
 
 ## Where these pieces are explained next
