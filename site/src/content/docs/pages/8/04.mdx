@@ -19,7 +19,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## What the Import Address Table does
 
-The detours in Lesson 6.4 changed instruction bytes at a verified site. Sometimes a program already calls a function through a table of imported addresses. In that case, one verified table entry can change the destination while leaving the call instruction in place.
+The detours in Lesson 8.3 changed instruction bytes at a verified site. Sometimes a program already calls a function through a table of imported addresses. In that case, one verified table entry can change the destination while leaving the call instruction in place.
 
 Your program can call `MessageBoxW` without knowing where `user32.dll` will load. The PE import data says, “I need this named function.” The Windows loader finds its live address and writes that address into the **Import Address Table**, or **IAT**.
 
@@ -114,7 +114,7 @@ For a loaded PE32 image:
 </Steps>
 
 Step 7 is the one that surprises people: each imported DLL has **two** parallel
-arrays, not one. The compiler writes them as identical lists of equal length,
+arrays, not one. The linker writes them as identical lists of equal length,
 and the loader overwrites only one of them.
 
 ```text
@@ -125,7 +125,9 @@ index   lookup table (names)      address table (IAT)
   3     0  (terminator)           0
 ```
 
-Before the module is loaded, both arrays hold the same name references. During
+The addresses in this sketch are illustrative 64-bit values; in the 32-bit lab
+every slot is four bytes and holds a 32-bit address. Before the module is loaded,
+both arrays hold the same name references. During
 loading, Windows resolves each name and writes the resulting live address into
 the matching IAT slot, leaving the lookup table alone. That is exactly why you
 walk the two together: the lookup table still records *which function this
@@ -182,7 +184,7 @@ for index in 0..2048_usize {
 }
 ```
 
-The limits stop a malformed table from becoming an endless walk through memory.
+The limits stop a malformed table from becoming an endless walk through memory. A by-name entry starts with a two-byte hint (a number that helps the loader find the name faster) followed by the name text, which is why the code skips two bytes before comparing.
 
 ## Change one pointer, then restore it
 
@@ -281,6 +283,6 @@ An injected course DLL lives inside the game process, so the same idea can obser
 - keep the hook tiny and non-blocking;
 - restore the original slot before unloading the DLL.
 
-The Urban Terror OpenGL chapter uses an instruction detour because its verified draw path is not expressed as a convenient main-executable IAT slot. Choose a hook based on the real call path, not because one technique sounds fashionable.
+The Urban Terror wallhack in Lesson 8.8 uses an instruction detour because its verified draw path is not available as a convenient main-executable IAT slot. Choose a hook based on the real call path, not on which technique you like best.
 
 References: [Microsoft PE format](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format), [`GetModuleHandleW`](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getmodulehandlew), and [importing functions using `__declspec(dllimport)`](https://learn.microsoft.com/en-us/cpp/build/importing-function-calls-using-declspec-dllimport).
