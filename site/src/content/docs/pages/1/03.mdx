@@ -19,7 +19,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 Lesson 1.2 followed a game action through the CPU and a simple loop. To
 understand why a displayed number changes, we need a model of the game
 around it: what the player does, which check or calculation runs, what the game remembers,
-and what it shows. The byte-level memory model comes just before our first
+and what it shows. The byte-level memory model comes in Lesson 1.8, just before our first
 scan in Lesson 1.9.
 
 Our small game has players, coins, and a shop. Call one player Ada. We will
@@ -125,13 +125,14 @@ A component here means a part of the game's model, not necessarily one
 a single player record; another might keep separate component records
 associated with player ID 17. Both can implement the same gameplay. We
 need this distinction because the information visible on one character
-need not occupy one uninterrupted block of memory.
+need not sit side by side in memory.
 
 An entity also has a **lifetime**: the interval from its creation to its
 removal. A coin entity stops being available after Ada picks it up. A later
 coin can reuse its storage without being the same coin. Some games reuse
-IDs too, so an ID is meaningful only within the identifier assignment and reuse policy of that
-game. Later memory lessons develop how to recognize a currently valid
+IDs too, so the same ID can later point at a different thing. An ID only
+means something under that
+game's own rules for handing out and reusing IDs. Later memory lessons develop how to recognize a currently valid
 entity; the first question is already useful: does this information still
 belong to the thing we intended to observe?
 
@@ -221,8 +222,8 @@ for each player in the collection:
 
 That repeated pass is a **loop**. One pass handles Ada (75 becomes 76);
 the next handles Bo (40 becomes 41). The add-one calculation stays the same when the
-collection grows. This is the reason to introduce a collection and a loop,
-rather than a list of data-structure names to memorize.
+collection grows. That is why a game keeps players in a collection and uses
+a loop: one calculation covers any number of players.
 
 <MarginNote kind="alternative">Think of a spreadsheet: write one formula, copy it down every row, and the same calculation covers two players or two hundred.</MarginNote>
 
@@ -265,9 +266,9 @@ alternative layouts and objects that move or disappear.
 
 ## Checks keep health inside its permitted range
 
-Having fields together also lets the game check relationships between them.
+Keeping these fields in one record also lets the game check a rule that connects two of them.
 Ada's health of 60 fits her maximum of 100. A health value of 120 with a
-maximum of 100 would exceed the permitted range
+maximum of 100 would exceed the permitted range. The rule can be written as:
 
 ```text
 0 <= health <= max_health
@@ -278,12 +279,13 @@ no greater than the maximum. Our damage and healing calculations should keep it
 inside that range.
 
 We do not need a new data structure to express this condition. It is a
-relationship the game should preserve when it applies damage or healing.
+rule the game should keep true when it applies damage or healing.
 Lesson 1.4 keeps both fields in its working player record. Later chapters
 call a condition that must remain true an **invariant** and show how to test one
 when recovering a game's data.
 
-An address alone does not prove that a player record is still the same
+An address (the number that says where a value sits in memory) does not
+prove by itself that a player record is still the same
 player. The game can remove a player and use that memory for someone else.
 For this first pass, remember that an address tells you *where* to look now;
 it does not guarantee an object's identity forever. Lesson 3.6 develops
@@ -295,7 +297,8 @@ We have said “Ada buys an item,” but a computer first receives something
 more mechanical: a mouse click, a key press, or a controller button. The
 game maps that input to an **action**, such as “buy this item” or “move
 right.” Keeping the action separate from its physical input allows the
-same purchase handler to work with several devices and different key bindings.
+same purchase handler (the code that carries out a purchase) to work with
+several devices and different key bindings.
 
 An action is a request. The purchase handler still compares the price with Ada's
 gold before accepting it. Context matters too: pressing the right arrow
@@ -363,8 +366,9 @@ each: both add up to one second.
 A game can use the measured time since the last update, or advance the
 simulation in fixed steps, such as 1/60 second. With fixed steps, it can
 run zero, one, or several simulation updates while preparing the next
-picture. These are two useful scheduling models; real games also decide
-how to handle stalls and paused time. A frame count alone cannot tell us
+picture, depending on how much time has passed since the last update.
+These are two useful scheduling models; real games also decide
+how to handle stalls (a frame that takes unusually long) and paused time. A frame count alone cannot tell us
 how many gameplay updates occurred.
 
 This also explains change without input. Once a projectile has a speed,
@@ -407,8 +411,8 @@ health zero, she changes from alive to defeated and movement requests are
 ignored. After a two-second wait, she enters respawning. Placing her at
 the spawn point and restoring her health makes her alive again.
 
-A change between modes is a **transition**. A set of allowed modes and
-conditions and actions for moving between them is a **state machine**. Here, “state” names
+A change between modes is a **transition**. A set of allowed modes, plus the
+conditions and actions for moving between them, is a **state machine**. Here, “state” names
 one behavior mode. Earlier, “game state” meant all the information the
 game remembers, including gold, health, position, and this mode. The mode
 is one part of that larger state. This game keeps Ada's player identity
@@ -461,7 +465,7 @@ it with the gold it stores for Ada, and either rejects the request or
 subtracts the price and records the purchased item.
 
 Suppose the server has 76 gold for Ada and the client's display shows
-999. The server accepts one 25-gold purchase and updates its value to 51.
+999. The server accepts one 25-gold purchase and updates its value to 51 (76 - 25 = 51).
 It sends the accepted result back to the client, which can then show 51.
 The display's 999 did not give the server more gold. A network delay can
 also leave a client temporarily showing an older result, even when
@@ -502,7 +506,7 @@ We can now connect the meanings we have used. First, a designer chooses
 an idea from a real or imagined world: a character owns coins and can
 spend them. The game represents the information its calculations need as entities and
 fields, such as player ID 17 with 76 gold. This chosen representation is
-a **game-data model**. Ada's health number likewise models how the game's
+a **game-data model**. Ada's health number likewise models only what the game's
 damage and healing calculations use; it is not a complete description of a person's body.
 
 To save that information or send it to another program, the game chooses
