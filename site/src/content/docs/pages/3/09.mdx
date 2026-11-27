@@ -93,6 +93,33 @@ except the leftmost. Those 31 bits add up to one less than 2³¹, for the same
 reason 64 + 32 + 16 + 8 + 4 + 2 + 1 made 127, one less than 128. So the top of
 the range is 2,147,483,647.
 
+### Writing a negative number as bytes
+
+To store −5 in an `i8`, find the bit pattern whose place values add up to −5.
+Start from the leftmost position's −128 and ask what the other seven positions
+must add up to: −5 = −128 + 123. Those seven positions make 123 as
+64 + 32 + 16 + 8 + 2 + 1, so the bits are `1111 1011`, which is `0xFB`. As a `u8`
+the same byte is 251, because its leftmost position is worth +128 instead of
+−128, a difference of 256.
+
+There is a shortcut: flip every bit of the positive number, then add 1. The
+number 5 is `0000 0101`, flipped it is `1111 1010`, and adding 1 gives
+`1111 1011`. It works because a byte and its flipped copy always add up to
+`1111 1111`, which is −1. The flipped copy is therefore −1 − 5 = −6, and adding 1
+makes −5.
+
+A value keeps its meaning when it is made wider if the new positions copy the
+leftmost bit. This is **sign extension**: the `i8` `0xFB` (−5) becomes the `i32`
+`FF FF FF FB`, which is still −5. Filling the new positions with zeros instead
+is **zero extension**, and it turns the byte into the `u32` 251. In Rust,
+`(-5i8) as i32` sign-extends and gives −5, while `0xFBu8 as i32` zero-extends and
+gives 251. In a debugger the same difference shows up as two different
+instructions, `movsx` and `movzx`.
+
+The pwn.college course Computing 101 drills these conversions in its
+[Nibbling on Numbers](https://pwn.college/computing-101/nibbling-on-numbers/)
+module.
+
 ## Fractions: how an `f32` splits its 32 bits
 
 A whole number cannot hold 3.5 or 0.25. For that, an `f32` uses its 32 bits in

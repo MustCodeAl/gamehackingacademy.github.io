@@ -132,6 +132,25 @@ written in decimal, 100, hides that. It gets more obvious with bigger numbers:
 decimal 4096 looks arbitrary, while `0x1000` (1 × 16 × 16 × 16 = 4096) is clearly a round figure in memory
 terms.
 
+Four bits, half a byte, is called a **nibble**. Each of the sixteen possible
+nibbles is one hex digit:
+
+| Hex | Binary | Decimal | Hex | Binary | Decimal |
+| --- | --- | --- | --- | --- | --- |
+| `0` | `0000` | 0 | `8` | `1000` | 8 |
+| `1` | `0001` | 1 | `9` | `1001` | 9 |
+| `2` | `0010` | 2 | `A` | `1010` | 10 |
+| `3` | `0011` | 3 | `B` | `1011` | 11 |
+| `4` | `0100` | 4 | `C` | `1100` | 12 |
+| `5` | `0101` | 5 | `D` | `1101` | 13 |
+| `6` | `0110` | 6 | `E` | `1110` | 14 |
+| `7` | `0111` | 7 | `F` | `1111` | 15 |
+
+To turn a byte written in binary into hex, split it into two nibbles and look
+each one up. The byte `11100011` splits into `1110` and `0011`, which are `E`
+and `3`, so it is `0xE3`. Going the other way, each hex digit expands to its four
+bits: `0xE3` is `1110 0011`. As a number, `0xE3` is 14 × 16 + 3 = 227.
+
 You do not need to convert hex in your head. Recognise the `0x`, and use a
 calculator until it becomes familiar. Converting by hand works like decimal
 with sixteens instead of tens: `0x64` is six sixteens plus four, 6 × 16 + 4 =

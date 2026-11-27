@@ -134,6 +134,45 @@ Replaying an instruction twice is just as wrong as skipping it. Changing the
 stack pointer without undoing the change can make a later `ret` jump to garbage.
 These delayed failures are why a hook may appear to work once and crash later.
 
+### Which registers a function you call may change
+
+The cave often calls a function, for example one that writes a log line. That
+function uses the same few registers as the code the hook interrupted, so the
+cave has to know which of them the callee may overwrite. A platform answers that
+with its calling convention, which splits the registers into two groups:
+
+- **Caller-saved** registers (Microsoft calls them *volatile*) may be
+  overwritten by any function you call. If the cave needs a value from one of
+  them after the call, the cave must save it first, usually with `push`, and
+  restore it afterwards.
+- **Callee-saved** registers (*nonvolatile*) must hold the same value when the
+  function returns as when it started. A function that wants to use one saves it
+  first and puts it back before returning, so the cave can rely on it surviving
+  the call.
+
+The groups for the two kinds of Windows program in this book:
+
+| Program | Caller-saved (may change) | Callee-saved (kept) |
+| --- | --- | --- |
+| 32-bit, `__cdecl` (Wesnoth here) | `eax`, `ecx`, `edx` | `ebx`, `esi`, `edi`, `ebp` |
+| 64-bit Windows | `rax`, `rcx`, `rdx`, `r8` to `r11` | `rbx`, `rbp`, `rdi`, `rsi`, `r12` to `r15` |
+
+On both, the stack pointer (`esp` or `rsp`) must be back where it started when
+the function returns, and the flags are not preserved, so save them with
+`pushfd` (`pushfq` in 64-bit code) if later instructions test them.
+
+A caller-saved register can change during a call even though no instruction in
+the cave names it. `ecx`, which the displaced `mov eax,[ecx]` reads, is in that
+group. A cave that calls a logging function therefore has to save `ecx` before
+the call and restore it afterwards. Otherwise the replayed instruction reads
+through whatever value the logging function left in `ecx`.
+
+The Linux course pwn.college Computing 101 practises the same rule in its
+[Control Flow](https://pwn.college/computing-101/control-flow/) module. Linux
+x86-64 draws the line in a slightly different place (`rdi` and `rsi` are
+caller-saved there), so always check the convention of the platform you are
+working on.
+
 <MarginNote kind="brief">The cave must leave the interrupted code as it found it: save state, run your logic, restore state, replay the removed instructions once, then jump back.</MarginNote>
 
 <PredictReveal

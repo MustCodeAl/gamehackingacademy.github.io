@@ -150,6 +150,37 @@ has not detected a debugger, and it cannot tell your breakpoint apart from any
 other modification to those bytes. Chapter 13 returns to this, because it is
 the same self-checking idea used to notice a patch.
 
+## Stop only when a condition is true
+
+A busy code path can run thousands of times between the moments you care about.
+A plain breakpoint stops every time, so you press continue again and again. A
+**conditional breakpoint** carries a test written as an expression. Each time
+execution reaches the instruction, the debugger evaluates the expression and
+stops only if the result is not zero. Otherwise the game keeps running and you
+never see a pause.
+
+In x64dbg the expression uses C-like syntax. A register name stands for its
+value, square brackets read memory, and a comparison gives 1 when it is true and
+0 when it is false. At the subtraction above, which takes `eax` away from the
+four-byte field at `edx+4`:
+
+- `eax==0x19` stops only when the amount being subtracted is 25 (`0x19` is hex
+  for 25);
+- `[edx+4]==0x64` stops only when the field holds exactly 100 (`0x64`).
+
+Write numbers with the `0x` prefix. In an x64dbg expression a bare `19` already
+means hex `0x19`, which is 25, so a test typed in decimal quietly compares
+against the wrong number.
+
+The command `SetBreakpointCondition address, expression` (also `bpcond`) attaches
+the test to the breakpoint at that address, as the
+[x64dbg documentation](https://help.x64dbg.com/en/latest/commands/conditional-breakpoint-control/SetBreakpointCondition.html)
+describes. A breakpoint can also be given log text, which x64dbg prints to its
+log each time the breakpoint is hit (`SetBreakpointLog`). The pwn.college course
+Computing 101 practises the same skills with GDB in its
+[Debugging Refresher](https://pwn.college/computing-101/debugging-refresher/)
+module.
+
 ## How a software breakpoint pauses and resumes
 
 The original instruction still has to execute. A debugger normally handles the
