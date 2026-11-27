@@ -109,9 +109,11 @@ the origin and drift badly elsewhere.
 
 Point your right thumb along the positive axis. In a **right-handed** coordinate
 system, the curl of your fingers shows positive rotation around that axis. A
-left-handed system reverses that convention. Handedness also fixes the direction
-of a cross product: in a right-handed frame, `right × up = forward` for one common
-choice of basis directions.
+left-handed system reverses that convention. Handedness also decides what a
+cross product means in the world: with `right` along +x and `up` along +y,
+`right × up` is `(0, 0, 1)` in every engine. That is `forward` in a left-handed
+engine such as Unity, and `backward` in a right-handed one such as Bevy, where
+forward is −z (see the table below).
 
 Do not infer handedness from axis labels alone. An engine may call an axis
 `forward` while using a different sign than a math library. Confirm it with three
@@ -255,7 +257,8 @@ No turn at all is θ = 0, so `sin 0 = 0` and `cos 0 = 1`, giving `(0, 0, 0, 1)`.
 turn about `z`, the axis `(0, 0, 1)`, has θ/2 = 45°, and `sin 45° = cos 45° ≈ 0.7071`,
 giving `(0, 0, 0.7071, 0.7071)`. Every quaternion that stands for a turn has length 1:
 here 0.7071² + 0.7071² = 0.5 + 0.5 = 1. Applying that quaternion to `(1, 0, 0)` gives
-`(0, 1, 0)`, the same result as the 90° rotation in the transform section; the
+`(0, 1, 0)`, the same turn as the 90° rotation in the transform section, which sent `(2, 0, 0)`
+to `(0, 2, 0)`; the
 math library does the multiplication.
 
 Two turns combine by multiplying their quaternions, with no gimbal lock. To blend
@@ -284,7 +287,8 @@ A **coordinate space** is one specific choice of where the origin sits and which
 
 The point is not physically moving through five worlds. We keep expressing the same point relative to a different reference frame.
 
-The spaces can be summarized as contracts:
+The spaces can be summarized as contracts, where NDC means normalized device
+coordinates, which are clip-space values after division by `w`:
 
 | Space | Origin | Axes/basis | Typical units |
 |---|---|---|---|
@@ -417,7 +421,9 @@ turret, tank turned 0°:    (0, 2, 1) + (10, 5, 0)                         = (10
 The turret's stored numbers, `(0, 2, 1)`, are the same in both lines. Only its world
 position changed, because its parent turned. Give the barrel a local position of
 `(0, 1, 0)` inside the turret. Inside the tank that is `(0, 2, 1) + (0, 1, 0) = (0, 3, 1)`,
-and with the tank turned 90° the world position is `(−3, 0, 1) + (10, 5, 0) = (7, 5, 1)`.
+and with the tank turned 90° the world position comes from rotating `(0, 3, 1)`,
+which gives `(0×0 − 3×1, 0×1 + 3×0, 1) = (−3, 0, 1)`, and then adding `(10, 5, 0)`:
+`(7, 5, 1)`.
 
 This matters when you read a game's memory. A child object often stores only its
 local numbers, so an overlay that wants a world position has to apply the parent's
@@ -433,7 +439,7 @@ order that the library's convention requires, as noted above.
 
 Many engines, Bevy among them, keep two copies of every object's transform. The
 **local transform** is the one game code edits. The **world transform** is derived
-from it: once per frame, in a step the engine runs late in the frame (Lesson 4.2), it
+from it: once per frame, in a step the engine runs late in the frame (Lesson 6.8), it
 multiplies each object's local transform by its parents'. The local copy is the
 source, and the world copy is a cached answer.
 
@@ -460,7 +466,7 @@ until the engine's late step:
 | after the rebuild | (11, 5, 0) | (0, 2, 1) | (11, 7, 1) |
 
 A system that reads the turret's world position between the second and third rows
-gets the previous frame's answer. A tank that moves 60 units a second advances
+gets the previous frame's answer. At 60 frames a second, a tank that moves 60 units a second advances
 60 × (1 ÷ 60) = 1 unit in a frame, so a marker drawn from the stale copy trails the
 turret by exactly 1 unit. A system that needs the new value in the same frame has to
 run after the rebuild, or work out the world position itself from the local numbers,
@@ -515,8 +521,8 @@ A 4×4 view-projection matrix commonly combines the camera and projection steps.
 <span id="what-field-of-view-and-aspect-ratio-change" aria-hidden="true" />
 
 A perspective projection fills `w` with the point's depth, so dividing by `w`
-makes distant things small: an object twice as far away covers half as much
-screen. A point behind the camera gets a negative `w`, and dividing by it still
+makes distant things small: an object twice as far away looks half as wide
+and half as tall. A point behind the camera gets a negative `w`, and dividing by it still
 gives ordinary-looking coordinates with both signs flipped, so world-to-screen
 code rejects a `w` at or below a small positive threshold before it produces
 pixels. The region such a camera can see is a **frustum**, a pyramid with its
@@ -576,11 +582,11 @@ screen_y = (1 − ndc_y) × 0.5 × height
 ```
 
 A game with several cameras, such as a split screen with a minimap, does that
-once per camera inside the camera's own viewport, with that viewport's aspect: a
-960 × 1080 half of a 1920 × 1080 window has aspect 960 ÷ 1080 = 0.889, and giving it
-the window's 1920 ÷ 1080 = 1.778 squeezes its picture to 0.889 ÷ 1.778 = 0.5 of its
-width;
-[Lesson 7.9](/pages/5/09/#several-cameras-one-world) works through both.
+last step once per camera, inside the camera's own viewport and with that
+viewport's aspect. A 960 × 1080 half of a 1920 × 1080 window has aspect
+960 ÷ 1080 = 0.889. Giving it the window's aspect, 1920 ÷ 1080 = 1.778, squeezes
+its picture to 0.889 ÷ 1.778 = 0.5 of its width.
+[Lesson 7.9](/pages/5/09/#several-cameras-one-world) works through this case.
 
 ## Texture coordinates: the same top-or-bottom choice
 
@@ -604,7 +610,7 @@ top.
 A model made for one convention shows its texture upside down in an engine that
 expects the other. The repair is the same flip, `v` becomes `1 − v`, applied when the
 model is exported or loaded, and it is the first thing to try when a texture, or a
-replaced texture from Lesson 9.4, appears upside down.
+replaced texture from Lesson 10.4, appears upside down.
 
 ## Coordinate sanity checks
 
