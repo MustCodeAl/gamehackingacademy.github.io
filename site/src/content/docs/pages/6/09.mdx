@@ -19,7 +19,7 @@ import CodeTrace from '../../../../components/CodeTrace.astro';
 You press forward. Your player moves immediately, yet the server has not
 received the input. Later, a reply may adjust that movement. To understand
 why, follow the input across the pieces of the game that own each decision.
-[Lesson 8.1](/pages/6/01/) introduced client and server messages. Source gives
+[Lesson 9.1](/pages/6/01/) introduced client and server messages. Source gives
 us a concrete engine in which those messages connect to objects and time.
 
 ## Why study Source?
@@ -50,7 +50,7 @@ and decides how those objects respond to input and contact.
 
 On Windows, this game code commonly comes in `client.dll` and `server.dll`.
 A **DLL** is a library loaded into a process while it runs, as introduced in
-[Lesson 6.2](/pages/8/01/). Other operating systems use their own shared-library
+[Lesson 8.1](/pages/8/01/). Other operating systems use their own shared-library
 formats for the same architectural division.
 
 The client library handles the player's input, local presentation, and
@@ -279,7 +279,7 @@ The inspected header starts with `VBSP`, then a version and a directory of
 version-related metadata. Different game branches can interpret sections
 differently. Reading a file therefore starts with identifying its format
 and validating its bounded sections, not treating its bytes as a live
-entity object. Chapter 9 develops that file-validation work.
+entity object. Chapter 10 develops that file-validation work.
 
 ## Use each boundary for the question it can answer
 
