@@ -92,7 +92,7 @@ The timeout prevents a broken server or parser from hanging the bot forever.
 
 ## Read and write exact frames
 
-Lesson 8.3’s `encode_wesnoth_frame` performs the gzip compression and adds the four-byte big-endian length. `write_all` matters because one `write` may send only part of a buffer.
+Lesson 9.4’s `encode_wesnoth_frame` performs the gzip compression and adds the four-byte big-endian length. `write_all` matters because one `write` may send only part of a buffer.
 
 <MemoryStrip
   cells="byte 0-3=`u32` length, big-endian|byte 4..=gzip-compressed WML, that many bytes"
@@ -139,7 +139,7 @@ fn read_frame(stream: &mut TcpStream) -> io::Result<Vec<u8>> {
 
 ## Handle early server replies
 
-The opening negotiation is special, so collect its replies until a short quiet period. The historical capture received 41 bytes.
+The opening negotiation is special, so collect its replies until a short quiet period. The capture in Lesson 9.3 received 41 bytes.
 
 <MarginNote kind="alternative">Treat the connection like a conversation: inspect the reply before deciding which question is appropriate next.</MarginNote>
 
@@ -227,8 +227,8 @@ If the server rejects the version, compare the decompressed frame with the one p
 ## Answer `\wave`
 
 Once the login succeeds, the client announces itself and loops over framed
-server messages. A decoded `\wave` event will produce the reply described
-above; ordinary messages leave the connection running:
+server messages. A message containing `\wave` produces the **Hello!** reply;
+every other message is only printed:
 
 ```rust
 fn run(address: SocketAddr, nickname: String) -> anyhow::Result<()> {
@@ -408,4 +408,4 @@ The reusable gzip/WML framing stays in one tested protocol module; this file own
   caption="The original external-client demonstration shows a chat command receiving a reply. The visible exchange depends on the earlier connection, negotiation, login, frame decoding, and command handling; a valid message alone is not a complete client."
 />
 
-This bot owns its own server connection. Lesson 8.6 puts a relay between the official client and the same local server, so we can observe an existing conversation before choosing one bounded change.
+This bot owns its own server connection. Lesson 9.7 puts a relay between the official client and the same local server, so we can observe an existing conversation before choosing one bounded change.
