@@ -39,7 +39,7 @@ A more reliable tool separates six phases:
 
 <Scene name="guarded-write" />
 
-The important idea is not extra code. It is that **data crosses a gate before the tool acts on it**. A raw address read once may already be out of date. A `Snapshot` captured twice with equal results was consistent at that moment. A write happens only if a fresh capture, taken immediately before it, still equals the snapshot.
+The important idea is not extra code. It is that **data crosses a gate before the tool acts on it**. A raw address read once may already be out of date. A `Snapshot` (the struct defined below) captured twice with equal results was consistent at that moment. A write happens only if a fresh capture, taken immediately before it, still equals the snapshot.
 
 <FlowDiagram id="stale-snapshot-gate" title="A separate gold example: observe 100, then income adds 10" scenarios={staleSnapshotFlows} />
 
@@ -101,7 +101,7 @@ fn stable_snapshot(process: &Process) -> anyhow::Result<Snapshot> {
 
 This is a small **optimistic consistency check**. The tool does not stop the game. It assumes a short read will usually see a quiet moment, then checks that assumption.
 
-⚠️ Two equal reads are not a mathematical proof that no intermediate state existed. They are a practical gate for a tiny offline lab. A debugger pause, a game-provided snapshot API, or a version counter is stronger when a larger structure must be perfectly atomic.
+⚠️ Two equal reads are not a mathematical proof that no intermediate state existed. They are a practical gate for a tiny offline lab. A debugger pause, a game-provided snapshot API, or a version counter is stronger when a larger structure must be read as one unbroken step, with no change possible in between.
 
 <MarginNote kind="alternative">Think of looking both ways before crossing: if both looks agree, the road is probably quiet, but a car could still appear. Equal reads raise confidence, not certainty.</MarginNote>
 
@@ -129,7 +129,7 @@ This is capability-oriented design in plain English: if the user asked only to l
 
 ## Validate, write, verify, and recover
 
-The write path has three gates:
+The write path has three steps:
 
 1. re-capture and require the same snapshot;
 2. write exactly four little-endian bytes to the verified gold field;
@@ -148,7 +148,7 @@ flowchart TD
 
 In the code below, `observed` is the snapshot the caller approved. A fresh
 snapshot must match it before any write; afterward, a read-back must equal
-`replacement`. Each added line enforces one arrow in the diagram.
+`replacement`. The two `ensure!` lines are the two decision boxes in the diagram.
 
 The original helper writes to the gold address in a previously captured snapshot, then reports success. The target may have changed since that snapshot; the function also never checks what was stored.
 
@@ -163,7 +163,7 @@ fn replace_gold(
 }
 ```
 
-A **guarded action** checks its precondition immediately before writing and its postcondition afterward. Matching snapshots reduce stale-address mistakes; they still cannot prevent the game changing between the check and the write.
+A **guarded action** checks its precondition (the state still matches what the caller approved) immediately before writing, and its postcondition (the value reads back as written) afterward. Matching snapshots reduce stale-address mistakes; they still cannot prevent the game changing between the check and the write.
 
 <CodeGroup>
 <Tab label="Improved code">
@@ -207,7 +207,7 @@ fn replace_gold(
 
 **Takeaway:** recheck the state you approved, then verify the result of the write.
 
-This is not a database transaction: Windows cannot automatically roll back the game. It is a **guarded action** with a checked precondition and postcondition. That pattern also fits toggles, patches, save editors, configuration tools, and mod installers.
+This is not a database transaction, which undoes every step when one fails: Windows cannot automatically roll back the game. It is a **guarded action** with a checked precondition and postcondition. That pattern also fits toggles, patches, save editors, configuration tools, and mod installers.
 
 <MarginNote kind="narration">Without the final read-back, a tool could print success after a write that did not stick, for example if the game rewrote the value. Checking catches that.</MarginNote>
 
@@ -365,7 +365,7 @@ Confirm that the printed address and value match Cheat Engine or x64dbg. Then pe
 .\target\i686-pc-windows-msvc\release\snapshot_pipeline.exe --set 888
 ```
 
-The visible gold should become 888. End the match and run it again: the tool should report a null or unstable object instead of writing to address zero.
+The visible gold should become 888. End the match and run the same command again: the tool should report a null or unstable object instead of writing to address zero.
 
 ## Read failures as information
 
@@ -377,7 +377,7 @@ The visible gold should become 888. End the match and run it again: the tool sho
 | State differs before write | The earlier snapshot is out of date | Write nothing and capture again |
 | Read-back differs | The requested postcondition was not reached | Report failure; do not print success |
 
-A trustworthy tool has more useful stop paths than force paths. 🛡️
+Every row ends in a stop or a visible failure, never in a blind write. 🛡️
 
 ## Extend the architecture
 
@@ -396,6 +396,6 @@ Keep remote I/O at the edge. The middle of the program should compare ordinary t
 The snapshot carries player and side identity along with gold and its
 address, so a changed object path invalidates a proposed action. Two equal
 captures are a bounded consistency check, not a lock on the running game.
-Observation mode therefore keeps a read-only handle. When an action is
+Observation mode also keeps a read-only handle. When an action is
 requested, a fresh precondition check guards the only write, and a read-back
 checks its postcondition before the tool reports success.
