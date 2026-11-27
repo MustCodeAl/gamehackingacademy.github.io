@@ -58,7 +58,7 @@ Rust route above compiles ahead of time to native instructions for a
 particular target. A **virtual machine** is a program that understands its
 own instruction set. Its **bytecode** is instructions for that virtual
 machine, not the x86 instructions a debugger shows for the CPU. Lua also
-compiles when it loads a source chunk; its virtual machine then
+compiles when it loads a piece of source code; its virtual machine then
 **interprets** the resulting bytecode by carrying out those instructions.
 This is why “compiled” and “interpreted” are not mutually exclusive labels.
 The [Lua reference manual](https://www.lua.org/manual/5.4/manual.html#3.3.2)
@@ -139,7 +139,7 @@ that case below.
 
 ## The compiler decides layout, and stops needing your names
 
-The compiler translates source into object code, often stored in `.obj`
+The compiler translates source into object code (machine instructions for one source file, not yet joined into a program), often stored in `.obj`
 files by the Microsoft toolchain used for these Windows C++ examples. Two
 of its decisions matter throughout this book.
 
@@ -165,9 +165,9 @@ with them.
 
 ## The linker resolves names, then it does not need them either
 
-Your game is many object files plus libraries, and one file's call to a function
-defined in another may still be an unresolved reference. The **linker** matches
-references to definitions it has, lays the sections out into the final image,
+A game is built from many object files plus libraries. When one file calls a function
+defined in another, that call is still an unresolved reference: the compiler knew the function name but not where it will end up. The **linker** matches
+references to definitions it has, lays the sections (blocks of code or data) out into the final image,
 and records the references that a loader must finish later. A call to an
 internal game function can be resolved here; a call into a DLL still needs the
 DLL's address at run time.
@@ -189,8 +189,8 @@ Not everything can be decided at build time, and the two exceptions are exactly
 the ones later chapters spend time on.
 
 **Where the module will be.** The linker does not know which address Windows
-will choose, so it records a preferred base and includes a table of every
-location that would need adjusting if a different base is used. An offset
+will choose, so it records a preferred base (the address it hopes to be loaded at) and includes a table of every
+location that would need adjusting if a different base is used. Those entries are called relocations. An offset
 measures a distance from the beginning of that module. The later
 [address-movement lesson](/pages/2/08/) uses the distinction: for the same
 build, that distance can stay fixed while the loader chooses a different
@@ -284,7 +284,7 @@ version.
 That last row is the one Lesson 11.4 turns into a migration procedure. In
 this fixed-order example, inserting a field moves the later fields and
 leaves the earlier ones in place. A different field-order or alignment requirement can change more, so
-measure the new build rather than assuming the same shift everywhere:
+measure the new build rather than assuming the same shift everywhere. The two strips below show a different, smaller player structure than the one with health at `+0x30`, so their offsets differ:
 
 <MarginNote kind="narration">That is why an old offset note can break after a game patch: one added field is enough to shift every field that follows it.</MarginNote>
 

@@ -129,9 +129,9 @@ with its type and width, just as a memory scan must choose its field width.
 
 The starting example isolates the alarm bit: 5 AND 4 gives 4. Change the
 byte, mask, or operation below. Use “Show me the result” whenever you want
-the endpoint, then step back to inspect the selected positions. Mask and
-count controls remain visible for comparison; each explanation states which
-inputs the operation uses.
+the endpoint, then step back to inspect the selected positions. A control
+the chosen operation does not use stays visible, and each explanation states which
+inputs it does use.
 
 <CodeTrace trace="original-bit-operations" />
 
@@ -207,8 +207,8 @@ let quantity = packed & 0b00001111; // Keep low four bits: 3.
 let kind = packed >> 4;            // Move high four bits down: 10.
 ```
 
-The mask selects; the shift moves selected positions to weights starting at
-one. These operations explain a packed value only after evidence establishes
+The mask keeps the low four bits. The shift drops them and moves the high four down to positions 0 to 3, so the field reads as an ordinary number. A field in the middle of a byte needs both. These
+operations explain a packed value only after evidence establishes
 its field boundaries. “A byte equals 163” alone does not prove this format.
 Bit order within the number and byte order across several memory addresses
 are separate questions; [Lesson 1.8](/pages/1/08/) develops byte order.
@@ -223,7 +223,7 @@ then investigate any flags or branches that use it.
 | --- | --- | --- |
 | Check any chosen flag | `value & mask != 0` | At least one selected bit is set. |
 | Check all chosen flags | `value & mask == mask` | Every selected bit is set. |
-| Set chosen bits | `value | mask` | Other positions stay as they were. |
+| Set chosen bits | `value \| mask` | Other positions stay as they were. |
 | Clear chosen bits | `value & !mask` | Invert a mask of the same width first. |
 | Toggle chosen bits | `value ^ mask` | Apply twice to recover the starting value. |
 | Move bits left or right | `<<` / `>>` on unsigned values | Outgoing bits are discarded. |

@@ -21,12 +21,12 @@ case deserves a value that tells the caller what happened.
 
 The examples use ordinary arrays and numbers in an invented game. The
 traces simulate those examples in the page; changing a control never reads
-or writes another program's memory. Every trace starts with a worked run.
+or writes another program's memory.
 Typing and recall practice are optional.
 
 ## When a result might be missing
 
-A checked subtraction can report a dash that cannot be made. A missing
+A checked subtraction can report that a dash (a short burst of speed that costs stamina) cannot be made. A missing
 answer needs a different shape from a valid result of zero:
 
 <SpeedType id="rust-checked-stamina" title="Return a possible remaining amount" recall={[{"text": "stamina: u32, cost: u32", "hint": "Accept the available amount and the requested amount, both unsigned 32-bit values."}, {"text": "Option<u32>", "hint": "The answer may contain an unsigned number or no number."}, {"text": "checked_sub", "hint": "Use subtraction that reports when the answer does not fit."}]}>
@@ -43,7 +43,7 @@ fn remaining_after_dash(stamina: u32, cost: u32) -> Option<u32> {
 fits in `u32`. It gives `None` for `(2, 4)`, because an unsigned value
 cannot hold the negative answer. For `(4, 4)`, the answer is
 `Some(0)`, not `None`; zero is a valid remaining amount. This differs
-from `dash`, which returned `false` and left the runner's stamina unchanged
+from the Primer's `dash` function, which returned `false` and left the runner's stamina unchanged
 on a failed dash. The return type tells the caller which story
 it will receive. In Rust, the last expression without a semicolon is
 the returned value; here that expression is the `checked_sub` result.
@@ -73,8 +73,8 @@ let doubled = price.map(|n| n * 2); // Some(16)
 `|n| n * 2` is a **closure**: a small function written where it is needed.
 The bars name its input; the expression computes its output. A closure may
 also borrow values from the surrounding scope, such as `budget` below.
-Closures are functions with capture; they do not run merely because you
-write them down.
+Writing a closure does not run it. It runs only when something, such as
+`map`, calls it.
 
 ## Chain another optional operation with `and_then`
 
@@ -167,7 +167,7 @@ after an exact-price purchase is still success.
 
 ### Stop a sequence early with `?`
 
-The previous purchase used short domain reasons. This parser instead
+The previous purchase used short reasons written for the game. This parser instead
 propagates the standard library's parse error unchanged, then shows both
 inputs through a complete caller:
 
