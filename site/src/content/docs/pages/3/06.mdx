@@ -43,7 +43,7 @@ We use the book’s own toy type. Do not use this lesson to defeat protection in
 
 ## Start at where meaning appears
 
-Searching memory for the number `125` may fail because that representation never exists for long. A better question is:
+Searching memory for the number `125` may fail because the plain value `125` exists only briefly, in a register, while the code uses it. A better question is:
 
 > Which instruction produces the value that the health bar displays or the damage calculation reads?
 
@@ -154,7 +154,7 @@ cargo run --manifest-path advanced-memory-labs/Cargo.toml --bin obfuscation_lab
 cargo test --manifest-path advanced-memory-labs/Cargo.toml obfuscation
 ```
 
-The demo prints a transformed value, decodes it, flips one bit, and shows the integrity failure. Its tests prove both the round trip and the failure case.
+The demo prints a transformed value, decodes it, flips one bit, and shows the integrity failure. Its tests check both the round trip and the failure case.
 
 ## The analysis, step by step
 
@@ -182,6 +182,6 @@ The demo prints a transformed value, decodes it, flips one bit, and shows the in
 - ❌ “An integrity field is impossible to reproduce.”
 - ✅ First determine whether it is a checksum, a keyed MAC (message authentication code, which needs a secret key), or an authenticated-encryption tag.
 
-The next lesson returns to game text and its byte encoding. For the deeper
+Lesson 14.10 continues with XOR, bit rotation, and wrapping arithmetic, using breakpoints and an instruction trace. For the deeper
 distinction between checksums, signatures, encryption, and authenticated
-formats, continue to [Chapter 9's integrity and protection lessons](/pages/9/07/).
+formats, continue to [Lesson 10.8, File Hashes and Digital Signatures](/pages/9/07/).
