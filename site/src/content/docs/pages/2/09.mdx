@@ -57,7 +57,7 @@ At `0x009AE7F7`, read `ecx`. Restart Wesnoth, recreate the same local match, and
 [[0x017EECB8 + 0x60] + 0xA90] + 0x4
 ```
 
-Because `0x017EECB8 + 0x60` is `0x017EED18`, later labs use the shorter form:
+Because `0x017EECB8 + 0x60` is `0x017EED18` (`0xB8 + 0x60 = 0x118`, so the low byte becomes `0x18` and `0xEC` carries to `0xED`), later labs use the shorter form:
 
 ```text
 [[0x017EED18] + 0xA90] + 0x4
@@ -70,7 +70,7 @@ Square brackets mean “read the pointer stored here.” A plus sign means “mo
 ## A pointer path is a route through an object graph
 
 Each dereference moves from one object to another. The observed root
-`0x017EED18` is an **absolute address for the pinned course build**, not an
+`0x017EED18` is an **absolute address for this exact course build**, not an
 RVA. Confirm that it still points into the expected module in your run. A
 portable profile would store the root's RVA and first discover the module's
 current base, as Lesson 2.7 explained. The heap objects reached afterward may
