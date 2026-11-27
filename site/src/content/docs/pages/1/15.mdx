@@ -72,10 +72,10 @@ struct Runner {
 }
 ```
 
-This is record context for the method below, not a second record definition
+This is the Primer's `Runner` record again, shown so the method below has its fields in view; it is not a second definition
 to paste into the complete [Mira/Sol program](/pages/1/05/#grow-one-runner-into-the-full-two-runner-program).
-Replace the Primer's brief forwarding method with this direct-check
-alternative; keep one `try_dash` definition.
+The method below replaces the Primer's `try_dash`, which only passes the work on to `dash`;
+keep just one `try_dash` definition.
 
 An `impl` block attaches behavior to `Runner`. This alternative method
 performs the same guarded subtraction as the Primer's `dash` function:
@@ -106,9 +106,9 @@ class inheritance is not required.
 
 ## Give numbers different types when they mean different things
 
-An RVA is an offset within a loaded module. A virtual address identifies
+An RVA (relative virtual address) is an offset within a loaded module. A virtual address identifies
 a location in a process. Both can be represented with integers, but
-interchanging them produces a different question. A **newtype** wraps an
+swapping one for the other gives a wrong answer. A **newtype** wraps an
 existing value in a distinct type:
 
 ```rust
@@ -153,7 +153,7 @@ derive fails to compile.
 
 ## Convert with `From` and `Into`; format with `Display`
 
-`From` describes an infallible conversion into your type. Implementing
+`From` describes a conversion into your type that cannot fail. Implementing
 `From<u32> for Rva` also makes `u32` implement `Into<Rva>`.
 
 ```rust
@@ -188,9 +188,9 @@ fails; it does not print directly to the terminal.
 
 ## A trait describes a capability
 
-A **trait** names behavior that several types can provide. A fixture can
-supply invented gold values; another implementation can obtain a checked
-snapshot. A caller that only needs the gold does not need to know which
+A **trait** names behavior that several types can provide. A test fixture (a stand-in used for testing) can
+supply invented gold values; another implementation could read the value
+from a running game. A caller that only needs the gold does not need to know which
 storage system provided it.
 
 ```rust
@@ -213,7 +213,7 @@ fn affordable(reader: &impl GoldReader, price: u32) -> bool {
 }
 ```
 
-The `&self` method borrows its implementation for reading. In this
+The `&self` method borrows the value it is called on, for reading only. In this
 argument position, `impl GoldReader` means “one concrete type that
 implements this trait.” Each call can use a different concrete type;
 the function's body uses the promised method. A longer spelling uses a
