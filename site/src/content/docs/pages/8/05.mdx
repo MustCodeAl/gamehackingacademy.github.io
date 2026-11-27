@@ -18,7 +18,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 import SpeedType from '../../../../components/kit/SpeedType.astro';
 
 This is an optional performance study after the chapter's pattern scanner,
-memory scanner, and debugger. None of them requires multiple workers. Lesson 5.4 searched one copied code range at a time; here we keep its exact-byte and wildcard comparisons
+memory scanner, and disassembler. None of them requires multiple workers. Lesson 5.7 searched one copied code range at a time; here we keep its exact-byte and wildcard comparisons
 and change only how several stable ranges are searched. That separates the
 concurrency question from whether a byte pattern really identifies the
 intended instruction.
@@ -128,8 +128,8 @@ sequenceDiagram
 ```
 
 Fetching the next index when a worker becomes free is **dynamic scheduling**.
-It is better than permanently giving worker 1 the first quarter of regions and
-worker 2 the second quarter: a worker that receives several tiny regions can
+It is better than permanently giving worker 1 the first half of the regions and
+worker 2 the second half: a worker that receives several tiny regions can
 continue helping while another scans a large one.
 
 <MarginNote kind="alternative">A shared work basket lets the next free worker take another region, instead of leaving it idle behind a finished fixed assignment.</MarginNote>
@@ -146,10 +146,11 @@ Why not create one thread per region? A module can contain many runs, and thread
 
 A weak pattern can match thousands of locations. A per-thread limit is not enough: eight workers with a 4,096-item limit could still produce 32,768 items.
 
-With a toy global cap of three, suppose worker 1 has recorded two matches and
-worker 2 finds two more. Both cannot simply read “2 of 3 used” and then append:
-that would publish four. Each must reserve one slot through the shared counter;
-only one of worker 2's two matches can obtain the remaining slot. This is the
+With a toy global cap of three, suppose two matches are already recorded and
+workers 1 and 2 each find one more at the same moment. Neither can simply read
+“2 of 3 used” and then append: both would append, and that would publish four.
+Each must reserve one slot through the shared counter; only one of the two new
+matches can obtain the remaining slot. This is the
 safety promise in the table above. Cancellation is the separate progress
 promise: workers stop scanning once no more slots can be reserved.
 
@@ -437,5 +438,5 @@ The finished scanner relies on five linked properties:
 - sorting makes the returned address order reproducible;
 - one unique match still needs semantic verification before use, however fast the scan ran.
 
-Chapter 6 starts from that verified site and asks how a small DLL can enter a
+Chapter 8 starts from that verified site and asks how a small DLL can enter a
 supported process, redirect one call, and restore the original path.
