@@ -20,8 +20,8 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## A dump is a saved debugging snapshot
 
-The live tools in this chapter reported different parts of one process:
-modules, page regions, threads, and API results. The kernel lessons explained
+The live tools in Chapter 6 reported different parts of one process:
+modules, page regions, threads, and API results. Lesson 12.5 explained
 why those observations pass through controlled services. A dump brings
 selected process data together at one capture moment, so a later investigation
 can ask which module and thread were involved even after the process is gone.
@@ -247,7 +247,7 @@ Start small. Capture more data only when a specific debugging question requires 
 
 Chapter 12 uses that same build and module evidence to ask which DLL actually
 loaded, which API contract was resolved, and where a process-level view ends.
-It then follows requests into device drivers and distinguishes process virtual
+It then follows requests into device drivers. Chapter 13 distinguishes process virtual
 addresses from the physical-memory mappings underneath them.
 
 References: [`MiniDumpWriteDump`](https://learn.microsoft.com/en-us/windows/win32/api/minidumpapiset/nf-minidumpapiset-minidumpwritedump), [Minidump files](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/crash-dump-analysis), and [WinDbg overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/).
