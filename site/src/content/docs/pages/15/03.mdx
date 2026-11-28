@@ -22,7 +22,7 @@ extension system. It sees the engine's reported state and the inputs
 reaching that server. It does not gain a trustworthy view of all client
 software.
 
-The command boundary from [Lesson 8.9](/pages/6/09/) explains both its power
+The command boundary from [Lesson 9.10](/pages/6/09/) explains both its power
 and its limits. A plugin can compare movement requests with accepted state.
 It cannot conclude which program created a request from its timing alone.
 
@@ -92,11 +92,12 @@ observations different influence. The source updates these averages with
 `0.9 × old + 0.1 × sample`.
 
 For an illustrative old value of `0.5` and a new sample of `1`, the result
-is `(0.5 × 9 + 1) ÷ 10 = 5.5 ÷ 10 = 0.55`. The older value still contributes.
-This is not a ratio computed over exactly the last fifteen jumps.
+is `(0.5 × 9 + 1) ÷ 10 = (4.5 + 1) ÷ 10 = 5.5 ÷ 10 = 0.55`. The older value still contributes.
+This is not a ratio over a fixed number of recent jumps: each update shrinks every
+older sample's weight by a factor of 0.9.
 
-The perfect-jump measurement samples fresh presses using the previous and
-current ground state. A press on the transition to grounded contributes
+The perfect-jump measurement (a jump pressed at the moment of landing) samples
+fresh presses using the previous and current ground state. A press on the transition to grounded contributes
 one; a press after remaining grounded contributes zero. Other command
 states do not automatically contribute another sample. The circular log
 and this weighted measurement therefore have different meanings.
