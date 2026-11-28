@@ -79,6 +79,10 @@ enum Assessment {
 }
 ```
 
+In this fixture, `ObserverFlag` is a yes/no value the fixture sets to say an
+observer such as a debugger is attached, and `SampleDelayMicros` is how long a
+timed operation took, in microseconds.
+
 A **signal** is measured data. An **assessment** interprets one or more signals.
 A **response** is an action such as recording a diagnostic event or refusing a
 specific invalid command. Combining all three into one hidden boolean makes it
@@ -108,7 +112,8 @@ flowchart TD
 
 **Things the loader wrote down.** When Windows starts a process for a debugger,
 it records that fact inside the process itself. The Process Environment Block
-carries a `BeingDebugged` byte at offset `0x02`, and `IsDebuggerPresent` is
+(PEB, a data structure Windows keeps inside every process) carries a
+`BeingDebugged` byte at offset `0x02`, and `IsDebuggerPresent` is
 little more than a read of it. The same structure's `NtGlobalFlag` field gains
 heap-checking bits, and the process heap ends up with different `Flags` and
 `ForceFlags` values than it otherwise would. Nothing here measured anything.
@@ -126,12 +131,13 @@ with `0xCC`. A checksum over its own instructions notices that change.
 **Thread context.** A hardware breakpoint changes no code bytes, so a checksum
 misses it entirely. It lives in the CPU's debug registers — `DR0` through `DR3`
 holding addresses, `DR7` holding enable and condition bits — and those
-registers are part of a thread's saved context. A debugger can inspect a
-*suspended target thread* with `GetThreadContext`. Windows explicitly says a
+registers are part of a thread's saved context. `GetThreadContext` reads that
+saved context from a *suspended target thread*, which is how a debugger inspects
+a thread and how a program can inspect one of its own other threads. Windows explicitly says a
 call on the current running thread can return success with an invalid context;
 the return code alone is not evidence of its live debug-register values.
 
-That pair is worth sitting with. Neither kind of breakpoint is invisible, and
+That pair shows a general rule. Neither kind of breakpoint is invisible, and
 neither is universally visible; they leave traces in *different places*. A
 program checking only its bytes never sees a hardware breakpoint, and one
 checking only its debug registers never sees a software breakpoint.
@@ -147,15 +153,18 @@ flowchart LR
 ```
 
 **Who handles an exception first.** A program can raise an exception on purpose
-and see whether its own handler runs. If something else took it, something else
+and see whether its own handler runs. A debugger is told about an exception
+before the program's own handler is, so if something else took it, something else
 is attached.
 
-**The surrounding machine.** Parent process, window titles, the module list.
+**The surrounding machine.** The program can look at its parent process, the
+titles of open windows, and the list of modules (the executable and DLLs) loaded
+in it.
 
 Sort these by what they would establish and the picture changes. The first two
 are records the operating system keeps, and a determined observer can change
-what those records say. The middle two are the program noticing traces of your
-tools inside its own address space and thread state. The last one is about the
+what those records say. The middle three are the program noticing traces of your
+tools inside its own address space, thread state and exception path. The last one is about the
 machine, not about this process, and can be true with nothing attached at all.
 
 None of them establishes that a game rule was broken. That is why environment
@@ -179,10 +188,10 @@ median             1.2 us
 maximum          412.0 us     <- one scheduler preemption, nothing unusual
 ```
 
-Now try to pick a threshold. Set it at 10 microseconds and ordinary background
-activity trips it several times a minute. Set it above 412 and you have written
-a rule that almost nothing will ever trigger, including the condition you meant
-to catch. The distribution of “ordinary but unlucky” overlaps the distribution
+Now try to pick a threshold. Set it at 10 microseconds, just above the 99th percentile, and the
+412 microsecond sample trips it even though nothing unusual happened. Set it above
+412 and that sample passes, but so does any real pause shorter than 412
+microseconds. The distribution of “ordinary but unlucky” overlaps the distribution
 of “actually paused,” so no single number separates them cleanly.
 
 <Visual kind="timing-threshold" />
@@ -245,8 +254,9 @@ When reversing an unfamiliar routine, trace:
 3. **across clean runs** to estimate ordinary variation;
 4. **across one controlled change**, such as the same fixture run with a
    breakpoint set, to see which transitions differ;
-5. **through failures** to determine whether the response is fail-open,
-   fail-closed, or merely diagnostic.
+5. **through failures** to determine whether the response is fail-open
+   (uncertainty permits the effect), fail-closed (uncertainty refuses it), or merely
+   diagnostic.
 
 Name the response precisely. “The game detects a debugger” is weaker than
 “after two samples above the recorded p99, the fixture enters `Diagnosing` and
