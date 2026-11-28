@@ -38,7 +38,7 @@ Threads in the same process share code and most data, but each thread has its ow
 - stack and stack pointer;
 - thread-local storage;
 - scheduling state and priority information;
-- TEB, introduced in the PEB/TEB lesson.
+- TEB, introduced in Lesson 6.1.
 
 Two threads can access the same object at nearly the same time. That is why games use mutexes, events, atomics, queues, and other synchronization tools.
 
@@ -247,18 +247,18 @@ is 1 MiB of address space by default for a Windows program, so 1,000 threads res
 **thread pool**: a handful of workers that wait for jobs in a queue. A common size is one
 fewer than the number of cores, leaving a core for the main thread, so 7 workers on an
 8-core processor. A job is a small function called a **task**. Whenever a worker is idle it
-takes the next task from the queue. A hundred tasks of 4 ms each take 100 ÷ 7 = 14.3, so 15,
-rounds of 4 ms = 60 ms on the 7 workers, against 100 × 4 = 400 ms on one thread.
+takes the next task from the queue. A hundred tasks of 4 ms each take 100 ÷ 7 = 14.3, rounded up to 15
+rounds of 4 ms: 15 × 4 = 60 ms, against 100 × 4 = 400 ms on one thread.
 
 A task finishes on a worker thread, but the main thread must not find its objects
 changing in the middle of a frame. So the worker does not touch game objects. It sends its
 result through a **channel**, a queue that one thread writes and another reads, and the
 main thread picks results up at one known point, such as the start of a frame, when
-nothing else is using the data. Lesson 4.11 builds such a channel for a recorder.
+nothing else is using the data. Lesson 6.11 builds such a channel for a recorder.
 
 A result can arrive late. Suppose a task planned a path for entity 42 and, by the time
 the result is ready, that entity was despawned and its slot reused for a new entity. The
-task remembered the entity's generation number (Lesson 3.6), so the main thread compares it
+task remembered the entity's generation number (Lesson 3.10), so the main thread compares it
 with the slot's current one and drops the result if they differ. Some engines write tasks
 as `async` functions that pause at a wait point and resume on the pool later, which is the
 same idea in different syntax.
