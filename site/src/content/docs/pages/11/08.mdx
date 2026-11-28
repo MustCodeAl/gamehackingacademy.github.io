@@ -150,7 +150,7 @@ read, and the decoded object passes its game-specific invariants. A successful
 page-table walk alone guarantees none of the other promises. A **bypass** in
 the wider sense is the same mismatch: a protection checked one signal while
 the unwanted effect arrived by another path. The table transfers the capture
-lesson to the controls studied in Chapter 13:
+lesson to the controls studied in the rest of this chapter and in Chapter 15:
 
 | Defensive gap | What the control wrongly assumed | Safer lab test |
 |---|---|---|
@@ -199,14 +199,14 @@ flowchart TD
 ```
 
 The byte comparison runs last, immediately before the toy tool would act. It
-shortens a time gap; it does not make a remote read and write atomic. A tool
+shortens a time gap; it does not make a remote read and write atomic (one indivisible step). A tool
 that needs that guarantee must arrange exclusive ownership or have the owner
 of the state validate and apply the request as one operation.
 
 The defensive lesson is to make assumptions explicit, require several
 independent signals, keep permissions narrow, and fail closed with useful
-telemetry. Chapter 13 applies the same checklist to game state, integrity
-checks, hooks, and decision traces.
+telemetry. The rest of this chapter applies the same checklist to game state,
+integrity checks, anti-debug signals, and telemetry.
 
 ## What this chapter intentionally does not provide
 
@@ -226,8 +226,8 @@ Those actions are unnecessary for learning page tables, memory models, object pa
 
 <Badge text="Advanced" variant="caution" />
 
-Here is the capture chapter's sequence in one place. Each step either records
-the identity needed by the next one or checks a claim made by an earlier step:
+Here is the capture chapter's sequence in one place, from choosing a program
+to storing or deleting the capture:
 
 <Steps>
 
@@ -245,6 +245,6 @@ the identity needed by the next one or checks a claim made by an earlier step:
 </Steps>
 
 The capture path ends with one validated snapshot and a record of its limits.
-Chapter 13 turns that evidence into a question about valid game state: whichever path
+[Lesson 14.5](/pages/13/01/) turns that evidence into a question about valid game state: whichever path
 observed or changed the value, which state must remain valid and which
 boundary actually enforces it?
