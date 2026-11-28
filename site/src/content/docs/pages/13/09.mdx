@@ -17,10 +17,11 @@ import SimLab from '../../../../components/SimLab.astro';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 
-The first three control gaps were a client flag trusted as
-permission, a checksum that covered only part of what it protected, and an
-environment signal standing in for validation. Eight more failures show how
-the same mismatch appears in arithmetic, paths, errors, timing, and batches.
+Lesson 15.8 covers three control gaps: a client flag trusted as permission, a
+checksum that covers only part of what it protects, and an environment signal
+standing in for validation. The patterns below continue its numbering at 4 and
+show eight more failures: the same mismatch appears in arithmetic, paths, errors,
+timing, and batches.
 
 Every example lives in
 [`bypass_patterns_lab.rs`](/rust-labs/src/bin/bypass_patterns_lab.rs),
@@ -62,8 +63,9 @@ The check looks exhaustive:
 offset + length <= region_size
 ```
 
-On a 64-bit machine that sum is computed modulo 2^64. Choose an offset near the
-top of the range and the addition wraps past zero into a small number:
+On a 64-bit machine that sum is computed modulo 2^64, which means only the low 64
+bits are kept. Take a region of 4096 bytes and choose an offset near the top of
+the range, and the addition wraps past zero into a small number:
 
 ```text
 offset        = 0xFFFF_FFFF_FFFF_FFFC   (usize::MAX - 3)
@@ -116,7 +118,7 @@ The check reads the text the caller supplied, not the location that text names:
 resolves to                     "saves/profile.dat"    ->  outside the root
 ```
 
-This is the same mistake as the archive extraction in Lesson 9.6, and it is
+This is the same mistake as the archive extraction in Lesson 10.6, and it is
 worth seeing twice, because the two look nothing alike in code and are
 identical in structure. Both compare a string against a rule that only the
 resolved path can satisfy.
@@ -142,7 +144,8 @@ Look at what that does to an attacker's job. Forging a file that hashes to the
 expected value is hard. Making the manifest unreadable — deleting it, locking
 it, truncating it — is trivial, and now produces the same result.
 
-**The repair** is to fail closed and to keep the third outcome distinct:
+**The repair** is to fail closed (refuse when the check cannot finish) and to keep
+the third outcome distinct:
 
 ```rust
 Ok(true)  => Decision::allow(),
@@ -241,7 +244,7 @@ The first call stores the answer; every later call reuses it. Turn writes off
 afterwards and the tool keeps writing, because it is still answering a question
 asked at start-up.
 
-This is a cousin of the check/use gap from Lesson 13.6, with one instructive
+This is a cousin of the check/use gap from Lesson 14.7, with one instructive
 difference: nothing raced. There is no unlucky timing to reproduce and no
 second thread involved. The answer simply outlived the input it was computed
 from. Single-threaded code can have this bug, which is why "we are
@@ -363,8 +366,8 @@ positive test tends to drift back. Both, or it will not hold.
 - **Two-phase apply:** validating an entire request before performing any part
   of it.
 
-The eleven game-and-boundary patterns in Lessons 13.7–13.8 are variations on one question:
-**does the check guard the state and effect it claims to guard?** Chapter 14
+The eleven patterns in Lessons 15.8 and 12.10 are variations on one question:
+**does the check guard the state and effect it claims to guard?** Chapter 13
 extends the machine model beyond one running operating system: a hypervisor
 provides a guest with virtual hardware, a console begins from a trusted boot
 chain, and an emulator reconstructs a machine in software. In each case, ask
