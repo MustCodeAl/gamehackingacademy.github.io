@@ -17,10 +17,10 @@ import MemoryStrip from '../../../../components/MemoryStrip.astro';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 Every debugger in this book so far has been a program asking other software for
-permission. The debugger of [Lesson 5.7](/pages/7/07/) asks Windows to pause a
+permission. The debugger of [Lesson 6.10](/pages/7/07/) asks Windows to pause a
 thread, and Windows agrees because the debugger holds the right access.
-[Lesson 11.10](/pages/14/01/) showed the processor enforcing a boundary between
-user mode and the kernel, and [Lesson 14.1](/pages/14/03/) put a hypervisor
+[Lesson 12.4](/pages/14/01/) showed the processor enforcing a boundary between
+user mode and the kernel, and [Lesson 13.3](/pages/14/03/) put a hypervisor
 underneath the kernel. This lesson goes below all of them, to a debugger that
 asks no software at all, because it is wired into the chip.
 
@@ -67,7 +67,7 @@ one-bit cells in which, on every clock tick, each cell takes its neighbour's
 value, so a new bit enters at one end and the bit at the far end falls out. The
 captured levels can therefore leave one at a time through a single wire while a
 new pattern arrives through another. This row is the chip's **boundary-scan
-register**, and [Lesson 14.6](/pages/14/10/#shift-registers-many-bits-through-one-wire)
+register**, and [Lesson 13.8](/pages/14/10/#shift-registers-many-bits-through-one-wire)
 shifts a four-pin chip's register one clock at a time.
 
 <MarginNote kind="alternative">A shift register is a conveyor for captured bits: each clock moves them one place, allowing many pin readings to leave through one wire.</MarginNote>
@@ -105,7 +105,7 @@ flowchart LR
     A ==>|"copper trace under test:<br/>A's output pin to B's input pin"| B
 ```
 
-Testing the thick trace takes two passes. Load a 1 into the cell on chip A's
+Testing the trace drawn thick in the diagram takes two passes. Load a 1 into the cell on chip A's
 pin and switch A's cells to drive; switch chip B's cells to capture; then shift
 everything out and look at the cell on B's pin. A good joint reads 1. Then repeat
 with a 0, because a pin accidentally joined to the power supply would read 1
@@ -153,7 +153,7 @@ next. [Lesson 13.8](/pages/14/10/#the-tap-controller-all-16-states) draws all
 scan, and follows them one clock at a time.
 
 One more property makes the controller impossible to lose: from any state, five
-clocks with TMS at 1 reach Test-Logic-Reset, as Lesson 14.6 checks state by
+clocks with TMS at 1 reach Test-Logic-Reset, as Lesson 13.8 checks state by
 state. A debugger unsure where the controller is sends five 1s on TMS and starts
 again from a known place.
 
@@ -173,11 +173,11 @@ each chip's designer:
   holding a number that identifies the chip: its manufacturer, its part number,
   and its version. A chip that has one selects it automatically on reset.
 
-Those two small registers let a debugger explore a board it knows nothing
+The bypass and ID registers let a debugger explore a board it knows nothing
 about. Right after reset, one data scan reads the ID of every chip that has one.
 And with every chip in BYPASS, each chip adds exactly one bit to the chain, so
 timing a single 1 from TDI to TDO counts the chips.
-[Lesson 14.6](/pages/14/10/#worked-example-count-the-chips-on-a-chain) does
+[Lesson 13.8](/pages/14/10/#worked-example-count-the-chips-on-a-chain) does
 both on a two-chip board.
 
 <MarginNote kind="narration">With every chip contributing one BYPASS bit, the delay of a test bit reveals the chain length without reading each chip’s full data register.</MarginNote>
@@ -191,7 +191,8 @@ logic**. Through the same four wires, a debugger can then:
 - **halt** the processor core, stopping it between two instructions whatever it
   is running, the kernel included;
 - **single-step**, running exactly one instruction and halting again;
-- **read and write the core's registers**, including the program counter;
+- **read and write the core's registers**, including the program counter, which
+  holds the address of the next instruction;
 - **read and write memory**, through a debug unit that issues reads and writes
   on the chip's internal bus exactly as the CPU does;
 - **set hardware breakpoints and watchpoints**, comparators that halt the core
@@ -199,7 +200,7 @@ logic**. Through the same four wires, a debugger can then:
   debug registers of [Lesson 2.4](/pages/2/03/), except that they are programmed
   from outside the chip.
 
-The difference from Chapter 5 is where the request goes. A Windows debugger asks
+The difference from Lesson 6.10 is where the request goes. A Windows debugger asks
 the operating system to pause one thread. A JTAG debugger stops the whole
 processor, and the operating system has no say, because it is no longer running.
 
@@ -219,8 +220,8 @@ flowchart LR
     end
 ```
 
-Arm's Cortex-M processors, found in a great many microcontrollers, the
-single-chip computers inside things like keyboards and game controllers, show
+Arm's Cortex-M processors are found in a great many microcontrollers, the
+single-chip computers inside things like keyboards and game controllers. They show
 how ordinary the mechanism is: one memory write into a debug control register
 stops the core before its next instruction.
 [Lesson 13.8](/pages/14/10/#halting-a-cortex-m-core-with-one-write) follows
@@ -249,7 +250,7 @@ Many chips offer both protocols on shared pins, with SWDIO on the TMS pin and
 SWCLK on the TCK pin, and a special bit sequence switches the port from one to
 the other. Behind either protocol sits the same debug port, so halting,
 stepping, and memory access work the same way.
-[Lesson 14.6](/pages/14/10/#inside-an-swd-request) builds the first request a
+[Lesson 13.8](/pages/14/10/#inside-an-swd-request) builds the first request a
 debugger usually sends, bit by bit.
 
 ## Why shipped devices lock the port
@@ -259,9 +260,9 @@ care what software the chip runs. A debugger that can halt the core and read
 memory can read whatever that memory holds, such as encryption keys, a game
 console's decrypted code, or a phone owner's data. It can also write memory,
 so it can change code that secure boot
-([Lesson 14.4](/pages/14/05/#secure-boot-a-chain-of-trust)) checked a moment
-earlier. The protections of Chapters 11 and 12 — privilege levels, memory
-protection, the kernel boundary — are all enforced by the processor that the
+([Lesson 13.6](/pages/14/05/#secure-boot-a-chain-of-trust)) checked a moment
+earlier. The protections of Chapters 6 and 12 (privilege levels, memory
+protection, the kernel boundary) are all enforced by the processor that the
 debugger has just stopped.
 
 So production devices close the port, in layers from weakest to strongest:
@@ -297,7 +298,7 @@ sequenceDiagram
 ```
 
 Each part closes a specific gap. The **nonce**, a number used once
-([Lesson 9.9](/pages/9/08/)), makes old answers useless, because a recorded
+([Lesson 10.10](/pages/9/08/)), makes old answers useless, because a recorded
 signature covers a different number. The chip ID makes each answer good for one
 unit, so a signature leaked from a repair bench unlocks nothing else. The
 private key never leaves the maker, so knowing exactly how the protocol works,
@@ -317,5 +318,5 @@ once the devices are in customers' hands. Development boards sold for learning
 embedded programming are the opposite case: they leave SWD open on purpose and
 document it, because their owners are the developers.
 
-The JTAG lab is in [Lesson 14.6](/pages/14/10/#simulate-a-tap-controller): a
+The JTAG lab is in [Lesson 13.8](/pages/14/10/#simulate-a-tap-controller): a
 simulated two-chip scan chain that you drive one clock at a time.

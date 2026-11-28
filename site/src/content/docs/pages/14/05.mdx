@@ -76,8 +76,9 @@ wire per bit, and each wire carries 14 billion bits per second. That is
 256 × 14 = 3,584 billion bits per second, and dividing by 8 bits per byte gives
 448 GB every second, for the CPU and GPU alike.
 
-The third difference is not in the table because it is the table: every
-PlayStation 5 has the same chip, the same memory, and the same clock speeds. A
+The third difference is the table itself: each row is one fixed set of parts.
+Every PlayStation 5 has the same chip, the same memory, and the same clock
+speeds. A
 PC game has to run on thousands of combinations of parts; a console game is
 tuned for exactly one. At 60 frames per second, each frame gets
 1,000 ms ÷ 60 ≈ 16.7 ms for all of its work, from game logic and physics to
@@ -85,7 +86,7 @@ rendering ([Lesson 4.1](/pages/1/11/)). A measurement on one console holds for
 every console, so developers can spend that budget almost to the last
 millisecond. They can even compile their shaders ahead of time for the one GPU
 and ship the results on the disc, a luxury that emulators lack, as
-[Lesson 14.7](/pages/14/06/#graphics-and-audio) shows.
+[Lesson 13.9](/pages/14/06/#graphics-and-audio) shows.
 
 Sharing the PC's instruction set does not make a console game a PC game,
 though. Its machine code calls the console's own operating system and graphics
@@ -122,7 +123,7 @@ flowchart TB
 ```
 
 A **partition** here is a virtual machine in the sense of
-[Lesson 14.1](/pages/14/03/): an operating system that sees only the cores,
+[Lesson 13.3](/pages/14/03/): an operating system that sees only the cores,
 memory, and devices the hypervisor gives it. The split pays for itself three
 ways:
 
@@ -145,7 +146,7 @@ described next. The main cores never see those keys.
 
 When a console powers on, which code runs first, and why should anyone trust it?
 **Secure boot** answers with a **chain of trust**: each stage checks the digital
-signature ([Lesson 9.8](/pages/9/07/)) of the next stage before running it, and
+signature ([Lesson 10.8](/pages/9/07/)) of the next stage before running it, and
 refuses if the check fails.
 
 <MarginNote kind="alternative">Think of boot as a relay of checked handoffs: each trusted stage verifies the next before letting that stage run.</MarginNote>
@@ -164,14 +165,14 @@ Each check is a digital signature, the same mechanism Windows uses on programs:
 the console maker signs every stage with a private key kept in its own
 buildings, and the console checks each signature with the matching public key,
 which can check signatures but cannot make them
-([Lesson 9.8](/pages/9/07/#how-a-signature-is-made-and-checked) walks through
+([Lesson 10.8](/pages/9/07/#how-a-signature-is-made-and-checked) walks through
 how). The boot ROM needs that public key to check the first signature, and the
 key must be as unchangeable as the ROM. Chips can keep such values in
 **eFuses**: physical bits set once during manufacturing and then locked against
-ordinary software writes. [Lesson 14.5](/pages/14/04/#why-shipped-devices-lock-the-port)
+ordinary software writes. [Lesson 13.7](/pages/14/04/#why-shipped-devices-lock-the-port)
 returns to how those bits can also lock a hardware debug port. A 2,048-bit RSA
 public key would need 2,048
-of them. Chips store a SHA-256 hash of the key instead, which is 256 bits and so
+such fuses. Chips store a SHA-256 hash of the key instead, which is 256 bits and so
 256 fuses, and the key itself travels in flash storage alongside the bootloader:
 
 <MemoryStrip
@@ -228,11 +229,11 @@ The chain does not stop at boot. Everything a console runs, including system
 updates, apps, and every game, must carry the platform holder's signature, which
 the system software checks before launching it. Unsigned code simply does not
 run. On Windows, by contrast, an Authenticode signature
-([Lesson 9.8](/pages/9/07/)) is optional for ordinary programs, and an unsigned
+([Lesson 10.8](/pages/9/07/)) is optional for ordinary programs, and an unsigned
 program runs after a warning, because the owner decides.
 
 Game packages are also encrypted, and the two protections do different jobs
-([Lesson 9.9](/pages/9/08/)). The signature proves that the package came,
+([Lesson 10.10](/pages/9/08/)). The signature proves that the package came,
 unchanged, from the platform holder. The encryption hides the contents, so the
 code cannot be read, or copied to run elsewhere, outside a console holding the
 right keys. Those keys stay inside the security processor, which decrypts
@@ -242,8 +243,8 @@ software. Digital purchases add a licence check before anything is decrypted.
 Signing everything has a consequence for memory. Code that a program writes for
 itself at run time was never signed, so consoles generally do not let ordinary
 games mark memory as both writable and executable, the combination that
-[Lesson 11.7](/pages/10/05/) treats as a place where data can become code. That
-rule returns in [Lesson 14.7](/pages/14/06/#interpreters-and-dynamic-recompilers),
+[Lesson 6.5](/pages/10/05/) treats as a place where data can become code. That
+rule returns in [Lesson 13.9](/pages/14/06/#interpreters-and-dynamic-recompilers),
 because an emulator's fastest technique needs exactly that combination.
 
 ## Why a console is harder to modify than a PC
@@ -252,7 +253,7 @@ because an emulator's fastest technique needs exactly that combination.
 |---|---|---|
 | Who decides which code may run? | the owner, as administrator | the platform holder, through signatures |
 | Where does trust start? | firmware whose Secure Boot keys the owner can change or switch off | a boot ROM and a fused key hash that nobody can change |
-| Can the owner debug a running game? | yes, as Chapters 2 and 5 do | no; that needs a development kit |
+| Can the owner debug a running game? | yes, as Chapters 2 and 6 do | no; that needs a development kit |
 | Who holds the storage keys? | the owner, if the disk is encrypted at all | the security processor, never software |
 | Can old system software be reinstalled? | usually | no; anti-rollback fuses refuse it |
 
@@ -263,7 +264,7 @@ console's security also defends the platform holder and game publishers against
 the owner: against copying games, against cheating in online play, and against
 running unapproved software. So a console is built so that its owner cannot
 switch the protections off, down to debug ports locked with fuses
-([Lesson 14.5](/pages/14/04/#why-shipped-devices-lock-the-port)).
+([Lesson 13.7](/pages/14/04/#why-shipped-devices-lock-the-port)).
 
 Game developers still need to debug. Licensed studios receive **development
 kits**: consoles with debugging enabled and different keys, which run unsigned
@@ -314,7 +315,7 @@ platform holder's licence: games, tools, media players, and emulators. Because
 a console runs only signed code, unofficial homebrew depends on a flaw somewhere
 in the chain of trust, and its legal position is contested. Running pirated
 games is copyright infringement however the console was modified. This book
-stays out of that territory: none of its labs modify a console. [Lesson 14.7](/pages/14/06/) studies console
+stays out of that territory: none of its labs modify a console. [Lesson 13.9](/pages/14/06/) studies console
 software from the other side, with an emulator running on your own PC and
 programs you are allowed to run.
 
@@ -333,8 +334,8 @@ development kit for apps, for anyone with a developer account.
 
 Platform holders treat exploiting a flaw in the chain of trust as
 circumvention. They patch it, ban consoles detected online running modified
-software, and have sued, and in some cases seen prosecuted, people who sold
-modification devices commercially. Many countries have anti-circumvention laws,
+software, and have sued people who sold modification devices commercially;
+some of those sellers have also been prosecuted. Many countries have anti-circumvention laws,
 such as section 1201 of the US Digital Millennium Copyright Act and Article 6 of
 the EU's 2001 Copyright Directive. These make it unlawful to break technical
 measures that protect copyrighted works, with exemptions that vary by country

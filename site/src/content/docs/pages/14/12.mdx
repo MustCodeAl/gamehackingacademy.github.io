@@ -83,6 +83,11 @@ These are addresses in the emulated device, not addresses in the PC process
 running QEMU. The model can load an image into its flash region, but that does
 not reproduce the electrical procedure for programming a physical flash chip.
 
+The range ends follow from the sizes. 256 KiB is 256 × 1,024 = 262,144 =
+`0x40000` bytes, so flash ends at `0x40000` − 1 = `0x3FFFF`. 64 KiB is
+64 × 1,024 = 65,536 = `0x10000` bytes, so SRAM ends at `0x2000FFFF`, and the
+first address past it, `0x20010000`, is where this image's stack starts.
+
 For the lamp controller, the instructions survive a power cycle in flash. The
 current lamp state is working state: the program starts it again at each boot.
 Retaining the last setting across power loss would require an explicit storage
@@ -306,8 +311,9 @@ fn panic(_information: &PanicInfo) -> ! {
 }
 ```
 
-`fmt::Write` supplies output. `run_trace` uses `Result` and `?` for failed
-opens/writes; entry reports the outcome. Formatting needs no growing string.
+`fmt::Write` supplies `writeln!`. `run_trace` returns a `Result` and uses `?`, so
+a failed open or write ends the run with an error; the entry function turns that
+result into a QEMU exit status. Formatting needs no growing string.
 
 The [`panic_handler`](https://doc.rust-lang.org/nomicon/panic-handler.html)
 reports failure too. Both exits serve QEMU; a physical device needs safe
@@ -318,7 +324,7 @@ outputs and its own halt or restart policy.
 [The build reference](#firmware-project-reference) contains the exact
 installation and run commands. Linking produces an **ELF** image with
 sections and addresses, at `target/thumbv7m-none-eabi/debug/lamp-firmware`.
-Debug metadata can enlarge that file without occupying flash. Its output is:
+Debug metadata can enlarge that file without occupying flash. Running that image prints:
 
 ```text
 sample 1: pressed=false, lamp=false

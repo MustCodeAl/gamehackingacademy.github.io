@@ -19,7 +19,7 @@ import CpuStepLab from '../../../../components/CpuStepLab.astro';
 import MemoryStrip from '../../../../components/MemoryStrip.astro';
 import Scene from '../../../../components/Scene.astro';
 
-[Lesson 14.7](/pages/14/06/) explained how an emulator works and ran one
+[Lesson 13.9](/pages/14/06/) explained how an emulator works and ran one
 instruction of a made-up 8-bit console through the fetch–decode–execute loop.
 This lesson builds the whole console, follows a complete program through it
 cycle by cycle, and ends with a lab that runs it.
@@ -32,7 +32,7 @@ The CPU is made up, but it is built like the 8-bit processors in 1980s consoles.
 It has four registers:
 
 - **PC**, 8 bits, the program counter, so the whole machine has the 256
-  addresses, `0x00` to `0xFF`, of Lesson 14.7's memory map.
+  addresses, `0x00` to `0xFF`, of Lesson 13.9's memory map.
 - **A**, 8 bits, the accumulator, where arithmetic happens.
 - **X**, 8 bits, a second register, used here as a loop counter.
 - **Z**, 1 bit, the **zero flag**: 1 when the last result was zero, 0 otherwise.
@@ -56,8 +56,8 @@ an operand byte:
 </div>
 
 A `#` marks an **immediate**: `#5` means the number 5 itself, while an operand
-without `#` is an address, and the instruction uses the byte stored there. `STA`
-and `JNZ` leave Z alone. Every other byte value is not an instruction, and the
+without `#` is an address, and the instruction uses the byte stored there. `STA`,
+`JNZ`, and `HLT` leave Z alone. Every other byte value is not an instruction, and the
 lab reports it as an error instead of guessing.
 
 Every number in the last column comes from one rule: the CPU spends one cycle on
@@ -210,7 +210,7 @@ also changes the zero flag. Each memory read costs one cycle in this toy CPU.
 Because `step` decodes every instruction each time it runs, the loop body from
 `0x02` to `0x0A` is decoded afresh on both passes. That repetition is what the
 dynamic recompilers of
-[Lesson 14.7](/pages/14/06/#interpreters-and-dynamic-recompilers) remove.
+[Lesson 13.9](/pages/14/06/#interpreters-and-dynamic-recompilers) remove.
 
 ## The memory map as code
 
@@ -258,7 +258,7 @@ bigger version of the one above.
 
 <MarginNote>An instruction finishes as a whole. A frame budget can be exceeded by the final instruction's cost.</MarginNote>
 
-A real frame's budget, like the one in Lesson 14.7, runs to thousands of
+A real frame's budget, like the one in Lesson 13.9, runs to thousands of
 cycles, while the whole traced program takes only 29. So the lab uses a tiny
 budget of 18 cycles, which ends a frame partway through the program. Its `run`
 loop steps whole instructions until the budget is used or the CPU halts:

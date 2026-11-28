@@ -18,7 +18,7 @@ import { GitHub } from '../../../../components/kit';
 import MemoryStrip from '../../../../components/MemoryStrip.astro';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
-This lesson opens the numbers on the paths that
+This lesson works through the numbers on the paths that
 [Lesson 12.7](/pages/14/02/) followed: the parameters of a `DeviceIoControl`
 request, the four fields packed into a control code, the toy keypad's registers
 byte by byte, the values its interrupt handlers read, and the bytes of a real
@@ -83,7 +83,7 @@ takes one shift per field:
 
 `0x8000_0000` + `0x4000` + `0x2004` = `0x8000_6004`. The top half, `0x8000`, is
 the device type, and the low half, `0x6004`, holds the other three fields. Here
-are its sixteen bits, one byte at a time:
+are the low half's sixteen bits, one byte at a time:
 
 <LiveCells lab="control-code" />
 
@@ -175,7 +175,7 @@ others.
 
 ## The ISR and the DPC, register by register
 
-Lesson 12.4 split a driver's interrupt handling into a short interrupt service
+Lesson 12.7 split a driver's interrupt handling into a short interrupt service
 routine and a deferred procedure call that does the real work. Here is that
 sequence for the two events above, with the value each register returns:
 
@@ -264,7 +264,7 @@ toy keypad and a driver for it as an ordinary user-mode program. Nothing in it
 touches hardware or the kernel: the register block is a Rust struct, the
 interrupt line is a `bool`, and an IRP is a small struct in a queue. What it
 keeps from the real thing are the request checks and register behavior
-described in Lesson 12.4 and here.
+described in Lesson 12.7 and here.
 
 <GitHub path="rust-labs/src/bin/toy_driver_lab.rs" />
 
@@ -286,7 +286,8 @@ fn read32(&mut self, offset: usize) -> Result<u32, BusError> {
 
 `register` refuses an offset that is not a multiple of 4 or that lies past the
 16-byte block, so a mistyped offset becomes an error instead of a read of the
-wrong register. The driver's ISR is as short as Lesson 12.4 says it should be:
+wrong register. The driver's ISR is as short as Lesson 12.7 says it should be, as the code
+below shows.
 
 Optional: practise the named operations and their inputs with a few whole-token blanks.
 

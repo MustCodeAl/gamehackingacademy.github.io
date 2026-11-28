@@ -17,10 +17,10 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 The tools so far have asked Windows for something: a handle to a game, a
 copy of four bytes, a list of loaded modules. Each time, something checked
 whether the tool was allowed to ask, did the work, and sometimes said no. The
-**kernel** is the core of the operating system that coordinates those requests
-with the processor's highest operating-system privilege. Ordinary programs go
-through its controlled services to reach shared resources such as another
-process's memory, the disk, the display, or a network device.
+**kernel** is the core of the operating system: the code that runs at the
+processor's highest privilege level and carries out those requests. Ordinary
+programs go through its controlled services to reach shared resources such as
+another process's memory, the disk, the display, or a network device.
 
 This lesson answers four questions. How does the processor keep ordinary
 programs away from the kernel's powers? How does a program ask the kernel for
@@ -39,9 +39,10 @@ turns many times a second. What stops the game from doing what the kernel does:
 rewriting another process's memory, reprogramming the disk controller, or
 simply never giving the processor back?
 
-A protection check in memory the restricted program can overwrite would not
-stop it. The restriction has to be enforced beyond that writable memory. The
-processor checks privilege and memory permissions before carrying out an access.
+A protection check written as ordinary code, in memory the game can overwrite,
+would not stop it: the game would simply change the check. The restriction has
+to be enforced outside that writable memory, so the processor itself checks
+privilege and memory permissions before it carries out an access.
 
 So the processor tracks a **privilege level** for the code it is running. It
 checks privileged instructions and page translations against that level. x86
@@ -80,12 +81,12 @@ blocks the game. With [KVA shadow](https://www.microsoft.com/en-us/msrc/blog/201
 the user-mode page table omits most kernel mappings and keeps only the pages
 needed to enter the kernel; entry code switches to the fuller kernel page
 table. In either arrangement, a game cannot read or write the kernel's
-privileged pages. [Lesson 11.11](/pages/14/07/#one-bit-marks-a-page-as-the-kernels)
+privileged pages. [Lesson 12.6](/pages/14/07/#one-bit-marks-a-page-as-the-kernels)
 compares the flag bits of a user page and a kernel page.
 
 Put the two checks together and user-mode code is boxed in. It cannot run the
-instructions that change privilege or page mappings, and it cannot alter
-the kernel's page tables.
+instructions that change privilege or page tables, and it cannot read or write
+the kernel's memory, where those tables are kept.
 
 ## A system call is how a program asks
 
@@ -111,7 +112,7 @@ lessons relied on, now seen from the processor's side.
 
 ## Follow one call into the kernel and back
 
-Take a read like the ones in [Lesson 11.5](/pages/10/03/): a handle to the game
+Take a read like the ones in [Lesson 6.3](/pages/10/03/): a handle to the game
 opened with only query and read rights, and a request for 4 bytes at address
 `0x0050_1000`. Here is the whole round trip:
 
@@ -181,9 +182,9 @@ flowchart LR
 
 The kernel does not interpret each ordinary game instruction. These entries
 bring a user thread into kernel code when work needs its authority. Windows
-also schedules its own kernel worker threads for work that need not begin in a
-game's call. Both facts fit the same model: the kernel is code with privileged
-responsibilities, and the processor enforces who may run it.
+also runs its own kernel worker threads for work that does not begin in a
+game's call. In both cases the kernel is code with privileged responsibilities,
+and the processor enforces who may run it.
 
 The processor finds exception and interrupt handlers through the **interrupt
 descriptor table**, which the kernel fills in at boot. Each entry is chosen by
@@ -198,21 +199,22 @@ fault, and vector 14 is the page fault. Devices are given vectors from 32 up.
 ### It schedules threads
 
 A computer has a handful of processor cores and, at any moment, hundreds or
-thousands of threads ([Lesson 11.8](/pages/10/06/) described ready, running,
+thousands of threads ([Lesson 6.6](/pages/10/06/) described ready, running,
 and waiting threads). The kernel's **scheduler** decides which ready thread
 runs on each core. Timer interrupts are one opportunity to reconsider that
 choice; a thread blocking for input or a lock is another. Timer resolution and
 interrupt scheduling vary by Windows version, hardware, and power state, so a
 fixed tick interval is not a reliable description of every game session.
 
-When a running thread stops to wait for input, a lock, or a timer, or when its
-turn is interrupted, the scheduler can pick another thread. Changing threads is a **context
+When a running thread stops to wait for input, a lock, or a timer, or when a
+timer interrupt ends its turn, the scheduler picks another ready thread for the
+core. Changing threads is a **context
 switch**: the kernel saves the old thread's registers into its context, loads
 the new thread's registers, and, if the new thread belongs to a different
 process, loads that process's top-level page-table address into `cr3`. The
 program never sees the switch. Its registers come back exactly as they were.
 
-<MarginNote kind="alternative">A context switch changes the bookmark and working registers for an execution path; changing processes also selects that process’s memory map.</MarginNote>
+<MarginNote kind="alternative">A context switch swaps one thread’s saved instruction pointer and registers for another’s; switching to a thread of a different process also loads that process’s page-table address into `cr3`.</MarginNote>
 
 <CellFrames id="context-switch-steps" title="One context switch, step by step" scenarios={contextSwitchCells} />
 
@@ -220,12 +222,12 @@ program never sees the switch. Its registers come back exactly as they were.
 
 Each process has its own page tables, and only the kernel writes them.
 Reserving an address range and committing storage are distinct operations, as
-Lesson 11.7 showed. Even after a page is committed, Windows may assign its
-physical frame only on first access. That access faults, the kernel supplies a
+Lesson 6.5 showed. Even after a page is committed, Windows may give it a
+physical frame (a slot of real RAM) only on first access. That access faults, the kernel supplies a
 zeroed page so old data cannot leak between processes, updates the mapping,
 and retries the instruction. The game normally never sees this handled fault.
-[Lesson 11.7](/pages/10/05/) looked at the result from outside, and
-[Lesson 12.7](/pages/11/06/) will examine how physical memory fits beneath
+[Lesson 6.5](/pages/10/05/) looked at the result from outside, and
+[Lesson 13.1](/pages/11/06/) will examine how physical memory fits beneath
 that view.
 
 <MarginNote kind="narration">A first-access page fault can be normal: the kernel supplies the page and retries the instruction. A fault does not always mean the game has crashed.</MarginNote>
@@ -238,23 +240,24 @@ finishes its current instruction, saves where it was, enters ring 0 if it was
 not there already, and runs the handler for that vector. The interrupted code,
 kernel or user, resumes afterward as if nothing had happened. Handlers must be
 short, because other work on that core waits while they run;
-[Lesson 12.4](/pages/14/02/) shows how drivers split the work.
+[Lesson 12.7](/pages/14/02/) shows how drivers split the work.
 
 ### It owns devices through drivers
 
 Ordinary user programs reach devices through operating-system interfaces
 rather than writing device registers directly. A **driver** knows a device's
 register layout and command protocol, and Windows routes requests through the relevant driver
-stack. Lesson 12.4 follows one request down to the hardware.
+stack (the chain of drivers a request passes through). Lesson 12.7 follows one
+request down to the hardware.
 
 ### It enforces security checks
 
 The processor enforces privileged-instruction and page-permission checks in
 hardware. Windows checks handle rights and validates request ranges in the
 kernel, where the caller cannot simply skip the decision. The kernel also
-enforces the access tokens and integrity levels from Lesson 11.5, the page
-protections from Lesson 11.7, and the signing rules that decide which drivers
-may load at all (Lesson 12.4).
+enforces the access tokens and integrity levels from Lesson 6.3, the page
+protections from Lesson 6.5, and the signing rules that decide which drivers
+may load at all (Lesson 12.7).
 
 ## Recognize the subsystem in a kernel routine's name
 
@@ -303,15 +306,16 @@ case one process ends; the kernel is the safety net under every user-mode
 program.
 
 Nothing sits beneath the kernel in the same way. Kernel code and drivers share
-one address space and one set of data structures, so when a driver follows a
+one address space and one set of data structures. When a driver follows a
 bad pointer by mistake, the unexpected fault may strike halfway through an
 update to one of those structures, with a lock still held. Windows cannot prove
-which of its records are still sound, so it stops the whole machine on purpose. That stop is a **bug check**,
+which of its records are still sound, so it stops the whole machine on purpose.
+That stop is a **bug check**,
 better known as the blue screen: Windows shows a stop code, writes a crash
 dump if it can, and restarts.
 [Lesson 12.9](/pages/11/05/#why-a-kernel-bug-takes-the-whole-machine-down)
 follows that decision step by step, beside the other risks of trusted kernel
-code. It is also why the book keeps its labs in user mode and inside a virtual
+code. The same risk is why the book keeps its labs in user mode and inside a virtual
 machine: a crash in a user-mode lab ends one process, and even a bug check
 inside a virtual machine stops only that virtual machine.
 
@@ -329,8 +333,8 @@ The cost is that such code has the same authority as the rest of the kernel.
 Its bugs become bug checks on players' machines, and a vulnerability in it
 becomes a vulnerability in every machine it is installed on.
 [Lesson 15.3](/pages/15/04/#why-some-anti-cheat-runs-a-kernel-component)
-weighs what that extra visibility buys against those costs. First, the next
-lessons in this chapter show what driver code actually does and why its
+weighs what that extra visibility buys against those costs. Before that, the
+next lessons in this chapter show what driver code actually does and why its
 interface must be narrow.
 
 References: [User mode and kernel mode](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode), [process security and access rights](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights), [bug check code reference](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-code-reference2), and [`ObRegisterCallbacks`](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-obregistercallbacks).

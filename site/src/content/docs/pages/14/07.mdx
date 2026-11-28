@@ -16,7 +16,7 @@ import MemoryStrip from '../../../../components/MemoryStrip.astro';
 import Scene from '../../../../components/Scene.astro';
 import CodeTrace from '../../../../components/CodeTrace.astro';
 
-[Lesson 11.10](/pages/14/01/) showed the processor keeping user-mode code away
+[Lesson 12.4](/pages/14/01/) showed the processor keeping user-mode code away
 from the kernel and drew one `ReadProcessMemory` call crossing into the kernel
 and back. This lesson opens both up. It reads the bits the processor actually
 checks, then follows that one call a layer at a time, with every value the
@@ -52,11 +52,11 @@ follows one trip through it.
 
 ## One bit marks a page as the kernel's
 
-Lesson 11.10 said that a page-table entry's **user/supervisor** bit, bit 2,
+Lesson 12.4 said that a page-table entry's **user/supervisor** bit, bit 2,
 decides whether ring 3 may touch the page. An entry combines the address of a
 physical page with flags describing that mapping. For the ordinary 4 KiB
 pages used here, the page address is aligned on a 4,096-byte boundary, leaving
-the low twelve bits available for flags. Chapter 12's
+the low twelve bits available for flags. Chapter 13's
 [address-translation lesson](/pages/11/07/) will follow a complete walk;
 here we need only the permission flags in the lowest byte:
 
@@ -92,9 +92,9 @@ single leaf byte is a teaching example, not a complete access decision.
 
 ## The same call, one layer at a time
 
-Take a read like the ones in [Lesson 11.5](/pages/10/03/): a handle to the game
+Take a read like the ones in [Lesson 6.3](/pages/10/03/): a handle to the game
 opened with only query and read rights, and a request for 4 bytes at address
-`0x0050_1000`. Lesson 11.10 drew the whole round trip as one sequence diagram,
+`0x0050_1000`. Lesson 12.4 drew the whole round trip as one sequence diagram,
 from your tool through `kernel32.dll`, `kernelbase.dll`, and `ntdll.dll` to the
 processor and the kernel, and back. This section follows that diagram one
 participant at a time.
@@ -102,7 +102,7 @@ participant at a time.
 ### Inside your process
 
 `ReadProcessMemory` in `kernel32.dll` forwards to `kernelbase.dll`
-([Lesson 11.9](/pages/10/07/)), which calls `NtReadVirtualMemory` in
+([Lesson 12.5](/pages/10/07/)), which calls `NtReadVirtualMemory` in
 `ntdll.dll` with the same arguments. The `ntdll` function is a **stub**: a few
 instructions whose only job is to make the system call. On 64-bit Windows its
 core is four instructions:
@@ -229,7 +229,7 @@ References: [process security and access rights](https://learn.microsoft.com/en-
 
 The process handle in this example authorized a copy between two processes.
 The processor supplied a controlled entrance; Windows checked the request
-inside it. The next lesson returns to the process view and saves a debugging
-snapshot of threads, modules, and registers in a dump. Chapter 12 then follows
-requests across DLL and driver boundaries, where the same checks on authority,
-arguments, and returned results still apply.
+inside it. The next lesson, [Lesson 12.7](/pages/14/02/), follows a request one step
+further, from the kernel's I/O manager into a driver and the device it controls.
+Chapter 12 goes on to follow requests across driver and trust boundaries, where
+the same checks on authority, arguments, and returned results still apply.

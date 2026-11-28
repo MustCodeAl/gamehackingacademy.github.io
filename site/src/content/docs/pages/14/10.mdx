@@ -16,7 +16,7 @@ import { Accordion, GitHub, SpeedType } from '../../../../components/kit';
 import MemoryStrip from '../../../../components/MemoryStrip.astro';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
-[Lesson 14.5](/pages/14/04/) explained what JTAG is for and what each of its
+[Lesson 13.7](/pages/14/04/) explained what JTAG is for and what each of its
 parts does. This lesson drives those parts one clock at a time, from a four-bit
 shift register to the packet that opens an SWD session, and ends with a lab that
 simulates a two-chip scan chain.
@@ -77,11 +77,11 @@ bits ripple through, the register passes through meaningless in-between values.
 If the pins followed the register directly, they would flicker through every one
 of them. So each cell has a second one-bit store, called a **latch**, that
 actually drives the pin, and the latch copies the shifted value only once the
-whole pattern is in place. That copy is the Update step of Lesson 14.5.
+whole pattern is in place. That copy is the Update step of Lesson 13.7.
 
 ## The TAP controller: all 16 states
 
-Lesson 14.5 followed the main path through the TAP controller: Capture, Shift,
+Lesson 13.7 followed the main path through the TAP controller: Capture, Shift,
 and Update. Here is the whole machine. At every rising edge of TCK it moves to
 one of two next states, chosen by whether TMS is 0 or 1. The diagram writes the
 16 state names without hyphens; the standard spells them Test-Logic-Reset,
@@ -159,7 +159,7 @@ clocks:
 | 3 | 0 | Select-DR-Scan | Capture-DR |
 | 4 | 0 | Capture-DR, where the register loads | Shift-DR |
 
-Lesson 14.5 said that five clocks with TMS at 1 reach Test-Logic-Reset from any
+Lesson 13.7 said that five clocks with TMS at 1 reach Test-Logic-Reset from any
 state. Follow the arrows labelled TMS 1 from Shift-DR, one of the states
 furthest away: Exit1-DR, Update-DR, Select-DR-Scan, Select-IR-Scan, and
 Test-Logic-Reset, which is five clocks. [The reset reference](#tap-reset-reference)
@@ -328,13 +328,13 @@ sequenceDiagram
     M-->>H: the 32-bit word stored at 0x20000000
 ```
 
-The second read fetches the first word of the chip's RAM, which starts at
+The final read fetches the first word of the chip's RAM, which starts at
 `0x20000000` on Cortex-M. Core registers come through two more memory-mapped
 registers, one to choose a register by number and one to carry its value.
 
 ## Inside an SWD request
 
-Lesson 14.5 showed the shape of an SWD read: an 8-bit request, a turnaround, a
+Lesson 13.7 showed the shape of an SWD read: an 8-bit request, a turnaround, a
 3-bit acknowledgement, 32 data bits, and a parity bit. The request's eight bits,
 in the order they are sent, are:
 
@@ -377,7 +377,7 @@ chip sees the same TCK and TMS, so their controllers move in lockstep and one
 <GitHub path="rust-labs/src/bin/jtag_tap_lab.rs" />
 
 The controller is a `match` with one row per state, giving the next state for
-TMS at 0 and at 1, exactly like the diagram. The shift register is five lines:
+TMS at 0 and at 1, exactly like the diagram. The shift register step is short:
 
 <SpeedType id="jtag-shift-dr" title="Type the shift step" recall={[{"text": "bit_in: bool", "hint": "Accept one incoming wire bit."}, {"text": "selects_idcode", "hint": "Check whether the currently selected data register is the identifier register."}, {"text": "(self.dr_shift >> 1) | (u32::from(bit_in) << top)", "hint": "Shift existing bits toward the output and insert the incoming bit at the selected top position."}]}>
 
