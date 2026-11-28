@@ -42,7 +42,7 @@ hardware among them is the **hypervisor**, also called a *virtual machine
 monitor*.
 
 This is a different kind of virtual machine from the one in
-[Lesson 10.8](/pages/12/07/). Lua's virtual machine is a program that carries
+[Lesson 11.9](/pages/12/07/). Lua's virtual machine is a program that carries
 out Lua bytecode, an instruction set that no processor runs in silicon. A
 hypervisor's virtual machine offers the *same* instruction set as the real
 processor, x86-64, so the guest's instructions run directly on the real
@@ -87,9 +87,9 @@ alongside its application.
 
 The line blurs in practice. KVM turns the Linux kernel itself into a
 hypervisor. And on a Windows PC where the Windows hypervisor is already running,
-as it is whenever memory integrity is on (the last section explains why),
 VirtualBox and VMware run their guests through Windows' own hypervisor instead
-of directly on the processor.
+of directly on the processor. The Windows hypervisor runs whenever memory
+integrity is on (the last section explains why).
 
 ## Hardware virtualization: VT-x and AMD-V
 
@@ -126,9 +126,9 @@ actions happens.
 
 A **VM exit** is the processor stopping a guest and handing control to the
 hypervisor. The processor saves the guest's state into the control structure,
-loads the host's state, and jumps to the hypervisor's exit handler, along with
-a number that says why, the **exit reason**, and details such as the address
-involved. The hypervisor deals with the cause, adjusts the guest's saved state
+loads the host's state, and jumps to the hypervisor's exit handler. It also
+records a number that says why, the **exit reason**, and details such as the
+address involved. The hypervisor deals with the cause, adjusts the guest's saved state
 (usually moving its instruction pointer past the instruction it just handled),
 and enters the guest again. From inside the guest, the instruction simply seems
 to have taken effect.
@@ -140,7 +140,7 @@ Typical causes of an exit:
 - `cpuid`, the instruction that describes the processor. On Intel it always
   exits, so the hypervisor decides what the guest is told about its processor.
 - Port I/O to a virtual device, such as the `in` and `out` instructions from
-  Lesson 12.4.
+  Lesson 12.7.
 - An access to a guest-physical address that has no usable mapping in the
   second stage of translation, described in the next section. That is how the
   hypervisor catches accesses to a virtual device's memory-mapped registers.
@@ -158,7 +158,7 @@ to thousands of processor cycles, where an ordinary instruction takes about
 one. So hypervisors keep exits rare. The guest's ordinary instructions, its own
 system calls, and its own page faults never leave the guest, and modern guests
 use *paravirtual* devices, virtual devices designed to need few exits. It is
-the idea [Lesson 11.9](/pages/10/07/) called limited direct execution, one
+the idea [Lesson 12.5](/pages/10/07/) called limited direct execution, one
 level further down: run natively, and trap only what must stay under control.
 
 ## Two stages of address translation
@@ -193,7 +193,7 @@ flowchart LR
 Both stages work a page at a time. The low bits of an address, which pick a
 byte within its page, pass through unchanged, and each stage replaces only the
 page number above them.
-[Lesson 14.2](/pages/14/09/#a-worked-translation) follows one address through
+[Lesson 13.4](/pages/14/09/#a-worked-translation) follows one address through
 both stages digit by digit and counts what the extra stage costs.
 
 Each stage can also refuse. If the guest's own tables have no entry for a
@@ -237,7 +237,7 @@ hypervisor owns:
 />
 
 Restore all three, and the guest continues from exactly the instruction it had
-reached, with its disk exactly as it was. Restoring is quick because nothing is
+reached, with its disk exactly as it was. Restoring the disk is quick because nothing is
 copied back: the hypervisor throws the delta away. Deleting a snapshot is the
 slow direction, because the delta's blocks must then be merged into the base.
 
@@ -253,15 +253,15 @@ shared clipboard, and USB passthrough off until they are needed, and why the
 host's hypervisor deserves updates as promptly as Windows does.
 
 That is the case for running this book's Windows labs in a VM. A bug check in
-the guest's kernel or a bad driver in the guest ([Lesson 11.10](/pages/14/01/),
-Lesson 12.4) stops only the guest. Debuggers and memory tools, which need broad
+the guest's kernel or a bad driver in the guest ([Lesson 12.4](/pages/14/01/),
+Lesson 12.7) stops only the guest. Debuggers and memory tools, which need broad
 rights inside the guest, get none outside it. And a restore returns a whole
 machine, not just one program, to a known state.
 
 A guest is not invisible, though. Software inside it can tell that it is
 running in a virtual machine, and some anti-cheat systems refuse to run a
 protected game there;
-[Lesson 14.2](/pages/14/09/#how-a-program-can-tell-it-is-in-a-virtual-machine)
+[Lesson 13.4](/pages/14/09/#how-a-program-can-tell-it-is-in-a-virtual-machine)
 shows how a program finds out.
 
 
@@ -269,7 +269,7 @@ shows how a program finds out.
 
 ## Windows uses the hypervisor to protect itself
 
-Lesson 11.10 ended with an uncomfortable fact: kernel code can do anything, so a
+Lesson 12.4 ended with an uncomfortable fact: kernel code can do anything, so a
 single exploited driver bug hands an attacker the whole kernel.
 **Virtualization-based security** (VBS) answers with the machinery from this
 lesson. At boot, the Windows hypervisor starts first, and Windows runs above it
@@ -310,11 +310,11 @@ page becomes executable in stage 2 only after its code passes those checks, and
 an executable page is never writable.
 
 Suppose an attacker finds a driver bug that lets them write anywhere in kernel
-memory, the worst case from Lesson 11.10. They can still corrupt data. They
+memory, the worst case from Lesson 12.4. They can still corrupt data. They
 cannot write new instructions into a code page, because code pages are not
 writable in stage 2, and they cannot turn a data page into code, because only
 VTL1 grants execute permission and it grants it only to signed code. The
-vulnerable driver blocklist from Lesson 12.4 is enforced whenever memory
+vulnerable driver blocklist from Lesson 12.7 is enforced whenever memory
 integrity is on.
 
 Memory integrity is on by default on clean installs of Windows 11 on compatible
@@ -323,6 +323,6 @@ one more reason to leave virtualization enabled in the firmware settings. On
 such a PC, VirtualBox and VMware run their guests through the Windows
 hypervisor instead of directly on the processor, which can make a lab VM
 somewhat slower. That is not a reason to turn memory integrity off:
-[Lesson 12.6](/pages/11/05/) lists it among the protections worth keeping.
+[Lesson 12.9](/pages/11/05/) lists it among the protections worth keeping.
 
 References: [Hyper-V architecture](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/reference/hyper-v-architecture), [virtualization-based security](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-vbs), [memory integrity and VBS enablement](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-hvci-enablement), [isolated user mode processes](https://learn.microsoft.com/en-us/windows/win32/procthread/isolated-user-mode--ium--processes), and the virtual-machine extensions volume of the [Intel Software Developer Manuals](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html).
