@@ -187,7 +187,9 @@ are wrong.
 
 If `pixels_per_world_unit = s`, then a relative displacement `(x, y)` becomes
 `(sx, sy)`. A radar with radius `R` pixels displays an unclamped world radius of
-`R / s`. Doubling `s` zooms in and halves the visible world range.
+`R / s`. Doubling `s` zooms in and halves the visible world range. For example, with `R = 100`
+pixels and `s = 2`, the radar shows 100 ÷ 2 = 50 world units; at `s = 4` it shows
+100 ÷ 4 = 25.
 
 <MarginNote kind="alternative">Radar scale works like map zoom: enlarging each world unit uses more pixels, leaving room for a smaller stretch of the world.</MarginNote>
 
@@ -246,11 +248,11 @@ Instead of patching the game’s team condition, use your copied snapshots to pr
 
 The radar pipeline and pure team filter above explain what the branch controls.
 The following automated branch patch applies the verified patch ownership
-from [Lesson 6.4](/pages/8/03/) to one pinned build.
+from [Lesson 8.3](/pages/8/03/) to one exact game build.
 
 This is the exercise the original course called the **radar hack**.
 
-In AssaultCube 1.2.0.2, breaking on the team field while the radar draws leads through `0x00415322` and eventually to the six-byte team comparison at **`0x00409FB3`**. NOPing that comparison lets the existing radar draw path handle every player:
+In AssaultCube 1.2.0.2, breaking on the team field while the radar draws leads through `0x00415322` and eventually to the six-byte conditional jump that follows the team comparison, at **`0x00409FB3`**. NOPing that jump (overwriting it with `0x90`, the do-nothing instruction) lets the existing radar draw path handle every player:
 
 <SpeedType id="c3-radar-patch" title="Recall the radar branch patch" recall={[{"text": "LocalPatch::apply_masked", "mask": "apply_masked", "kind": "api", "hint": "Check the expected bytes, allowing unknown positions, then write the replacement."}, {"text": "RADAR_TEAM_FILTER,", "mask": "RADAR_TEAM_FILTER", "kind": "argument", "hint": "Patch at the address of the six-byte team comparison."}, {"text": "Some(0x0F), Some(0x85)", "mask": "0x85", "kind": "argument", "hint": "Require the second opcode byte of the six-byte conditional near jump."}, {"text": "None, None, None, None", "mask": "None", "kind": "argument", "hint": "Leave the four destination bytes unchecked, because they hold a relative offset."}, {"text": "&SHOW_ALL_PLAYERS,", "mask": "SHOW_ALL_PLAYERS", "kind": "argument", "hint": "Write the six one-byte do-nothing instructions in place of the branch."}, {"text": "[0x90; 6]", "mask": "0x90", "kind": "argument", "hint": "Fill every byte with the instruction that does nothing."}]}>
 
@@ -313,7 +315,7 @@ Also verify invariants that expose coordinate errors:
 
 </Panel>
 
-As with fog of war, the concrete patch is tied to AssaultCube's offline local state. A server-owned visibility model would require a different explanation of where the authoritative state lives.
+As with the fog-of-war experiment in Lesson 4.5, the concrete patch is tied to AssaultCube's offline local state. A server-owned visibility model would require a different explanation of where the authoritative state lives.
 
 The compiled implementation is
 [`enable_assaultcube_show_all_radar`](/windows-labs/src/windows_impl/game_hooks.rs).
