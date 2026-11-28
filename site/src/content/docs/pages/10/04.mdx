@@ -15,7 +15,7 @@ import CellFrames from '../../../../components/CellFrames.astro';
 import { handleTableCells } from '../../../../data/figures-c5';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
-The Rust primer extension explains [one owner’s cleanup duty and fallible completion](/pages/1/16/) with a small local
+Lesson 3.5 explains [one owner’s cleanup duty and fallible completion](/pages/1/16/) with a small local
 example before those ideas are applied here.
 
 ## A handle is not a pointer
@@ -219,9 +219,9 @@ fn main() {
 
 The iterator returns `Result<OwnedHandle>` for every event. `collect::<Result<Vec<_>, _>>()` stops on the first failure. Any handles already collected live in the partially built vector, so they are dropped while the error returns.
 
-That is the important improvement over manual cleanup:
+That is the important improvement over manual cleanup. Compare it with the version it replaces.
 
-The original helper creates events and stores raw `HANDLE` values. If a later creation fails, `?` returns before the earlier handles are closed; dropping a vector of raw handles does not call `CloseHandle`. Even success makes cleanup the caller's job.
+The "Before" version below creates events and stores raw `HANDLE` values. If a later creation fails, `?` returns before the earlier handles are closed; dropping a vector of raw handles does not call `CloseHandle`. Even success makes cleanup the caller's job.
 
 ```rust title="Before: accumulate raw event handles"
 fn create_events(count: usize) -> windows::core::Result<Vec<HANDLE>> {
