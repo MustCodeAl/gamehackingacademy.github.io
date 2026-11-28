@@ -18,7 +18,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## “Send a key” can mean three different things
 
-Our DLL now has a controlled lifecycle, and the scanner can do work off the game thread. A local tool also needs a deliberate way to start or stop a feature. Pressing a menu hotkey, sending a synthetic key to an offline game, and calling a window procedure solve different problems, even though all three sound like “input.” This lesson is about the ways Windows delivers input and the ways a tool can read or send it. [Lesson 8.5](/pages/8/11/) follows the input inside a game once it has arrived, from device events to per-frame state and actions.
+Our tools can now read a game's memory and run work on their own threads. A local tool also needs a deliberate way to start or stop a feature. Pressing a menu hotkey, sending a synthetic key to an offline game, and calling a window procedure solve different problems, even though all three sound like “input.” This lesson is about the ways Windows delivers input and the ways a tool can read or send it. [Lesson 8.5](/pages/8/11/) follows the input inside a game once it has arrived, from device events to per-frame state and actions.
 
 Windows has several input paths because programs receive interaction in
 different ways:
@@ -132,7 +132,7 @@ may stop repainting or responding to input. Microsoft's
 [window-procedure guidance](https://learn.microsoft.com/en-us/windows/win32/learnwin32/writing-the-window-procedure#avoiding-bottlenecks-in-your-window-procedure)
 explains this bottleneck. The same concern appears when a hook adds
 work to a game's time-sensitive path: move slow work elsewhere and
-make overload visible, as Lesson 4.11 does for a recorder.
+make overload visible, as Lesson 6.11 does for a recorder.
 
 <MemoryStrip
   cells="being handled=WM_KEYDOWN, reading a large file|waiting=WM_MOUSEMOVE|waiting=WM_PAINT|waiting=WM_CLOSE"
@@ -144,7 +144,7 @@ make overload visible, as Lesson 4.11 does for a recorder.
 **Polling** is the other side of this distinction. If no one sends
 your tool a message when the game's gold changes, the tool can check
 the value on its own schedule. It does work even when nothing changed.
-[Lesson 4.10](/pages/4/07/) shows how to compare successive snapshots
+[Lesson 4.9](/pages/4/07/) shows how to compare successive snapshots
 so many polls produce one meaningful event instead of many repeated
 actions.
 
@@ -168,7 +168,7 @@ of its properties explain problems you will meet in later lessons.
 - **Scale factor.** A display set to 125% reports a window 1,000 logical pixels wide as
   1,000 × 1.25 = 1,250 physical pixels. A game that is not aware of this has its picture
   stretched by the system, and one that is aware sizes its menus by the factor (Lesson
-  7.13). Moving the window to a display with a different scale sends `WM_DPICHANGED`.
+  8.7). Moving the window to a display with a different scale sends `WM_DPICHANGED`.
 - **More than one window.** An application can own several windows, such as the game's
   window and a separate settings or tool window. Each has its own handle (`HWND`), client
   area, and scale factor, and windows made by one thread share that thread's message
@@ -190,7 +190,7 @@ of its properties explain problems you will meet in later lessons.
 - **Focus and the cursor.** A window that loses focus may pause its game, but
   `GetAsyncKeyState` still reports keys, so a tool must check focus itself (below). A game
   can hide the cursor, confine it to the window, replace it with its own image, or read
-  relative mouse movement instead of a position (Lesson 6.6 shows the arithmetic of a
+  relative mouse movement instead of a position (Lesson 8.5 shows the arithmetic of a
   look-around loop).
 
 ## Read a hotkey with `GetAsyncKeyState`
@@ -225,7 +225,7 @@ Do **not** use `result & 1 != 0` as a reliable “pressed once” event. Microso
 keeps that low bit for old compatibility, but another process can observe it
 first. Build your own edge detector from the trustworthy high bit:
 
-<MarginNote kind="alternative">An edge detector keeps two photographs of a button: the transition appears only when the newer photograph is down and the older one is up.</MarginNote>
+<MarginNote kind="alternative">An edge detector remembers the result of the previous poll: a press is reported only when the current poll finds the key down and the previous poll found it up.</MarginNote>
 
 ```rust
 #[derive(Default)]
