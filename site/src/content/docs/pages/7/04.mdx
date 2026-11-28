@@ -46,7 +46,7 @@ The CPU sees one continuous byte stream. The disassembler groups that stream int
 | Immediate | A number stored directly inside the instruction | Depends on what the number controls |
 | Relative target | How far a call or jump travels | Often changes when code moves |
 
-Suppose two supported builds both subtract a value and then load a nearby field. The instruction *shape* may stay recognizable while the relative call target between those instructions moves. A useful signature keeps the stable shape and places wildcards over the changing target bytes.
+Suppose two supported builds both subtract a value and then call a nearby function. The instruction *shape* may stay recognizable while the relative call target between those instructions moves. A useful signature keeps the stable shape and places wildcards over the changing target bytes.
 
 Written out, that comparison looks like this. The same two instructions, taken
 from two builds of one game:
@@ -65,7 +65,7 @@ registers, and the field offset, none of which the compiler had any reason to
 change. `E8` is a call, and the four bytes after it hold a *relative distance*
 to the target, measured from the end of the call instruction. That distance
 shifts whenever either the calling code or the called function moves, even by a
-single byte, even though it still calls exactly the same function.
+single byte, even though it still calls exactly the same function. Only three of the four bytes differ in this example: both calls jump backward a short way, so the top byte is `FF` in both builds. A longer move could change it, so the signature wildcards all four.
 
 So the signature keeps the first four bytes and wildcards the last four:
 
@@ -179,7 +179,7 @@ fn matches_at(bytes: &[u8], offset: usize, pattern: &[PatternByte]) -> bool {
 }
 ```
 
-The safe matcher makes wildcard meaning and range failure explicit:
+The safe matcher makes wildcard meaning and range failure explicit.
 
 The original matcher accepts an exact byte pattern and compares each byte by direct indexing. A candidate near the buffer end can panic, and the byte list has no separate way to express a wildcard.
 
@@ -279,7 +279,7 @@ The early return handles two important edge cases. An empty pattern would otherw
 
 ## Parse a friendly pattern
 
-The scanner's type is precise, but writing `PatternByte::Exact` eight times
+The scanner's type is precise, but writing eight `PatternByte` values
 for every trial is awkward. A small parser turns the familiar spaced hex form
 into that type. A mistyped token becomes an error before any memory is scanned:
 

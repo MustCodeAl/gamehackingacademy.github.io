@@ -58,7 +58,7 @@ file offset        = section PointerToRawData + RVA inside section
 
 You cannot safely treat every RVA as a file offset. Sections can have different virtual and raw positions, and some virtual bytes have no stored file bytes at all.
 
-The parser accepts an RVA only when it falls inside a section and its distance is smaller than `SizeOfRawData`. That last check prevents the parser from pretending zero-filled virtual padding exists in the file.
+The parser accepts an RVA only when it falls inside the headers or inside a section, and in a section its distance must be smaller than `SizeOfRawData`. That last check prevents the parser from pretending zero-filled virtual padding exists in the file.
 
 Treat every address-like number as belonging to a named coordinate system:
 
@@ -69,7 +69,7 @@ Treat every address-like number as belonging to a named coordinate system:
 
 Do not pass all four around as plain `usize` values. Small wrapper types such as `FileOffset(u32)` and `Rva(u32)` make accidental mixing visible and force conversions through one checked function.
 
-The conversion is a partial function: some valid mapped RVAs have no file bytes, and malformed files may describe overlapping sections. Returning `Option` or `Result` is more accurate than inventing an offset.
+The conversion is a partial function (it has no answer for some inputs): some valid mapped RVAs have no file bytes, and malformed files may describe overlapping sections. Returning `Option` or `Result` is more accurate than inventing an offset.
 
 ## PE32 and PE32+ move the data directories
 
@@ -78,7 +78,7 @@ The optional header is shaped differently for 32-bit PE32 and 64-bit PE32+. The 
 - `0x10b`: PE32, data directories begin 96 bytes into the optional header;
 - `0x20b`: PE32+, data directories begin 112 bytes into the optional header.
 
-Hard-coding one screenshot's “export table is 0x78 after the PE signature” is brittle because that shortcut mixes header landmarks and assumes one layout.
+Hard-coding one screenshot's “export table is 0x78 after the PE signature” is brittle. The number 0x78 is 120 = 4 + 20 + 96: the four-byte signature, the 20-byte COFF header, then 96 bytes into the optional header, so it holds only for PE32.
 
 The original helper assumes the export directory starts 96 bytes into every optional header. That matches PE32, but PE32+ puts it at 112. `u32_at` is the bounded four-byte reader used by the parser; `magic` identifies the header format.
 
@@ -437,7 +437,7 @@ Then point it at files from your own installation:
   "C:\Games\UrbanTerror\Quake3-UrT.exe"
 ```
 
-An EXE may have no export table, and that is a valid result. DLLs are usually more interesting. Try a Windows DLL such as `C:\Windows\System32\kernel32.dll` to find forwarded exports, then compare that result with lesson 11.1.
+An EXE may have no export table, and that is a valid result. DLLs are usually more interesting. Try a Windows DLL such as `C:\Windows\System32\kernel32.dll` to find forwarded exports, then compare that result with Lesson 12.5, which explains why `kernel32` forwards names to other DLLs.
 
 ## Questions to answer from the output
 

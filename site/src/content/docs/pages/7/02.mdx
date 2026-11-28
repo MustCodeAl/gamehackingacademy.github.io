@@ -145,9 +145,9 @@ live virtual address = live module base + RVA
 RVA                  = observed address - observed module base
 ```
 
-The useful invariant is algebraic: for one exact module build, an internal
-location's displacement from the module base can remain stable even when the base
-changes. ASLR changes the first term, not the meaning of the second:
+What stays fixed is the RVA: for one exact module build, an internal
+location's distance from the module base can remain stable even when the base
+changes. ASLR changes the base, not the RVA:
 
 ```text
 run A: base A + same RVA = address A
@@ -158,7 +158,7 @@ The RVA is stable only relative to that image layout. Recompiling or updating th
 game can move the instruction inside the module, so the build identity must travel
 with the RVA.
 
-Small wrapper types can stop coordinate-space mistakes before runtime:
+Small wrapper types can stop coordinate-space mistakes before runtime.
 
 Optional: practise keeping the RVA inside its image before forming a live address.
 
@@ -183,8 +183,8 @@ fn resolve_rva(base: LiveAddress, image_size: usize, rva: Rva) -> Option<LiveAdd
 </SpeedType>
 
 Both values are integers internally, but the type names preserve their units.
-The function also states two proof obligations: the RVA belongs to this image,
-and addition cannot overflow the address type.
+The function also checks two conditions: the RVA must belong to this image,
+and the addition must not overflow the address type.
 
 <MarginNote kind="narration">Mixing up an RVA and a live address is an easy slip because both are plain numbers. A small wrapper type turns that slip into a compile error.</MarginNote>
 

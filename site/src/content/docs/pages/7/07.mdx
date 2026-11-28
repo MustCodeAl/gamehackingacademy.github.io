@@ -17,7 +17,7 @@ import { breakpointHitCells } from '../../../../data/figures-c4';
 
 ## A debugger is an event loop
 
-The scanner in Lesson 5.5 found *where* a value was stored; the disassembler in Lesson 5.6 named instructions near an address. To learn which instruction actually changes Wesnoth's gold during one turn, we need to pause when that instruction runs and inspect the live registers. A debugger provides that pause.
+The scanner in Lesson 5.8 found *where* a value was stored; the disassembler in Lesson 5.9 named instructions near an address. To learn which instruction actually changes Wesnoth's gold during one turn, we need to pause when that instruction runs and inspect the live registers. A debugger provides that pause.
 
 Windows reports events such as process creation, DLL loading, exceptions, and process exit. A breakpoint is one such event that this tool deliberately causes and then handles.
 
@@ -56,7 +56,7 @@ Close or transfer ownership of any handles contained in the raw Windows event. D
 
 ## Own breakpoint state
 
-A software breakpoint replaces one instruction byte with `0xCC`. To let the
+A software breakpoint replaces one instruction byte with `0xCC`, the one-byte `int3` instruction that makes the CPU raise a breakpoint exception. To let the
 original instruction run later, the debugger must remember both its address
 and that displaced byte. Keying records by address also lets several
 breakpoints coexist without a single global “current breakpoint” slot:
@@ -82,7 +82,7 @@ Setting a breakpoint:
 1. read the original byte;
 2. store it;
 3. write `0xCC`;
-4. flush the instruction cache;
+4. flush the instruction cache, so the CPU does not keep running a stale copy of the old byte;
 5. mark it armed.
 
 <CellFrames id="breakpoint-hit" title="One breakpoint, set and hit" scenarios={breakpointHitCells} />
@@ -100,7 +100,7 @@ When a software breakpoint installed by this debugger fires:
 1. suspend the relevant flow through the debug event;
 2. restore the original byte;
 3. move the instruction pointer back by one byte;
-4. enable the CPU trap flag for one instruction;
+4. set the CPU trap flag, which makes the CPU raise a single-step exception after one instruction;
 5. continue.
 
 The next single-step exception lets the debugger reinsert `0xCC` and clear the trap flag.
@@ -241,7 +241,7 @@ Then add one breakpoint at a known function in the course target.
 
 ## Attach it to Wesnoth
 
-Once the breakpoint cycle works in the tiny target, point the debugger at the 32-bit `wesnoth.exe` 1.14.9 process. Add one software breakpoint at the income instruction from lesson 2.10:
+Once the breakpoint cycle works in the tiny target, point the debugger at the 32-bit `wesnoth.exe` 1.14.9 process. Add one software breakpoint at the income instruction from Lesson 2.8:
 
 ```text
 0x009B4D00  add dword ptr [eax+4], edx
@@ -283,7 +283,7 @@ Build the workspace for 32-bit Windows, start Wesnoth 1.14.9 in a local match, a
 .\target\i686-pc-windows-msvc\release\wesnoth_debugger.exe
 ```
 
-End a turn to hit the real income instruction. The tool prints `EAX`, signed and hexadecimal `EDX`, the calculated `EAX + 4` address, and gold before the `add`. Press **End** between events to restore `0x01`, detach, and close all handles.
+End a turn to hit the real income instruction. The tool prints `EAX`, signed and hexadecimal `EDX`, the calculated `EAX + 4` address, and gold before the `add`. Press **End** between events to restore the original byte (`0x01`, the `add` opcode), detach, and close all handles.
 
 The complete state machine is [`wesnoth_debugger.rs`](/windows-labs/src/bin/wesnoth_debugger.rs). It implements attach, exact opcode verification, `WaitForDebugEvent`, event-handle cleanup, x86 thread contexts, `EIP` rewind, trap-flag stepping, re-arming, error-path continuation, byte restoration, and detach using the `windows` crate.
 

@@ -68,7 +68,7 @@ Windows Performance Recorder, or **WPR**, is a controller. Windows Performance A
 providers → ETW session buffers → gha-game.etl → Windows Performance Analyzer
 ```
 
-An event normally includes a timestamp, provider identity, event identity, process/thread context, and provider-defined fields. A keyword is a bitmask used to select groups of related events from a provider.
+An event normally includes a timestamp, provider identity, event identity, process/thread context, and provider-defined fields. A keyword is a bitmask (a number whose bits each switch one group of events on or off) used to select groups of related events from a provider.
 
 ## Keep the lab short and isolated
 
@@ -292,7 +292,7 @@ flowchart LR
     Buf -.->|"buffer full:<br/>events lost, not recorded"| Lost["gap in the capture"]
 ```
 
-That means “I did not see an event” is weaker than “the event could not have happened.” Check whether the chosen profile included the relevant provider and whether the session lost data.
+That means “I did not see an event” does not prove “the event did not happen.” Check whether the chosen profile included the relevant provider and whether the session lost data.
 
 <MarginNote kind="brief">Absence from a trace is meaningful only after checking what was recorded and whether any events were lost.</MarginNote>
 
@@ -305,7 +305,7 @@ The complete helper is [`etw_capture.rs`](/windows-labs/src/bin/etw_capture.rs).
 We now have three distinct observations: the scanner locates candidate data,
 the debugger pauses at exact instructions, and ETW summarizes timed system
 activity. The optional next lesson asks how to scan several captured regions
-without letting concurrency change the result. Chapter 6 then uses verified
+without letting concurrency change the result. Chapter 8 then uses verified
 sites while building a small library inside an explicitly supported game
 process.
 
