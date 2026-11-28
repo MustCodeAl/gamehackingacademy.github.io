@@ -20,7 +20,7 @@ import CodeTrace from '../../../../components/CodeTrace.astro';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 The earlier Lua lessons used scripts from the outside and defined what the
-game host would let them do. The computability lesson then showed how one
+game host would let them do. The computability lesson ([Lesson 11.8](/pages/1/12/)) then showed how one
 program can execute another—and why no perfect termination checker can
 replace a work budget. Now look inside the interpreter. The same small
 expression has to become operations a virtual machine can execute, and
@@ -33,7 +33,7 @@ When Lua reads `total = 5 + 2`, it does not ask the CPU to execute the character
 1. a **lexer** groups characters into tokens such as name, equals, integer, plus, integer;
 2. a **parser** checks that the token order follows the language grammar;
 3. a compiler turns the meaning into compact bytecode instructions;
-4. a virtual machine executes those bytecodes using values, a stack, and an instruction pointer.
+4. a virtual machine executes those bytecodes using values, a stack, and an instruction pointer (the position of the next bytecode to run).
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,7 @@ implementation: pop two VM values, check their variants, add, push the result
 machine work:    host code becomes native instructions executed by the CPU
 ```
 
-Do not explain Lua semantics by accident from one current bytecode layout. The
+Do not infer the language's rules from one implementation's current bytecode layout. The
 source rule is the contract; tokens, syntax trees, bytecodes, stacks, and native
 instructions are replaceable representations used to carry it out.
 
@@ -215,7 +215,7 @@ enum Value {
 }
 ```
 
-`pop_integer` checks the variant. Adding a Boolean produces a useful VM error rather than reinterpreting its bytes as a number. Dynamic typing means the check happens at run time; it does not mean “types do not exist.”
+The VM's `pop_integer` helper checks the variant of each value it pops. Adding a Boolean produces a useful VM error rather than reinterpreting its bytes as a number. Dynamic typing means the check happens at run time; it does not mean “types do not exist.”
 
 A larger Lua VM also needs an **environment** that maps names to values. Functions
 capture environments through closures, tables hold references to other values, and
