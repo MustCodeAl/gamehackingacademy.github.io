@@ -198,7 +198,7 @@ fn atomic_replace(path: &Path, contents: &[u8]) -> anyhow::Result<()> {
 
 The important change is that the original path is not used as scratch space.
 
-The original helper writes directly to the closed game's disposable save file. Opening it for replacement truncates the old contents before the new data is completely written, so a failure can leave a partial save.
+The "Before" version below writes directly to the closed game's disposable save file. Opening it for replacement truncates the old contents before the new data is completely written, so a failure can leave a partial save.
 
 ```rust title="Before: overwrite the original save in place"
 fn atomic_replace(path: &Path, contents: &[u8]) -> anyhow::Result<()> {
