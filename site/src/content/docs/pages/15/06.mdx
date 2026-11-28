@@ -75,7 +75,10 @@ flagged by A, how many were also flagged by B? Here it is two out of six,
 not two out of twenty. Changing the overlap changes that answer. These
 counts describe an invented sample; they do not prove that any case is
 cheating. Multiplying P(A) by P(B) gives the intersection only when the
-events are independent, an assumption shared detector inputs can violate.
+events are independent, an assumption shared detector inputs can violate. Here
+P(A), the share of all cases that A flags, is 6 ÷ 20 = 0.3, and P(B) is
+5 ÷ 20 = 0.25. Independence would predict 0.3 × 0.25 × 20 = 1.5 shared cases, not
+the 2 in the sample.
 
 ## Matchmaking risk is different from a cheating verdict
 
@@ -100,7 +103,7 @@ security processor, the remote attestation that
 [Lesson 13.6](/pages/14/05/#why-online-services-ban-modified-consoles)
 follows. A console running modified software cannot produce a valid report,
 because the modified software cannot reach the signing key and cannot make the
-boot measurements match software it is not.
+boot measurements match the unmodified software.
 
 Why ban the console rather than just ignore the report? A modified console can
 run cheats in matches with other people, run pirated games, and send the
