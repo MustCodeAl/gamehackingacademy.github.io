@@ -21,7 +21,7 @@ import CodeTrace from '../../../../components/CodeTrace.astro';
 
 ## A program file is not a running process
 
-The previous chapters followed executable files, saved data, mods, and scripts.
+The previous chapters followed executable files, machine code, and memory values.
 All of them meet in a running Windows process. The executable's bytes help
 create that process, but the running game contains more than that file.
 
@@ -29,12 +29,13 @@ create that process, but the running game contains more than that file.
 creates a **process**: an isolated running instance with its own address space,
 handles, threads, security information, and loaded modules.
 
-That distinction matters. The PE chapter reads the file on disk. A debugger or memory tool studies the running process after Windows has mapped that file and its DLLs into virtual memory.
+That distinction matters. Lessons 5.1 and 5.2 read the file on disk. A debugger or memory tool studies the running process after Windows has mapped that file and its DLLs into virtual memory.
 
-The questions now come in a useful order: what runtime owns the game's
-objects, which exact build is running, what access Windows grants, and how
-pages and threads change while the game runs. A dump at the end of the chapter
-will preserve a slice of that state for later inspection.
+Each question about a running game has its own lesson: what runtime owns the
+game's objects (Lesson 6.2), what access Windows grants (Lessons 6.3 and 6.4),
+and how pages and threads change while the game runs (Lessons 6.5 and 6.6).
+Later chapters ask which exact build is running (Lesson 10.9) and how a crash
+dump preserves a slice of this state for later inspection (Lesson 14.3).
 
 ```text
 program on disk              process in memory
@@ -228,7 +229,7 @@ The list is stable, but the process is still running. A DLL could unload after t
 
 <Badge text="Windows VM" variant="note" />
 
-Start one offline course game, then run both existing tools. `3CCD91` is the
+Start one offline lab game, then run both tools below. `3CCD91` is the
 sample Wesnoth **RVA** examined in Lessons 5.1–5.2; it is a position relative
 to the module base, not a live address to reuse after a restart. Replace it
 with an RVA you verified for the exact local build if your file differs:
