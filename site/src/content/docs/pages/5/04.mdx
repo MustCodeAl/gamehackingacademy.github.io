@@ -180,7 +180,7 @@ is insufficient if the original draw obtains its color from a bound array.
 
 The pure classifier and restoration of the original whole-draw state above are the general
 lesson. The following fallback is an optional exact-build in-process case.
-It applies the hook lifecycle from [Lesson 6.4](/pages/8/03/) at a less
+It applies the hook lifecycle from [Lesson 8.3](/pages/8/03/) at a less
 convenient point inside the draw function.
 
 The clean design above wraps one whole draw: capture, change, draw, restore. The
@@ -225,7 +225,7 @@ The first `gl_color4f` call sets the highlight, (1.0, 0.6, 0.6), which is
 <Color value="rgb(255, 153, 153)" name="light red" /> because 0.6 × 255 = 153. The
 last one resets the colour to <Color value="rgb(255, 255, 255)" name="white" />.
 
-The pinned Urban Terror cave runs *inside* `glDrawElements`, so it cannot
+The exact-build Urban Terror cave runs *inside* `glDrawElements`, so it cannot
 literally use that whole-call wrapper. For player-sized draws, its companion
 depth calls use `depth_range(0.0, 0.0)` and `depth_func(GL_ALWAYS)` so the
 highlighted geometry passes the depth test. On the next ordinary draw, the
@@ -246,7 +246,7 @@ changing anything.
 
 Try `count <= 500`, `count > 500`, and no filter while logging samples. The visual differences let you prove which calls your classifier actually catches instead of treating the threshold as magic.
 
-The compiled DLL uses a naked x86 cave inside Urban Terror's `glDrawElements`
+The compiled DLL uses a naked x86 cave (no compiler-added entry or exit code) inside Urban Terror's `glDrawElements`
 path. It resolves all seven required OpenGL exports, switches to
 `OPENGL_CHAMS`, and applies this documented fallback from the render thread.
 Inject it and press **F3** to toggle
@@ -285,7 +285,7 @@ current. A guard dropped on another thread is not equivalent cleanup.
 Most frames are not drawn in one sweep. The engine renders the scene several times
 for different purposes, in order, and each sweep is a **pass**. A pass starts by
 clearing its target to a **clear colour**, and clearing depth to its farthest value, so
-the last frame's picture is not left behind:
+the last frame's picture is not left behind. A typical frame runs its passes in this order:
 
 ```mermaid
 flowchart LR
@@ -303,11 +303,11 @@ flowchart LR
   stored, the pixel is in shadow. A surface point 7.50 away from the light would be
   compared with its own stored depth, 7.50, and rounding could make it shadow itself,
   so the test uses a small **bias**: shadowed only if the stored depth is less than
-  7.50 − 0.05 = 7.45. It is not, so the point is lit.
+  7.50 − 0.05 = 7.45. The stored 7.50 is not less than 7.45, so the point is lit.
 - **Sky and fog.** A **skybox** is a cube texture drawn so that it always looks
   infinitely far away. **Fog** blends a surface toward a haze colour with distance. With
   the fog starting at 10 and ending at 50, a surface 30 away has the factor
-  `(50 − 30) ÷ (50 − 10) = 0.5`, so a surface of <Color value="rgb(200, 100, 50)" /> in haze
+  `(50 − 30) ÷ (50 − 10) = 0.5`, the share of its own colour it keeps, so a surface of <Color value="rgb(200, 100, 50)" /> in haze
   <Color value="rgb(150, 150, 150)" /> is drawn as <Color value="rgb(175, 125, 100)" />.
 - **Post-processing.** The finished picture is stored as a texture and a full-screen
   rectangle is drawn with a shader that reads it. **Bloom** blurs the brightest parts and

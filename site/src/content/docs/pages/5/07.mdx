@@ -154,7 +154,8 @@ engine runs that update on a fixed simulation tick.
 ## Recoil is often an impulse plus recovery
 
 A simple model keeps a kick displacement `x` and velocity `v`. Firing adds an
-impulse; each update pulls the displacement toward zero and damps velocity:
+impulse; each update, over a time step of `dt` seconds, pulls the displacement toward zero
+(scaled by `stiffness`) and slows the velocity (scaled by `damping`):
 
 <MarginNote kind="alternative">Picture a spring pushed by each shot: it stores motion, overshoots, and settles. Use that picture only when measured recovery supports it.</MarginNote>
 
@@ -170,7 +171,8 @@ fixed curve, exponential decay, a table of weapon-specific offsets, or direct
 angle changes. Fit the simplest model supported by measured samples rather than
 assuming every recovery is a spring.
 
-For exponential recovery, `x(t) = x₀e^(-kt)`. Equal fractions disappear in equal
+For exponential recovery, `x(t) = x₀e^(-kt)`, where `x₀` is the kick at the start,
+`e` is about 2.718, and `k` sets how fast it fades. Equal fractions disappear in equal
 time intervals. For linear recovery, equal absolute amounts disappear. Plotting a
 few samples makes the difference visible.
 
@@ -241,8 +243,8 @@ Compare at least these observables separately:
 
 The measured recoil layers above establish what the patch should change. The
 automated `PatchPlan` version below applies the verified patch lifecycle from
-[Lesson 6.4](/pages/8/03/). Its byte check, write, and restoration must all
-refer to the same pinned build.
+[Lesson 8.3](/pages/8/03/). Its byte check, write, and restoration must all
+refer to the same exact game build.
 
 The firing path begins around `0x0046363A`; after breaking on the live pitch field while firing, the recoil store is found at **`0x0045BAAD`**. Replace its complete three-byte instruction with:
 
@@ -321,7 +323,7 @@ The camera has more layers than recoil. Each calculates a position or viewing di
   square, so a light hit of 0.5 shakes at only 0.25 of the maximum. Shake is presentation:
   it moves the picture, not the aim.
 - **Follow** cameras trail the player. A top-down 2D camera eases toward the player with
-  the smoothing from Lesson 4.7, and often has a dead zone, a box around the screen's centre
+  the smoothing from Lesson 4.4, and often has a dead zone, a box around the screen's centre
   inside which the player can move without moving the camera.
 - **Orbit** cameras circle a target. With `z` up, the camera sits at the target plus
   `distance × (cos(pitch) × cos(yaw), cos(pitch) × sin(yaw), sin(pitch))` and always looks back at

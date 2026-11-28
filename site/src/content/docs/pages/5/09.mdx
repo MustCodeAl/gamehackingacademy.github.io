@@ -127,8 +127,8 @@ screen_y ∝ view_y / view_depth
 ```
 
 Double the depth while keeping the sideways offset unchanged and the point moves
-half as far from the screen center, so an object twice as far away covers half
-as much screen. A perspective matrix stores this division in `w` so the GPU can
+half as far from the screen center, so an object twice as far away looks half
+as wide and half as tall. A perspective matrix stores this division in `w` so the GPU can
 delay it until after clipping.
 
 If `w` is zero, the division is undefined. In the convention used in this
@@ -544,8 +544,8 @@ uses. Recalculate when the window moves, resizes, changes monitor, or changes DP
 ## Reproduce the original in-game AssaultCube ESP
 
 The world-to-screen function and separate overlay already let you test the
-geometry. This exact-build in-game implementation applies the detours and DLL
-lifecycle from [Lesson 6.4](/pages/8/03/) to the game's own print path.
+geometry. This exact-build in-game implementation applies the detours and
+reversible-patch lifecycle from [Lesson 8.3](/pages/8/03/) to the game's own print path.
 
 The original 1.2.0.2 lab uses the same globals and player layout as the aimbot, plus these confirmed facts:
 
@@ -574,6 +574,10 @@ fn assaultcube_legacy_screen(
         .then_some((x as u32, y as u32))
 }
 ```
+
+The `1200.0` and `900.0` are the screen centre from the list above, and the
+multipliers `-30.0` and `25.0` are pixels per degree of yaw and pitch difference.
+They were found by experiment, so they hold only for this virtual viewport.
 
 Iterate players `1..count`, calculate each desired angle, and publish the projected position and name pointer into fixed atomic slots. The render hook reads those slots and calls `0x00419880` with the confirmed `x`, `y`, and text arguments. The player object owns the fixed 16-byte name field for the frame; the code never scans past that verified field while calculating its address.
 

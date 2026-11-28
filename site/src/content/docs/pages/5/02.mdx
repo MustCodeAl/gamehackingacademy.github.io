@@ -104,7 +104,7 @@ Light is worked out from the **normal**, the direction the surface faces. The
 simplest model, **diffuse** lighting, makes a surface brightest when it faces the
 light and dark when it faces away. With `N` the unit normal and `L` the unit
 direction from the surface toward the light, the brightness is the larger of 0 and
-the dot product `N · L` (Lesson 4.7). For `N = (0, 0, 1)` and `L = (0.6, 0, 0.8)`, the
+the dot product `N · L` (Lesson 4.4). For `N = (0, 0, 1)` and `L = (0.6, 0, 0.8)`, the
 dot product is 0 + 0 + 0.8 = 0.8, so a surface of colour <Color value="rgb(200, 100, 50)" /> is drawn as
 `(200 × 0.8, 100 × 0.8, 50 × 0.8)`, which is <Color value="rgb(160, 80, 40)" />. Tilt the surface until the dot
 product is 0 or negative and it receives no light from that source.
@@ -276,7 +276,7 @@ edges, and sprites are drawn in layer order, back to front.
 The cheapest triangle is one that is never drawn, so engines throw work away early.
 
 - **Frustum culling** skips objects outside the camera's view volume (the frustum from
-  Lesson 7.1). Each object gets a bounding sphere (Lesson 4.7), and the sphere is tested
+  Lesson 7.1). Each object gets a bounding volume, here a sphere (Lesson 4.4), and the sphere is tested
   against the volume's edges. In a flat example, put the camera at the origin looking
   along `+x` with a 90° view, so the visible wedge is where `|y| ≤ x`. An object of
   radius 1 centred at `(10, 12)` is `(12 − 10) ÷ √2 = 1.41` beyond the upper edge, which
@@ -285,8 +285,9 @@ The cheapest triangle is one that is never drawn, so engines throw work away ear
   drawn. A debug view that draws the frustum and highlights the skipped objects shows
   which ones were culled.
 - **Back-face culling** skips triangles that face away from the camera. A triangle with
-  normal `(0, 0, 1)` seen from a camera in the direction `(0, 0, −1)` has a dot product
-  of −1, which is negative, so its back is showing and it is not drawn.
+  normal `(0, 0, 1)`, seen from a camera that lies in the direction `(0, 0, −1)` from it,
+  has a dot product of −1 between its normal and the direction to the camera. That is
+  negative, so its back is showing and it is not drawn.
 - **Occlusion culling** skips objects hidden behind others.
 - **Levels of detail** swap a model for a cheaper one as it gets far away, and a
   **visibility range** hides an object past a set distance.
@@ -362,10 +363,11 @@ for different purposes, and each sweep is a **pass**: shadows, then the solid
 objects, the sky, the see-through objects, full-screen effects, and finally menus
 and text. The shadow pass stores the depth seen from the light, and a pixel is in
 shadow only if the stored depth is less than its own distance minus a small
-**bias**, so a surface 7.50 from the light with a bias of 0.05 is compared with
-7.45 and does not shadow itself. **Fog** keeps the share
-`(fog end − distance) ÷ (fog end − fog start)` of a surface's own colour, 0.5 for a
-surface 30 away in fog from 10 to 50.
+**bias**. A surface 7.50 from the light, with a bias of 0.05, is tested against
+7.50 − 0.05 = 7.45. Its own stored depth is 7.50, which is not less than 7.45, so it
+does not shadow itself. **Fog** keeps the share
+`(fog end − distance) ÷ (fog end − fog start)` of a surface's own colour. For a
+surface 30 away in fog from 10 to 50, that is (50 − 30) ÷ (50 − 10) = 20 ÷ 40 = 0.5.
 [Lesson 7.4](/pages/5/04/#a-frame-is-several-passes) follows each pass,
 because the same object can be drawn in more than one of them.
 
@@ -474,8 +476,8 @@ one frame behind the simulation that is already working on the next one.
 
 For memory work this means a game's positions can exist twice, once in each world. The
 render copy is overwritten from the main copy at every extract, so editing it changes
-the picture only until the next extract, while editing the main copy changes state used by the simulation and future drawing. A hook on a draw call (Lesson 7.10) sees the render copy, and
-the movement and damage calculations read the main one. Lesson 7.12 shows how to avoid mixing values from
+the picture only until the next extract, while editing the main copy changes state used by the simulation and future drawing. A hook on a draw call (Lesson 7.3) sees the render copy, and
+the movement and damage calculations read the main one. Lesson 8.8 shows how to avoid mixing values from
 different frames.
 
 ## Two-dimensional rendering uses the same pipeline

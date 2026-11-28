@@ -34,10 +34,10 @@ If the game makes a draw with `count = 9`, the wrapper records that value and
 then passes the same arguments to OpenGL. The picture should remain identical;
 only the separate observation log changes. The wrapper must preserve the
 exact ABI and forward every normal call.
-The pinned Urban Terror implementation in
+The Urban Terror implementation in
 [Lesson 8.8](/pages/8/08/#turn-the-wrapper-into-the-actual-urban-terror-wallhack)
-instead detours an instruction **inside** `glDrawElements`, so it has a
-narrower restoration opportunity. Keep that difference visible when comparing the two designs.
+is written for one exact game build and instead detours an instruction **inside**
+`glDrawElements`, so it has fewer safe moments to restore what it changed. Keep that difference visible when comparing the two designs.
 
 
 <CodeTrace trace="handoff-draw-forward" />
@@ -185,7 +185,7 @@ game → draw_elements_hook → stored "original" → draw_elements_hook → ...
 
 No call reaches OpenGL, so no call can return. Each nested call keeps a
 **stack frame** for its return address and local values, as
-[Lesson 3.4](/pages/3/03/#the-calls-frame-and-the-objects-lifetime) explained.
+[Lesson 3.8](/pages/3/03/#the-calls-frame-and-the-objects-lifetime) explained.
 The thread's finite stack (often 1 MiB by default for a Windows executable,
 but configurable) eventually fills and Windows raises a stack-overflow
 exception, usually on the first draw. Resolving the real function before
@@ -366,12 +366,13 @@ depth and then skipping the test, so highlighted geometry is drawn through walls
 however the game left its depth function.
 
 The exact-build Urban Terror 4.3.4 wallhack applies that combination to
-player-sized draws from a cave inside `glDrawElements`. The cave saves the flags
-and every general-purpose register before calling its helper, because the
-interrupted OpenGL function expects them unchanged; it fills the sixth replaced
-byte with a `nop` so no fragment of the old instruction remains; it restores
-normal depth state on the next non-highlighted draw; and it is switched off
-before its code patch is removed, so `GL_ALWAYS` is never left active. It is in
+player-sized draws. A detour inside `glDrawElements` jumps to a cave, which does
+four things. It saves the flags and every general-purpose register before calling
+its helper, because the interrupted OpenGL function expects them unchanged. It
+fills the sixth replaced byte with a `nop`, an instruction that does nothing, so
+no fragment of the old instruction remains. It restores normal depth state on the
+next non-highlighted draw. And it is switched off before its code patch is
+removed, so `GL_ALWAYS` is never left active. It is in
 [Lesson 8.8](/pages/8/08/#turn-the-wrapper-into-the-actual-urban-terror-wallhack),
 after the DLL loading and detour lessons that its installation depends on.
 
