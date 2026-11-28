@@ -20,11 +20,12 @@ identities and income differ. An observer has to turn verified fields into
 a useful view of the whole match without pretending it owns the game's
 changing state.
 
-The remaining lessons grow that observer into a model of game behavior.
-Snapshots and tile grids explain what the world contains; coordinates
-describe where it is; feedback, paths, and events explain how a tool reacts.
-A bounded recorder makes observations useful over time. Finally, an NPC
-shows how the game itself senses and chooses.
+The next lessons build on this observer. Snapshots and tile grids say what
+the world contains, coordinates say where things are, and feedback loops,
+paths, and events say how a tool reacts to changes. Lesson 6.11 adds a
+recorder with a bounded queue, so that logging cannot stall the game.
+Lesson 4.10 ends the chapter with an NPC, which shows how the game itself
+senses and chooses.
 
 ## What an observer does
 
@@ -35,10 +36,11 @@ state owner. It separates three layers:
 remote bytes  →  validated copied snapshot  →  display or analysis
 ```
 
-The remote process may change immediately after the read. `PlayerSnapshot` is
+The remote process may change immediately after the read. The `PlayerSnapshot` struct defined below is
 therefore a copy of the values at one moment, not a live reference into Wesnoth.
-This distinction keeps the rest of the program safe and makes timestamps and
-failed reads honest.
+This distinction means the rest of the program works on values that cannot
+change under it, and a failed read shows up as an error instead of a stale
+number.
 
 <MarginNote kind="brief">A snapshot is a copy taken at one moment. The tool works on its copy because the game keeps changing underneath it.</MarginNote>
 
@@ -46,7 +48,7 @@ failed reads honest.
 📸 **Snapshot idea:** a snapshot is a photograph, not a live window. It records what the remote process looked like at one moment and may be stale a moment later.
 :::
 
-A useful observer also has a **sampling rate**. Reading once per second answers
+A useful observer also has a **sampling rate**, the number of reads per second. Reading once per second answers
 strategy-level questions such as gold and income. Reading thousands of times
 per second adds overhead without making those slow values more truthful.
 
@@ -64,9 +66,12 @@ pointer table:   read pointer at base + index × pointer_size
 ```
 
 For an illustrative inline table starting at `0x1000` with 32-byte records,
-player index 2 begins at `0x1040`: two strides of `0x20` bytes after the base.
-In a pointer table, that same calculation locates a pointer slot; reading the
-slot gives the record address. The two layouts require different read steps.
+player index 2 begins at `0x1000 + 2 × 0x20 = 0x1000 + 0x40 = 0x1040`. Here
+`0x20` is 32 in hex, and it is the **stride**: the distance from the start of
+one record to the start of the next. In a pointer table the multiplication uses
+the pointer size instead (4 bytes in a 32-bit process) and lands on a pointer
+slot; reading the slot gives the record address. The two layouts require
+different read steps.
 
 <MarginNote kind="alternative">Picture inline records as seats in a row: seat number times seat width gives the place. A pointer table is a row of tickets, each naming a seat elsewhere.</MarginNote>
 
@@ -99,9 +104,10 @@ add eax, player_table
 ```
 
 That pair is the collection indexing introduced in Lesson 1.3 and the
-scaled-offset formula examined in Lesson 3.6, written as two instructions.
+scaled-offset formula examined in Lesson 3.10, written as two instructions.
 The three-operand `imul` multiplies the index in `edx` by a constant and puts
-the result in `eax`; the `add` then moves that distance from the table's start.
+the result in `eax`; the `add` then adds the table's start address to that
+product, which gives the record's address.
 This is an illustrative shape, not a claimed byte-for-byte Wesnoth listing.
 
 The constant is the useful part. You do not have to infer the record size by
@@ -122,7 +128,7 @@ This suggests:
 record address = table base + player index × record size
 ```
 
-Two known players confirm it: their record addresses should differ by exactly one record size. That difference gives the stride, not yet the complete layout of a record.
+Two neighboring players (index 0 and index 1) confirm it: their record addresses should differ by exactly one record size. That difference gives the stride, not yet the complete layout of a record.
 
 ## Model only confirmed fields
 
@@ -197,7 +203,7 @@ fn read_players(
 
 </SpeedType>
 
-Compare that with silently skipping records that fail:
+Compare that with silently skipping records that fail.
 
 The original helper reads each player and keeps only successful rows. A failed row disappears without an error, so the returned list can look complete even when the layout is wrong or the game changed during capture.
 
@@ -218,7 +224,7 @@ fn read_players(
 }
 ```
 
-Validate the known lab limit of sixteen players first, then **collect results** into one `Result<Vec<_>>`. Any failed read rejects the whole claimed snapshot instead of quietly shortening it.
+Validate the sixteen-player limit this model assumes first, then **collect results** into one `Result<Vec<_>>`. Any failed read rejects the whole claimed snapshot instead of quietly shortening it.
 
 <CodeGroup>
 <Tab label="Improved code">
@@ -306,7 +312,7 @@ Refresh slowly—once or twice per second is enough for a learning tool. Constan
 
 This is the exercise the original course called the **stathack**.
 
-The income breakpoint at `0x009B4CE3` reveals that Wesnoth advances through player records in steps of `0x270` bytes. The paths for the first two players are:
+The income breakpoint at `0x009B4CE3` reveals that Wesnoth advances through player records in steps of `0x270` bytes. The paths for the first two players are below. Square brackets mean “read the 4-byte value stored at this address,” and each `+` adds an offset to the value just read:
 
 ```text
 player 1 gold: [[0x017E_ED18] + 0xA90] + 0x004
@@ -336,7 +342,9 @@ fn wesnoth_player_gold(
 }
 ```
 
-Create a two-local-player match, end one turn for each player, and print indices `0` and `1`. Spend gold with each side separately. Only the matching row should change. You have now rebuilt the original Wesnoth state observer.
+This reader refuses any index of 9 or more, a tighter cap than the 16 players that `read_players` allows, so a bad index fails loudly instead of reading far outside the table.
+
+Create a two-local-player match, end one turn for each player, and print indices `0` and `1` (player 1 and player 2). Spend gold with each side separately. Only the matching row should change. You have now rebuilt the original Wesnoth state observer.
 
 ## Validate the snapshot
 
