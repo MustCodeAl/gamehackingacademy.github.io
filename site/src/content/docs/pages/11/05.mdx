@@ -27,7 +27,7 @@ boundary visible with a read-only inventory of the drivers Windows has loaded.
 
 The Windows kernel is the part of the operating system trusted to manage memory, devices, processes, and security boundaries. A normal game and the tools in this book run in **user mode**, often called **ring 3**. A kernel driver runs in **kernel mode**, often called **ring 0**.
 
-The important model is **which invariants a component can break**. User-mode code
+The important model is **which rules of the system a component can break**. User-mode code
 runs with page-table and privilege checks that confine ordinary faults to its allowed
 address space and handles. Kernel-mode code participates in enforcing those checks;
 it can change mappings, device state, process state, and security decisions for the
@@ -66,12 +66,12 @@ The kernel is the safety net under every user-mode program.
 
 There is no separate part of Windows that can repair arbitrary damage to its
 own kernel state. A hypervisor may isolate a whole guest from the host, as
-Lesson 14.1 will show, but it cannot resume a guest kernel whose internal
+[Lesson 13.3](/pages/14/03/) will show, but it cannot resume a guest kernel whose internal
 records are already corrupted. Kernel code does catch faults it expects, such
 as touching a user buffer that another thread may have freed; the copy behind
 `ReadProcessMemory` is written to catch exactly those. But a driver that follows
-a bad pointer by mistake can raise an unexpected fault inside the kernel, and
-kernel code and drivers share an address space and a set of data
+a bad pointer by mistake can raise an unexpected fault inside the kernel.
+Kernel code and drivers share one address space and one set of data
 structures: the scheduler's lists, the memory manager's page records, and the
 locks that guard them. The fault may have struck halfway through updating one
 of those structures, with a lock still held. Windows cannot generally prove
@@ -92,13 +92,13 @@ flowchart TD
 That deliberate stop is a **bug check**, better known as the blue screen.
 Windows shows a stop code, such as `0x50` PAGE_FAULT_IN_NONPAGED_AREA or `0xD1`
 DRIVER_IRQL_NOT_LESS_OR_EQUAL, writes a crash dump of the whole machine if it
-can ([Lesson 11.12](/pages/10/08/) will capture a dump of one process), and
+can ([Lesson 14.3](/pages/10/08/) will capture a dump of one process), and
 restarts.
 
 <Visual kind="fault-ring" />
 
 Inside a virtual machine, even a bug check stops only that virtual machine
-([Lesson 14.1](/pages/14/03/)), which is one more reason the book's labs run
+([Lesson 13.3](/pages/14/03/)), which is one more reason the book's labs run
 inside one, in user mode.
 
 ## Why the course labs stay in user mode
@@ -121,7 +121,7 @@ Microsoft’s own driver security guidance begins with the same design question:
 
 Loading a driver puts new code into ring 0, so Windows checks where a driver
 came from before loading it. 64-bit Windows refuses kernel-mode code without a
-valid digital signature, the kind of signature [Lesson 9.8](/pages/9/07/)
+valid digital signature, the kind of signature [Lesson 10.8](/pages/9/07/)
 checked on game files. Since Windows 10 version 1607, on a PC with Secure Boot
 on, a new driver must be signed by Microsoft itself, through its hardware
 developer program, which requires the publisher to prove its identity with an
@@ -293,7 +293,7 @@ Compare snapshots after installing a game, hardware utility, or anti-cheat compo
 
 ## Windows protections worth keeping on
 
-**Memory integrity**, also called **HVCI**, uses virtualization-based security to enforce kernel code-integrity rules. The Microsoft vulnerable-driver blocklist prevents known risky drivers from loading when the relevant Windows protections or application-control policy enforce it.
+**Memory integrity**, also called **HVCI** (hypervisor-protected code integrity), uses virtualization-based security to enforce kernel code-integrity rules. The Microsoft vulnerable-driver blocklist prevents known risky drivers from loading when the relevant Windows protections or application-control policy enforce it.
 
 For a normal learning machine:
 
@@ -308,7 +308,7 @@ If an old driver conflicts with memory integrity, first look for a supported upd
 
 ## Detect driver changes
 
-Sysmon’s Driver Load event, Event ID 6, can record a loaded driver’s hash and signature information. On a managed lab machine, alert on:
+Sysmon, a free Microsoft Sysinternals logging service, writes a Driver Load event (Event ID 6) that can record a loaded driver’s hash and signature information. On a managed lab machine, alert on:
 
 - an unknown or unexpected publisher;
 - an invalid or missing signature;
