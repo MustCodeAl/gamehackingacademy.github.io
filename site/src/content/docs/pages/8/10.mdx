@@ -23,7 +23,7 @@ between components, even when each component's main calculation is correct.
 The DLL, hook, input, and menu lessons have supplied the pieces. This lesson
 gives each piece an owner and a place in the tool's control flow. We will use
 a small monitor of a local player's health and gold to express the design;
-the same separation of ownership, observations, and commands later supports camera snapshots and rendering features.
+the same separation of ownership, observations, and commands also supports the camera snapshots and rendering features of Lesson 8.8.
 
 ## Combining code exposes hidden problems
 
@@ -153,7 +153,7 @@ struct Settings {
 
 One `DisplayMode` value cannot hold two variants at once. The independent
 `watch_health` and `log_changes` switches may both be enabled because those
-activities can run together. The enum permits only one display mode at a time, while separate switches permit both activities. Each handler receives a state the types can represent without contradictory display modes.
+activities can run together. The enum permits only one display mode at a time, while separate switches permit both activities. No handler can ever see two display modes selected at once.
 
 ## Route input as commands
 
@@ -382,6 +382,6 @@ A multifeature tool is ready when:
 - the offline target behaves normally after exit.
 
 The next hook lesson examines the live control-flow changes that this owner
-must verify and restore. Chapter 7 then applies the same architecture to
+must verify and restore. Lesson 8.8 applies the same architecture to
 rendering: the camera, player positions, and viewport must belong to the same
 captured update, and every draw must leave the game's graphics state intact.
