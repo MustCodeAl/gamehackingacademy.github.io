@@ -27,7 +27,7 @@ protection. We need both checks before interpreting a scanner failure.
 
 A process sees memory as a huge range of numbered virtual addresses. Windows does not manage that range one byte at a time. It groups adjacent addresses into fixed-size **pages**, commonly 4 KiB on x86 and x86-64 systems.
 
-Pages that share the same state and protection are reported together as a **region**. A 200 KiB read-only region is therefore a run of many pages with matching state and protection, not one enormous hardware page.
+Pages that share the same state, type, and protection are reported together as a **region**. A 200 KiB read-only region is therefore a run of 200 ÷ 4 = 50 pages with matching state, type, and protection, not one enormous hardware page.
 
 This matters to every scanner and patcher in the course. An address can be a perfectly valid integer while the page at that address is absent, guarded, read-only, or non-executable.
 
@@ -81,7 +81,7 @@ to different physical memory. One process can also have no mapping there at
 all. `ReadProcessMemory` takes a process handle precisely so Windows knows
 **which process map** should interpret the address.
 
-Committed also does not mean “currently sitting in physical RAM.” Windows may
+A page Windows has committed (promised storage for) is also not necessarily “currently sitting in physical RAM.” Windows may
 bring a committed page back from its backing storage when accessed. That event
 is a page fault handled by the operating system; it is not automatically a bug
 in the game or scanner.
@@ -291,7 +291,7 @@ fn main() {
 
 `false` in `open_by_name(&process_name, false)` is important. It means the wrapper requests query and read rights without `PROCESS_VM_OPERATION` or `PROCESS_VM_WRITE`.
 
-The original helper opens a writable process handle even though it only lists module regions. In this course wrapper, `true` requests write-related rights; `print_regions` only formats the returned metadata.
+The "Before" version below opens a writable process handle even though it only lists module regions. In this course wrapper, `true` requests write-related rights; `print_regions` only formats the returned metadata.
 
 ```rust title="Before: open a writable handle to inspect pages"
 fn inspect_module(process_name: String, module_name: String) -> anyhow::Result<()> {
@@ -350,7 +350,7 @@ The lab is answering “what permissions exist?” It does not need permission t
 
 Start each game before running its command. The first argument names the
 process to open; the second names the module whose live pages to report. The
-output groups regions by state, type, and protection so you can compare a
+output lists each region of that module with its range, size, and R/W/X access so you can compare a
 mapped image with its section flags on disk.
 
 ```powershell
@@ -377,8 +377,8 @@ Keep these address ideas separate:
 | physical address | hardware-memory location after page translation |
 
 A normal user-mode pattern scanner needs the live virtual address and lets
-Windows perform translation. It should not guess physical addresses. The
-offline DMA chapter introduces page-table translation separately because a raw
+Windows perform translation. It should not guess physical addresses.
+Lesson 13.2 introduces page-table translation separately because a raw
 capture file has no running Windows process to translate addresses for it.
 
 ## Why a scanner skips some pages
@@ -388,7 +388,7 @@ capture file has no running Windows process to translate addresses for it.
   setup="VirtualQueryEx reports a region as MEM_COMMIT with protection PAGE_READWRITE | PAGE_GUARD. The scanner's handle includes PROCESS_VM_READ."
   question="What does the course's scanner do with that region?"
   options={[
-    { label: 'Reads it: the region is committed and RW-', why: 'Committed and RW- would be enough without the extra flag. PAGE_GUARD means the first touch raises an exception and clears the flag that Windows uses to grow a thread stack, so reading it is not harmless.' },
+    { label: 'Reads it: the region is committed and RW-', why: 'Committed and RW- would be enough without the extra flag. PAGE_GUARD means the first touch raises an exception and clears the guard flag, the mechanism Windows uses to grow a thread stack, so reading it is not harmless.' },
     { label: 'Skips it', correct: true, why: 'The scanner reads only committed, readable, unguarded regions. PAGE_GUARD on top of RW- fails the third test, so ReadProcessMemory is never called for this region.' },
     { label: 'Calls ReadProcessMemory and gets access denied', why: 'The handle does carry VM_READ, so a refusal would not come from the handle. The region filter runs first and the scanner never calls ReadProcessMemory here.' },
   ]}
