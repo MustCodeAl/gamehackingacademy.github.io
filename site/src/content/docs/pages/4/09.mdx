@@ -99,7 +99,7 @@ you.
 
 The cone check never measures an angle. It uses a quick calculation called a
 **dot product**, and the lab's constant `VIEW_CONE_COS` = 0.5 is the value that
-stands for 60°. [Lesson 4.13](/pages/4/10/#the-three-checks-in-code) works
+stands for 60°. [Lesson 11.1](/pages/4/10/#the-three-checks-in-code) works
 through all three checks in the lab's code and shows why.
 
 <LiveCells lab="npc-sight-checks" />
@@ -187,7 +187,7 @@ that first tick sensed them, so the guard reacts 200 to 300 milliseconds after
 the player steps into view. That is close to a person's own reaction time of
 about a quarter of a second, and that is the point: a guard that turns the
 instant one pixel of you appears feels unfair. It is also the filter that
-[Lesson 4.10](/pages/4/07/) calls debouncing.
+[Lesson 4.9](/pages/4/07/) calls debouncing.
 
 The delay only runs one way. Once chasing, a single tick without sight sends the
 guard to Search. Losing the player is instant; noticing them is not.
@@ -243,7 +243,7 @@ Every row follows from the perception checks and state transitions above:
 Games also use two other ways to decide, often mixed with small state machines:
 **utility scoring** runs whichever action scores highest right now, and a
 **behavior tree** checks an NPC's priorities from the top every tick.
-[Lesson 4.13](/pages/4/10/#choose-among-actions-utility-scoring) works through
+[Lesson 11.1](/pages/4/10/#choose-among-actions-utility-scoring) works through
 both.
 
 ## Moving is a separate system
@@ -255,7 +255,7 @@ because the spot it walks to, (5, 0), happens to be in front of it.
 Games split movement off into a navigation system. The decision layer picks
 *where* to go. The navigation layer works out *how*: it plans a route over a
 grid or a **navigation mesh**, a set of polygons covering the floor an NPC can
-walk on, with a search such as A* from [Lesson 4.9](/pages/4/06/), then steers
+walk on, with a search such as A* from [Lesson 4.8](/pages/4/06/), then steers
 the NPC along that route one tick at a time.
 
 ## An NPC in memory
@@ -292,9 +292,11 @@ between two ticks has very different effects depending on the value:
   Patrol, because the player is not in view, so the guard gives up the search
   early and walks home. The edit lasts.
 
-The pattern behind those results: the state is an output the game recomputes
-from its inputs every tick. An edit to the output survives only when the inputs
-agree with it, as `seen_for` did not in the second case. An edit to an input that the decision code reads, such as writing 20 into `health`, changes behavior for as
+The pattern behind those results: the state is mostly an output the game
+recomputes from its inputs every tick. An edit survives when the decision code
+leaves it alone (Flee has no way out) or when the inputs agree with it (the
+third case), and it is undone when the inputs disagree, as `seen_for` did in
+the second case. An edit to an input that the decision code reads, such as writing 20 into `health`, changes behavior for as
 long as the input holds, here by sending the guard into Flee on the next tick.
 
 <MarginNote kind="narration">A value that snaps back after you change it is usually an output. The real control is an input the decision code reads, so look one step earlier.</MarginNote>
@@ -325,7 +327,7 @@ cargo test --bin npc_brain_lab
 
 The first command prints the sixteen-tick run from the table above, then five
 situations scored by the utility system from
-[Lesson 4.13](/pages/4/10/#choose-among-actions-utility-scoring). The tests check each decision case separately, from the reaction delay and the search timeout to
+[Lesson 11.1](/pages/4/10/#choose-among-actions-utility-scoring). The tests check each decision case separately, from the reaction delay and the search timeout to
 low health overriding every state, the three perception checks, and the utility
 choices.
 
@@ -333,6 +335,6 @@ Then change `REACTION_TICKS` to 1 and predict, before running the demo, which
 tick the chase starts on and where the guard stands when it attacks. Two of the
 tests will fail after that change, because they pin the delay at 3 ticks.
 Compare the new trace with the old one, then restore the constant to 3
-so the tests describe the program again. [Lesson 4.13](/pages/4/10/)
+so the tests describe the program again. [Lesson 11.1](/pages/4/10/)
 explains the sensing calculations and behavior-tree and utility-selection algorithms that
 this trace treats as black boxes.
