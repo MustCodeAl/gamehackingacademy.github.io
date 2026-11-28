@@ -20,7 +20,7 @@ import { infrastructureFlows, protocolFlows } from '../../../../data/network-flo
 
 ## Separate network layers before capturing
 
-Lesson 8.1 showed that one game message can arrive across two TCP reads. A packet capture lets us inspect the bytes on the way, but its packet rows are not automatically game-message rows. We will send one distinctive lobby message, then follow its bytes in both directions.
+Lesson 9.1 showed that one game message can arrive across two TCP reads. A packet capture lets us inspect the bytes on the way, but its packet rows are not automatically game-message rows. We will send one distinctive lobby message, then follow its bytes in both directions.
 
 An application message is not the same thing as an IP packet or TCP segment.
 Each layer has a different job:
@@ -51,7 +51,7 @@ name lookup, delivery, and game permission solve different parts of that trip.
 
 ### Find a destination before connecting
 
-On a typical IPv4 LAN, **DHCP** gives a device an address lease and network
+On a typical IPv4 local network, **DHCP** gives a device an address lease and network
 configuration; options can supply a router and DNS servers. It configures the
 device, not the remote game's identity. [DHCP](https://www.rfc-editor.org/rfc/rfc2131.html)
 and its [options](https://www.rfc-editor.org/rfc/rfc2132.html) specify that exchange.
@@ -88,7 +88,7 @@ The **OSI model** names seven conceptual layers: application, presentation,
 session, transport, network, data link, and physical. The Internet's **TCP/IP
 model** commonly groups application work, transport, Internet/IP, and link
 work. These models describe responsibilities, not seven mandatory headers.
-Our existing layer board remains useful: identify the job before assigning a
+The layer board above remains useful: identify the job before assigning a
 name. [Internet host requirements](https://www.rfc-editor.org/rfc/rfc1122.html)
 organize the protocol suite by these responsibilities.
 
@@ -316,7 +316,7 @@ The first client payload in a Wesnoth 1.14.9 connection is exactly four zero byt
 00 00 00 00
 ```
 
-Replay only those four bytes from a tiny TCP client. The local server responds with 41 bytes across the observed replies, proving that the zeros begin protocol negotiation. The next client frame identifies version `1.14.9`; the following frame logs in with the chosen username.
+Replay only those four bytes from a tiny TCP client. The local server responds with 41 bytes across the observed replies, showing that the zeros begin protocol negotiation. The next client frame identifies version `1.14.9`; the following frame logs in with the chosen username.
 
 After the four-byte frame length, both of those later frames begin with gzip magic bytes `1F 8B`. For example, a captured version frame begins:
 
@@ -325,7 +325,7 @@ After the four-byte frame length, both of those later frames begin with gzip mag
 └─ length 47 ┘  └─ gzip data
 ```
 
-Do the same controlled capture with usernames `IEUser` and `FFFAAAKKKEEE`. The second name makes repeated-character compression easier to notice. Put together, the Wesnoth 1.14.9 connection works like this:
+Do the same controlled capture with usernames `IEUser` and `FFFAAAKKKEEE`. The second name makes repeated-character compression easier to notice. Simple WML is the bracketed-tag text from Lesson 9.1, as Wesnoth sends it over the network. In summary, the Wesnoth 1.14.9 connection works like this:
 
 ```text
 target: Wesnoth 1.14.9 + local wesnothd
