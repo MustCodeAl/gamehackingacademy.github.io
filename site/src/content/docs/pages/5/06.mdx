@@ -41,8 +41,8 @@ flowchart LR
     R --> P["Publish chosen ID + aim point"]
 ```
 
-Each arrow has to hold up its end of the deal, and the arrows before the maths
-are the ones that quietly break.
+Each step trusts the output of the step before it, and the steps before the maths,
+the snapshot and the validation, are the ones that quietly break.
 
 If the snapshot mixed two frames together, flawless trigonometry will aim
 confidently at where something used to be. If validation mistook a reused entity
@@ -81,7 +81,10 @@ up_axis: +Z
 
 This prevents “fixes” such as unexplained `+90` or sign changes from leaking into
 generic math. Convert from the engine convention at one boundary, perform the
-calculation in one documented convention, then convert back.
+calculation in one documented convention, then convert back. The block above is
+only a format example: its convention (zero along `+Y`, clockwise) is not the one
+the `atan2(delta_y, delta_x)` formulas below assume (zero along `+X`,
+counter-clockwise), and that mismatch is what the one-boundary conversion absorbs.
 
 ## Read player snapshots
 
@@ -115,7 +118,7 @@ Find a verified player count or bounded list. Reject impossible counts before al
 
 In AssaultCube 1.2.0.2, the HUD can display a bot's name when the crosshair
 selects it. Tracing that UI path and the code that walks player objects gives
-a way to check the entity-list globals. For this pinned build, the verified
+a way to check the entity-list globals. For this exact build, the verified
 starting facts are:
 
 ```text
@@ -253,7 +256,9 @@ behaves badly when the divisor is zero. `atan2(y, x)` uses both signs and
 handles axis-aligned directions. `hypot` measures horizontal distance without
 choosing one axis. `rem_euclid` then folds equivalent angles into the range
 `-180°..180°`, so crossing the wrap point chooses a two-degree turn instead of
-a 358-degree turn.
+a 358-degree turn. From a current yaw of 359° to a target yaw of 1°, the plain
+difference is 1 − 359 = −358, but the formula computes 1 − 359 + 180 = −178, then
+`rem_euclid(360)` gives 182, then 182 − 180 = 2.
 :::
 
 Your target may need a yaw offset, inverted pitch, or different axes. Derive those adjustments from known directions.
@@ -421,9 +426,9 @@ transforms of a whole skeleton.
 
 **Keyframes and interpolation.** An animation does not store a value for every frame.
 It stores values at a few moments, called **keyframes**, and the engine fills in the
-rest by interpolating between them (Lesson 4.7). A door keyed at 0° at time 0.0 s and
+rest by interpolating between them (Lesson 4.4). A door keyed at 0° at time 0.0 s and
 90° at 1.0 s is at 90 × 0.25 = 22.5° a quarter of a second in. Add easing and the same
-moment gives 90 × 0.4375 = 39.375° with the ease-out curve from Lesson 4.7. Turns are
+moment gives 90 × 0.4375 = 39.375° with the ease-out curve from Lesson 4.4. Turns are
 blended as quaternions (Lesson 7.1). A sprite animation is the same idea with whole
 frames, picked from a sprite sheet by the clock (Lesson 7.2).
 
@@ -561,9 +566,9 @@ For the offline lab, first print the chosen ID and desired angles or draw a sepa
 ## Write the working offline aimbot
 
 The validated snapshots, angle calculations, and synthetic tests above are
-the core of this lesson. The pinned AssaultCube implementation below puts
-those calculations inside the DLL and hook boundary from
-[Lesson 6.4](/pages/8/03/). Keep the target check, worker lifetime, and verified-byte restoration procedure from that lesson around this game-specific code.
+the core of this lesson. The exact-build AssaultCube implementation below puts
+those calculations inside the DLL boundary from [Lesson 8.1](/pages/8/01/) and the
+hook boundary from [Lesson 8.3](/pages/8/03/). Keep the target check, worker lifetime, and verified-byte restoration procedure from those lessons around this game-specific code.
 
 The in-process update resolves the list, chooses the nearest live entity, and writes the calculated angles:
 
