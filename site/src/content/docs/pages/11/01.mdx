@@ -17,13 +17,12 @@ import { Accordion, Badge, GitHub } from '../../../../components/kit';
 import MemoryStrip from '../../../../components/MemoryStrip.astro';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
-The previous chapter treated the game as a running process. A process dump or
-module snapshot can list its DLLs, but a familiar DLL name alone does not prove
-which file supplied the code. Module identity is the next layer of evidence.
-We will follow that identity through loading and API resolution, then ask
-which privileges protect the kernel boundary and how a physical-memory
-capture relates to a process address. At each stage, the practical question
-is the same: what did the tool actually observe and trust?
+A process dump or module snapshot can list the DLLs a game has loaded, but a
+familiar DLL name alone does not prove which file supplied the code. This
+lesson shows what makes up a module's identity (path, hash, signer,
+architecture, loaded range) and how to list it. The next two lessons follow
+how a DLL gets loaded and how a program finds a function inside one; later
+lessons in this chapter move to the kernel boundary.
 
 ## A module name is not a full identity
 
@@ -52,8 +51,8 @@ game.exe
 
 The final loaded set can also include modules requested later with `LoadLibrary`, graphics layers, accessibility tools, capture software, overlays, or optional game components.
 
-The loader owns the transition from a requested dependency name to a mapped,
-registered module in the process:
+The loader turns a requested dependency name into a mapped, registered module
+in the process in these steps:
 
 ```mermaid
 flowchart TD
@@ -258,7 +257,7 @@ Repeat the experiment for AssaultCube and Urban Terror:
 An approved baseline describes each non-system module with:
 
 - full canonical path;
-- SHA-256 hash from the integrity-manifest lesson;
+- SHA-256 hash (the `integrity_manifest` lab in [Lesson 10.9](/pages/10/02/) computes these);
 - file size and version;
 - expected publisher or project source;
 - why and when the game loads it;
