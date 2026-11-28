@@ -89,11 +89,11 @@ These stages have different jobs:
 | Sense | What does the current snapshot report? |
 | Validate | Is it complete, current, and plausible? |
 | Decide | Which single action is allowed by the policy? |
-| Act | How is that one request sent through the validated adapter? |
+| Act | How is that one request sent through the validated adapter (the small piece of code that presses keys or calls the game)? |
 | Confirm | Did game state change in the expected way? |
 | Correct | Should the bot retry, choose another state, or stop? |
 
-The sleep between ticks only limits the rate. It does not prove success. Menus,
+The sleep between ticks (one tick is one pass through the loop) only limits the rate. It does not prove success. Menus,
 animation locks, pauses, missed input, and object replacement can all make an
 action request produce no outcome. Keep “requested recruit” separate from
 “worker count increased,” and never treat the first as proof of the second.
@@ -108,7 +108,7 @@ same sequence should produce the same decisions without launching the game.
 The bot needs a state for each distinct obligation. `Acting` remembers that a
 recruitment was requested, `Cooldown` stores how long to wait after a
 confirmed action, and `Recovering` carries a reason for a failed one. A
-single enum value means the bot occupies only one of these states at a time.
+single enum value is exactly one named choice from the list below, so the bot occupies only one of these states at a time.
 
 ```rust
 #[derive(Debug)]
@@ -129,7 +129,7 @@ Impossible combinations disappear. We cannot accidentally be both `Acting` and `
 ## Keep observations separate
 
 The game snapshot below is a copy of facts the bot has validated, not the
-bot's intention. `next_state` receives that copy, the current macro state,
+bot's intention. The `next_state` function below receives that copy, the current macro state,
 and a stop request. It chooses one next state without pressing a key or
 writing to the game. For example, `Ready` with at least 100 resources becomes
 `Acting`; it does not become `Cooldown` until a later snapshot confirms the
@@ -179,13 +179,13 @@ fn next_state(state: MacroState, game: &GameSnapshot, stop: bool) -> MacroState 
 }
 ```
 
-This transition function is safe, deterministic, and easy to test without a game.
+This transition function is deterministic (the same inputs always give the same next state) and never touches the game, so it is easy to test without one.
 
 ## Test the decision logic
 
 Feed the transition function a ready, active snapshot with enough resources,
 then set `stop` to `true`. The expected result is `Stopped`, because a user
-stop must outrank a possible recruit action. The test pins that priority
+stop must outrank a possible recruit action. The test checks that priority
 without launching Wyrmsun.
 
 ```rust
@@ -218,9 +218,10 @@ Before writing `loop` or `while`, state these four facts:
 3. **Progress:** what changes so the loop does not repeat the same work forever?
 4. **Stop:** which event ends it, even if the game is paused or closes?
 
-For this macro, the start is `Waiting`, each snapshot allows one transition,
-cooldown ticks count toward zero, and the shared stop request moves the machine
-to `Stopped`. A fixed sleep controls how often observations occur; it is not the
+For this macro, the start is `Waiting`, the loop continues until the state is
+`Stopped`, progress comes from each snapshot allowing one transition and from
+cooldown ticks counting toward zero, and the shared stop request moves the
+machine to `Stopped`. A fixed sleep controls how often observations occur; it is not the
 thing that makes the logic correct.
 
 Trace a few ticks before connecting the action adapter:
@@ -237,7 +238,7 @@ row has no path to `Stopped`, the design is not safe to run yet.
 
 ## Rate limits and stop behavior
 
-Use a bounded tick rate, not a busy loop:
+Use a bounded tick rate, not a busy loop (one that never waits and keeps a CPU core fully busy):
 
 ```rust
 loop {
@@ -269,8 +270,8 @@ Before unloading an in-process library, set the stop flag, wait for the worker t
 
 You can complete the state-machine and recorded-snapshot tests above before
 loading code into a game. The pinned Wyrmsun port below is a deeper
-application to revisit after [Lesson 6.4](/pages/8/03/) teaches verified
-detours and [Lesson 6.7](/pages/8/06/) teaches the input worker. Its concrete
+application to revisit after [Lesson 8.3](/pages/8/03/) teaches verified
+detours and [Lesson 6.9](/pages/8/06/) teaches how Windows delivers input. Its concrete
 addresses and hooks are retained here so the bot design can be compared with
 the original course's running implementation.
 
@@ -286,9 +287,9 @@ The original lab found these module-relative facts:
 | main-loop call target | `0xDBCA` |
 | gold-chain root | `0x61A504` |
 
-Wyrmsun relocates its module, so calculate `module_base + offset` every run. For one observed base of `0x00F40000`, the recruit target became `0x00F42CF7` and the hook became `0x01163471`.
+Wyrmsun relocates its module, so calculate `module_base + offset` every run. For one observed base of `0x00F40000`, the recruit target became `0x00F40000 + 0x2CF7 = 0x00F42CF7` and the hook became `0x00F40000 + 0x223471 = 0x01163471`.
 
-The Cheat Engine gold path was:
+The Cheat Engine gold path was the chain below. Each `read` means: read the 4-byte pointer stored at the current address, then add the offset next to it; the address after the last step holds the gold:
 
 ```text
 wyrmsun.exe + 0x61A504
@@ -325,7 +326,7 @@ The complete implementation is in
 [`strategy_hooks.rs`](/windows-labs/src/windows_impl/strategy_hooks.rs). It
 finds the relocated module, verifies both original call sequences, installs two
 detours, captures the legitimate `0x110`-byte record, resolves the entire gold
-chain, calls the real recruit function with x86 `thiscall`, replays the removed
+chain, calls the real recruit function with x86 `thiscall` (the calling convention that passes the object pointer in `ecx`), replays the removed
 game-loop call, and restores both hooks.
 
 <GitHub path="windows-labs/src/windows_impl/strategy_hooks.rs" />
