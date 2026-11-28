@@ -55,9 +55,10 @@ function the host supplied.
 <MarginNote kind="alternative">Embedding Lua is a conversation: the host asks the interpreter to run a script, and a registered callback lets the script ask the host for one service.</MarginNote>
 
 The interpreter inside that runtime is also called a Lua **virtual machine**,
-or VM: it follows internal instructions made from the script. That is enough
-to understand why a host can later count script steps. Lesson 10.8 opens the
-VM and shows the instructions themselves.
+or VM: it translates the script into small internal instructions and runs them
+one at a time. Running one instruction at a time is what lets a host count script
+steps later. [Lesson 11.9](/pages/12/07/) opens the VM and shows the instructions
+themselves.
 
 We can observe the host crossing without changing any game state:
 
@@ -74,7 +75,7 @@ and who supplies `game.log`.
 
 ## Lua is dynamically typed
 
-The host language knows a variable's type at compile time:
+The Rust host code knows a variable's type at compile time:
 
 ```rust
 let health: u32 = 100;
@@ -107,7 +108,7 @@ local position = { x = 4, y = 9, z = 2 } -- table
 local decide = function() end   -- function
 ```
 
-Lua also has threads/coroutines and userdata supplied by a host. A table is the main container: it can behave like a list, dictionary, record, namespace, or object.
+Lua also has threads/coroutines and userdata (a value that wraps data the host owns) supplied by a host. A table is the main container: it can behave like a list, dictionary, record, namespace, or object.
 
 A table variable refers to one table object. Assigning it to another name
 copies that reference, so two names can reach the same table:
@@ -129,8 +130,8 @@ flowchart LR
 There is only one `health` field, so the write through `second` is the value
 read through `first`.
 
-This shared reference is called **aliasing**. Lesson 10.2 develops tables and
-how iteration selects keys; Lesson 10.9 explains how the runtime represents values
+This shared reference is called **aliasing**. [Lesson 11.3](/pages/12/02/) develops tables and
+how iteration selects keys; [Lesson 11.10](/pages/12/08/) explains how the runtime represents values
 and eventually reclaims unreachable tables. When a table crosses into a host
 function, the host must still validate the fields it receives.
 
@@ -178,7 +179,7 @@ This is **capability design**: code can do only what the values and functions in
 
 ## Your first observer
 
-The file `lua-labs/scripts/observer.lua` contains:
+The file `lua-labs/scripts/observer.lua` contains the script below.
 
 First, `game.snapshot()` supplies a list of copied entity tables. Lua's
 `ipairs(entities)` then visits list entries in order. In the `for` line below,
