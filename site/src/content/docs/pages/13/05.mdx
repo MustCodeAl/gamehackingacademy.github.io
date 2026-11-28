@@ -24,7 +24,8 @@ enter while the tool is starting or stopping.
 A detour is installed into code that other threads may already be executing.
 Its correctness depends on whole x86-64 instructions, the calling convention,
 executable-page protections, a valid trampoline, and ownership that can undo
-the change. We will treat those as one live contract.
+the change. We will group these into five contracts that must all hold while
+the game runs.
 
 ## A hook changes a live control-flow graph
 
@@ -123,7 +124,8 @@ their total size can hold the chosen branch encoding. Every displaced
 instruction has to be kept, because the trampoline runs it later, and any
 operand that depends on the instruction's own address has to be identified:
 
-- RIP-relative memory operands;
+- RIP-relative memory operands (an address written as a distance from `RIP`, the
+  address of the next instruction);
 - relative calls and jumps;
 - conditional branches;
 - instructions whose behavior depends on the original address.
@@ -303,6 +305,6 @@ publication; removal drains active calls before freeing anything. Rollback and
 the stress cases above test the transitions where those contracts are easiest
 to break.
 
-With the hook's lifetime established, we can use it to observe rendering.
-The next chapter connects the game's coordinate frames to the draw calls and
-pixels that a rendering tool works with.
+With the hook's lifetime established, a hook can safely watch the draw calls
+described in Chapter 7. The next chapter leaves hooks and follows a move from a
+client to a server as framed bytes (Lesson 9.1).

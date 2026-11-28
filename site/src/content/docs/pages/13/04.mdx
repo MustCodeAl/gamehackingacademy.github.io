@@ -19,8 +19,8 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 A value that looks random in a scan may be a familiar number after a few
 reversible operations. Here we follow hexadecimal values through XOR, bit
-rotation, and wrapping arithmetic, using breakpoints and an instruction trace
-to check each step instead of guessing from one memory snapshot.
+rotation, and wrapping arithmetic by hand, then check each step against a
+recorded run of the code instead of guessing from one memory snapshot.
 
 ## Why a stored value can look like noise
 
@@ -77,7 +77,7 @@ inverse and the order of operations.
 |---|---|---|
 | Main purpose | Change representation | Keep data secret and detect modification |
 | Secret required | Often no durable secret | Yes |
-| Repeated values | May reveal obvious patterns | Nonces should make ciphertexts differ |
+| Repeated values | May reveal obvious patterns | A nonce (a number used once per message) should make ciphertexts differ |
 | Modification detection | Optional ad-hoc tag | Authentication tag is part of the design |
 | Analysis result | Recover the transform | Identify algorithm, key/nonce lifecycle, and boundaries |
 
@@ -119,7 +119,7 @@ longer composition.
 
 <MarginNote>The order matters. Undo the rotation first, then XOR with the same key. That restores the original bits.</MarginNote>
 
-Take `value = 100` and `key = 0x5A3C96E1`. The whole round trip, before each
+Take `value = 100` and `key = 0x5A3C96E1`. Here is the whole round trip; each
 arrow is worked out below:
 
 ```mermaid
@@ -132,8 +132,10 @@ flowchart LR
 
 In hexadecimal, 100 is `0x64`, because 6 × 16 + 4 = 96 + 4 = 100; as a 32-bit
 number it is `0x00000064`. Each hexadecimal digit stands for exactly four bits:
-`6` is 4 + 2 = `0110`, `4` is `0100`, `A` (10) is 8 + 2 = `1010`, and `E` (14)
-is 8 + 4 + 2 = `1110`. That lets both numbers be written out bit by bit.
+`6` is 4 + 2 = `0110`, `4` is `0100`, `5` is 4 + 1 = `0101`, `3` is 2 + 1 = `0011`,
+`1` is `0001`, `9` is 8 + 1 = `1001`, `A` (10) is 8 + 2 = `1010`, `C` (12) is
+8 + 4 = `1100`, and `E` (14) is 8 + 4 + 2 = `1110`. That lets both numbers be
+written out bit by bit.
 
 **Step 1, XOR with the key.** XOR outputs 1 in each bit position where its two
 inputs differ and 0 where they match:
@@ -203,7 +205,8 @@ one at a time. With the key from the example:
 The comparisons work because the key cancels. Rotation only moves bits, and XOR
 works on each bit position separately, so rotating two numbers and then XORing
 them gives the same result as XORing them first and rotating afterward. For any
-two plain values `a` and `b`, the key drops out of `encode(a) ^ encode(b)`:
+two plain values `a` and `b` (writing `rotl` for rotate left), the key drops out of
+`encode(a) ^ encode(b)`:
 
 ```text
 encode(a) ^ encode(b) = rotl(a ^ key, 7) ^ rotl(b ^ key, 7)
@@ -252,17 +255,19 @@ Useful clues in a read path include:
 
 Machine arithmetic is performed at a width. `u32::wrapping_add` is not the same
 as arbitrary-precision arithmetic, and an 8-bit rotate is not a 32-bit rotate.
-A decoder has to reproduce operand widths, truncations, sign extensions, and
-byte order exactly. The worked example above comes out right only because the
+A decoder has to reproduce operand widths, truncations (dropping high bits), sign
+extensions (widening a signed number by copying its sign bit), and byte order
+exactly. The worked example above comes out right only because the
 rotation is a 32-bit rotation and the four bytes are read lowest first.
 
-For multiplication modulo `2^32`, only an odd multiplier has a multiplicative
-inverse. That mathematical fact lets a reversible transform undo the multiply;
-an even multiplier loses information.
+For multiplication that keeps only the low 32 bits (modulo `2^32`), only an odd
+multiplier has a multiplicative inverse, a second number that multiplies the
+result back to the original. That fact lets a reversible transform undo the
+multiply; an even multiplier loses information.
 
 ## A tag verifies a defined relation, not every field
 
-A small record can store a toy tag beside the encoded value and verify it before
+A small record can store a toy tag (a small check value computed from the data) beside the encoded value and verify it before
 decoding. That can detect accidental changes in the example, but the relation
 is still reproducible by anyone who knows the algorithm and key. Name the
 claim accurately: it is a toy integrity relation, not cryptographic
@@ -270,7 +275,7 @@ authentication.
 
 ## Verify the recovered model
 
-The verification should prove:
+The verification should check:
 
 ```text
 decode(encode(value, key), key) == value

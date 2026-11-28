@@ -36,7 +36,8 @@ single speed ceiling can mistake a valid ability for cheating.
 A purchase needs the player's identity, the item's current price, and
 their server-owned balance. Apply the debit and reward together. Otherwise,
 two concurrent requests could both spend the same old balance, like the
-lost-update problem in the threading lessons.
+lost-update problem in Lesson 6.6, where two threads each read the old value and
+the second write overwrites the first.
 
 ## Bound how much work a client causes
 
@@ -45,14 +46,14 @@ queries, parser allocation, and accepted actions separately. Receiving a
 burst after network delay does not mean the player earned extra simulation
 time.
 
-[Lesson 8.1](/pages/6/01/) separated framing, parsing, and permitted messages in each session state.
+[Lesson 9.1](/pages/6/01/) separated framing, parsing, and permitted messages in each session state.
 Keep that order here. Reject an invalid length before allocating its
 claimed buffer. Reject an action in the wrong session state before changing
 the world. Handle duplicates according to the action's documented retry
 behavior.
 
 Record the original server timing as well as the command's claimed timing.
-Source's lag-compensation checks in Lesson 8.9 illustrate why the server
+Source's lag-compensation checks in Lesson 9.10 illustrate why the server
 must bound and compare those claims rather than accepting arbitrary history.
 
 ## Withhold information the client does not need
@@ -76,7 +77,8 @@ Real visibility systems must account for more than this one line.
 Animation, sound, team information, latency, and other players' perspectives
 can make an entity relevant. Reveal it early enough to avoid visible
 pop-in, but do not disclose unrelated hidden state.
-[Lesson 7.8](/pages/5/08/) applies the same server-owned visibility decision to radar markers.
+[Lesson 7.8](/pages/5/08/) shows the client side of this problem: a radar filters
+markers from player data the client already holds.
 
 <MarginNote kind="alternative">Ask what the client needs to draw now. Construct that observation on the server before sending it.</MarginNote>
 

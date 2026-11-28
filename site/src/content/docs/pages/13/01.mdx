@@ -24,11 +24,12 @@ not -15, and its displayed health bar should eventually agree. This chapter
 asks where that rule is enforced, which copy of health the game trusts, and
 how to notice when one route around the rule still changes the game.
 
-The earlier chapters established how to recover an object layout and keep a
-live hook valid. Advanced game hacking now asks what the observed behavior
-means: record the decision and effect, then inspect integrity and environment
-checks and encoded values. The final control cases ask whether each check
-protects the authoritative state it claims to protect.
+The earlier chapters showed how to recover an object layout and keep a live
+hook valid. This chapter asks what observed behavior means: for each check,
+which decision it makes and what effect that has on the game. It then covers
+integrity checks, anti-debug checks and encoded values. The later control-gap
+lessons ask whether each check protects the copy of the state that actually
+decides what the game does next (the authoritative copy, defined below).
 
 Four pieces of evidence keep this question answerable: the value and the
 address temporarily holding it, the exact game build, a timestamped sequence
@@ -47,10 +48,10 @@ valid state. Examples include:
 - a read-only observer never changes the game state.
 
 An invariant does not live at one address. The health bound
-`0 <= health <= max_health` can be enforced by a clamp instruction, depend on a
-`max_health` field, and be reported by a log line, all at the same time. Each of
-those is a place where the rule is kept or reported, and a bug in one of them
-leaves the rule itself unchanged: a state with `health = 120` and
+`0 <= health <= max_health` can be enforced by a clamp (code that forces a value back into its allowed
+range), depend on a `max_health` field, and be reported by a log line, all at
+the same time. Each of those is a place where the rule is kept or reported. A
+bug in one of them does not change the rule: a state with `health = 120` and
 `max_health = 100` is invalid whichever of the three failed to catch it.
 
 
@@ -99,21 +100,22 @@ flowchart LR
 
 A **bypass** is a path that reaches an outcome without satisfying the
 **control**, the code that was supposed to guard it. In a game, the mismatch is
-often between a convenient proxy and the real rule:
+often between a proxy, an easier thing to check that stands in for the rule,
+and the real rule:
 
 | Proxy that gets checked | Property that actually matters |
 |---|---|
 | Menu button is enabled | Engine policy permits the state change |
-| One field's checksum matches | The complete object relation is current and valid |
-| One environment signal is absent | The requested command satisfies game rules |
-| An old object still has a plausible address | The identity and generation still match |
+| One field's checksum matches | The whole object, including the fields that depend on each other, is current and valid |
+| One environment signal is absent, such as no attached debugger | The requested command satisfies game rules |
+| An old object still has a plausible address | The identity and generation (a counter that changes each time a slot is reused) still match |
 
 The analysis pattern is always the same: state the promised rule, trace the
 branch that claims to enforce it, follow every path to the effect, and look for
 a path where the proxy and the real property disagree. Later lessons apply that
 pattern to integrity checks, anti-debug behavior, encoded values, and requests
-that cross game or system boundaries. The hook and layout contracts remain
-the foundation that makes those observations trustworthy.
+that cross game or system boundaries. The earlier lessons on hooks and object
+layouts remain the foundation that makes those observations trustworthy.
 
 ## A control guards one copy of the state
 
@@ -139,7 +141,7 @@ flowchart LR
 
 A control protects only the copy it runs against. Code that validates the
 health bar's copy and then applies damage to the simulation object has checked
-one copy and changed another; Lesson 13.3 calls this the wrong source of truth.
+one copy and changed another; Lesson 14.7 calls this the wrong source of truth.
 **Server authority** is the same rule at network scale: the server validates
 every client request against its own record, because anything a client
 computed can be altered on the client's machine before it is sent.
@@ -202,7 +204,8 @@ enum Event {
 }
 ```
 
-`sequence` gives log order. `tick` connects the event to the game clock.
+`sequence` gives log order. `tick` is the number of the simulation step (one pass of the game's update loop)
+in which the event happened, so it connects the event to the game clock.
 `source` names the observer that produced the event. Because an event carries
 typed fields rather than a sentence, a test can ask directly whether a
 `HealthWrite` ending at 0 comes before the `ModeChanged` to `Downed` for the
@@ -224,7 +227,7 @@ bar, which draws from a copy, shows 0 only at tick 901, one tick later.
 
 Log order is not cause. Event 41 appearing before event 42 fits the damage
 causing the transition, but it also fits both events sharing one cause, or two
-observers that flushed their output at different times. Lesson 13.2 adds
+observers that flushed their output at different times. Lesson 14.6 adds
 correlation IDs, which tie together the events of one action even when log
 order misleads.
 
@@ -241,8 +244,8 @@ same questions transfer to a rendering hook, though the fields are different:
 | Where is the control? | The damage routine before changing simulation health | Version check, instruction preparation, and coordinated publication before calls enter the detour |
 | What can a detector report? | A snapshot finds health outside the bound | A byte or lifecycle check finds an incomplete installation |
 
-The analogy has a limit: health is one value, while a hook changes executable
-bytes that other threads may be using. Lesson 6.10 handles that concurrency.
+The comparison has a limit: health is one value, while a hook changes executable
+bytes that other threads may be using. Lesson 8.10 handles that concurrency.
 The transferable method is to name the state, permitted transition, invariant,
 control, and observable failure *before* choosing an implementation.
 
@@ -260,5 +263,5 @@ control, and observable failure *before* choosing an implementation.
 
 The useful model is state changing through transitions under an invariant. A
 control must guard the authoritative copy when a transition takes effect; a
-detector can report a violation but does not enforce that rule. Lesson 13.3
+detector can report a violation but does not enforce that rule. Lesson 14.7
 uses this distinction to examine what an integrity check actually covers.

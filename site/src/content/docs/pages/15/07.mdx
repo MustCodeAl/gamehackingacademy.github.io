@@ -44,12 +44,12 @@ it does not ask you to install or use them against protected games.
 ## Privilege is one boundary, information is another
 
 **Kernel-assisted** abuse uses privileged operating-system code. It expands
-the local access problem described in Lesson 15.4. Defenders can combine
+the local access problem described in Lesson 15.3. Defenders can combine
 driver policy, integrity protections, updates, and server validation.
 These controls cover different parts of the problem.
 
 **Direct memory access**, or **DMA**, lets hardware devices transfer memory
-without having the CPU copy every byte. [Lesson 12.7](/pages/11/06/) explains
+without having the CPU copy every byte. [Lesson 13.1](/pages/11/06/) explains
 why device access needs isolation. An **IOMMU**, an input-output memory
 management unit, restricts which memory regions a device can access under
 the configured policy. Firmware and operating-system configuration affect
@@ -94,7 +94,7 @@ Unauthorized replacement can change the information or visibility a game
 intends to provide. A server can require an approved asset set where the
 rules call for it. Use signed manifests and trusted references rather than
 letting the client select both the content and the expected checksum.
-See [Lesson 9.8](/pages/9/07/).
+See [Lesson 10.8](/pages/9/07/).
 
 Permitted mods have a separate policy and supported loading path. They
 should not be silently treated as cheating merely because their bytes

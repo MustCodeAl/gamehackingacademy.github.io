@@ -17,8 +17,9 @@ import { SpeedType } from '../../../../components/kit';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 The next three examples each fit in one small state model. For each, identify
-the invariant and canonical state, then compare a checksum or environment
-signal with the decision telemetry and the effect. A paired regression test
+the invariant and canonical state, then compare what the check looked at (a
+button flag, a checksum, or an environment signal) with the decision telemetry
+and the effect. A paired regression test
 should show both the control gap and the legitimate behavior a repair must
 retain.
 
@@ -60,7 +61,7 @@ flowchart LR
 ### Minimal control and promised invariant
 
 The UI has an “award bonus” button. A weak implementation treats the button’s
-`ui_button_unlocked` flag as permission to change the score:
+`ui_button_unlocked` flag as permission to change the bonus:
 
 ```rust
 pub fn weak_award(&mut self, amount: u32) -> DecisionEvent {
@@ -300,5 +301,5 @@ while leaving diagnosis and coverage testing blind.
 The three toy failures differ in their proxies, but each lets an effect happen
 without checking the promised invariant at the shared boundary. Each repair
 keeps both sides of the evidence: the formerly accepted invalid case is
-rejected, and valid behavior still works. Lesson 13.8 applies the same rule to
+rejected, and valid behavior still works. Lesson 12.10 applies the same rule to
 eight more failure modes.
