@@ -22,7 +22,7 @@ the population where it runs. Its output is not automatically a verdict.
 ## Different signals measure different things
 
 A **signature detector** matches a known pattern. A byte signature can
-identify a known code sequence, as in [Lesson 5.4](/pages/7/04/). A file hash
+identify a known code sequence, as in [Lesson 5.7](/pages/7/04/). A file hash
 can identify exact bytes. Matching a pattern is only as meaningful as its
 uniqueness and the trust in the observation.
 
@@ -47,7 +47,7 @@ actually measures.
 
 The **base rate** is how common a condition is in the population being
 tested. Use a hypothetical population of 100,000 players. Assume one in
-1,000 cheats. Then `100,000 ÷ 1,000 = 100` cheat, and
+1,000 cheats. Then `100,000 ÷ 1,000 = 100` are cheating, and
 `100,000 − 100 = 99,900` are honest.
 
 Now assume the detector catches 99 percent of cheaters and wrongly flags
@@ -87,7 +87,8 @@ inventory, can be prevented immediately. A weak behavioral flag can send a
 trace for review without publicly naming the player.
 
 Rechecking with another observation can help, but its errors may be
-correlated with the first check. Two models trained on the same mislabeled
+correlated with the first check, meaning it tends to be wrong about the same
+players. Two models trained on the same mislabeled
 examples are not two independent witnesses. Measure the combined decision
 on real legitimate cases instead of multiplying error rates by assumption.
 
