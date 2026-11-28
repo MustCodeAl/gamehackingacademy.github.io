@@ -229,7 +229,7 @@ flowchart LR
     D --> E["writer stores one line"]
 ```
 
-Symbols can be slow or unavailable. A module-relative address is still useful:
+Symbols can be slow or unavailable. A module-relative address (the live address minus that run's module base) is still useful, because it stays the same from run to run:
 
 ```text
 wesnoth.exe + 0x1B4D00
@@ -252,7 +252,7 @@ time_us,thread,call_site,target,stack_pointer
 15234,4108,0x1400012A0,0x140003500,0x000000BEEF...
 ```
 
-The version header says how to parse the columns, and the target hash binds the log to one binary so later analysis does not mix runs from different builds. Hexadecimal addresses keep the debugger's notation. [Lesson 14.6 extends the same versioned schema](/pages/13/07/#give-each-event-a-stable-schema) with sequence numbers and correlation IDs that join the events of one action.
+The version header says how to parse the columns, and the target hash binds the log to one binary so later analysis does not mix runs from different builds. Hexadecimal addresses keep the debugger's notation. The sample's nine-digit addresses are illustrative; the 32-bit Wesnoth tool would print eight-digit ones such as `0x009B4D00`. [Lesson 14.6 extends the same versioned schema](/pages/13/07/#give-each-event-a-stable-schema) with sequence numbers and correlation IDs that join the events of one action.
 
 ## Protect the target
 
@@ -288,7 +288,7 @@ The types prevent two different facts from being blurred together: “this addre
 
 Some event variants transfer handles to the debugger. The logger closes process, thread, and image-file handles after reading the active union member selected by `dwDebugEventCode`. It does not guess which union field is valid.
 
-The `AttachGuard` is the last line of cleanup. If ordinary error propagation leaves the event loop, `Drop` attempts to detach. Breakpoint restoration still happens explicitly first because detaching a process whose code still contains course `0xCC` bytes would be unsafe.
+The `AttachGuard` is the last line of cleanup. If ordinary error propagation leaves the event loop, `Drop` attempts to detach. Breakpoint restoration still happens explicitly first because detaching a process whose code still contains the logger's `0xCC` bytes would be unsafe.
 
 ## The capstone project
 
