@@ -77,7 +77,7 @@ does not reproduce the order in which the script wrote fields. Lua 5.4's
 implementation traverses its storage, and a table resize can change that
 order. Two keys can also hash to the same starting slot, a **collision**; Lua
 links the displaced key so lookups still work, though long collision chains
-cost extra comparisons. [Lesson 3.6](/pages/3/05/#a-hash-table-arithmetic-picks-the-bucket)
+cost extra comparisons. [Lesson 3.10](/pages/3/05/#a-hash-table-arithmetic-picks-the-bucket)
 shows what the same idea looks like in a compiled C++ program.
 
 ## Iterate according to the shape
@@ -301,7 +301,7 @@ flowchart TD
     J --> E
 ```
 
-The left side of the process chooses the first argument. The right side finds
+The first step in the diagram chooses the first argument. The remaining steps find
 the function value. They cooperate, but they are separate steps.
 
 ## Validate host-shaped tables
@@ -324,7 +324,7 @@ Validate at the boundary, then let internal code use the checked shape. The host
 
 ## Avoid clever metatable surprises
 
-Metamethods such as `__index`, `__newindex`, `__add`, and `__call` can make expressive APIs. They can also hide control flow.
+Metamethods, the specially named metatable keys such as `__index`, `__newindex`, `__add`, and `__call`, can make expressive APIs. They can also hide control flow.
 
 For beginner-friendly game scripts:
 
