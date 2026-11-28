@@ -16,12 +16,11 @@ import { GitHub, Steps, CodeGroup, Tab, SpeedType } from '../../../../components
 import ConceptLab from '../../../../components/ConceptLab.astro';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
-The earlier chapters showed how a value, hook, or object layout can
-change while a game still appears to run normally. The next question is
-whether a check guards the effect it claims to guard. A perfect module
-inventory cannot rescue a rule that checks the wrong path. Three deliberately
-weak rules in a small program make that gap visible before we examine game
-logic controls and further trust-boundary failures.
+A check is only useful if it guards the effect it claims to guard. A rule
+that blocks one command name does nothing about a second command with the
+same effect. Three deliberately weak rules in a small program make that gap
+visible, and each one gets repaired. The next lesson,
+[15.8](/pages/13/08/), applies the same idea to game logic controls.
 
 ## Research the failure without targeting a real defense
 
@@ -95,7 +94,7 @@ flowchart LR
 ```
 
 The weakness is **coverage by spelling**. Adding more forbidden names would
-become an endless denylist. Classify the effect instead:
+turn the rule into an endless denylist, a list that can never be finished. Classify the effect instead:
 
 ```rust
 enum Effect {
@@ -220,7 +219,8 @@ sequenceDiagram
     Note over P: still writes 0xCC,<br/>using the now-stale build check
 ```
 
-This is a **time-of-check/time-of-use** gap. The repair validates the build and
+This is a **time-of-check/time-of-use** gap: the decision was made at one
+moment and acted on at a later one. The repair validates the build and
 expected old byte immediately beside the side effect:
 
 ```rust
@@ -233,8 +233,8 @@ if target.byte != expected_byte {
 target.byte = replacement;
 ```
 
-For a real game process, Windows can still change the target between
-two calls. You cannot make another process freeze by wishing. Keep the interval
+For a real game process, the game's own threads keep running, so the target
+can change between your two calls and you cannot prevent that. Keep the interval
 small, compare expected bytes, report mismatch as a normal refusal, and make
 the operation reversible.
 
@@ -275,7 +275,7 @@ flowchart TD
     B -->|"denied — fixed code"| E["events.push(Denied)"]
 ```
 
-This is a **telemetry gap**, not a control bypass. It still matters because a
+This is a **telemetry gap** (a missing record of what happened), not a control bypass. It still matters because a
 denial that leaves no event hides repeated mistakes and makes the control
 difficult to test. The fix computes the decision first and then logs it,
 whichever way it went:
@@ -326,9 +326,9 @@ description is a step that could be aimed at someone else's machine.
 ## A detector observes proxies, not intent
 
 No program can directly read a person's intent. A detector measures observable
-signals—for example a debug flag, an unusual timing gap, a changed byte, an
-unexpected handle, or a forbidden state transition—and applies a rule. That
-rule can be wrong in two directions:
+signals, which are proxies for intent: a debug flag, an unusual timing gap, a
+changed byte, an unexpected handle, or a forbidden state transition. It applies
+a rule to those signals, and that rule can be wrong in two directions:
 
 | Outcome | Plain-English meaning |
 |---|---|
@@ -346,13 +346,13 @@ invariant itself.
 <MarginNote kind="brief">Protect the effect you promise to prevent; a familiar name or environmental signal may only be a clue about that effect.</MarginNote>
 
 The four-outcome table above is called a **confusion matrix**. Testing a rule
-against a controlled fixture fills it in one condition at a time: attached and
-detached runs, slow and fast machines, and the diagnostic tools a legitimate
+against a controlled fixture fills it in one condition at a time: runs with and
+without a debugger attached, slow and fast machines, and the diagnostic tools a legitimate
 user is expected to run. A rule that fires on a legitimate debugger or profiler
 lands in the false-positive row, and that is a compatibility bug worth fixing
 rather than proof that every observer is hostile.
 
-Use signal families as a checklist for honest tests and false-positive review,
+Use those signals as a checklist for honest tests and false-positive review,
 not as a list of concealment tricks. The goal is to understand what the detector
 actually measures and then protect the real invariant at the shared boundary.
 
