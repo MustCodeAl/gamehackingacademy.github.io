@@ -95,7 +95,7 @@ for the longest frame it expects, such as 2 frames, 2 × 16.67 = 33.3 ms.
 
 ## Why edges go missing in fixed steps
 
-Lesson 4.2 showed that a fixed step is a slice of game time, so a frame can run
+Lesson 6.8 showed that a fixed step is a slice of game time, so a frame can run
 zero, one, or several steps. An edge lasts one frame, so a step that runs on a
 different frame never sees it:
 
@@ -270,7 +270,7 @@ The mouse reports three different things, and a game uses them for different job
   display's scale factor, as in
   [Lesson 6.9's window properties](/pages/8/06/#the-window-itself).
 - **Motion**, the distance moved since the last report, such as +12 counts across
-  and −3 up. It is used for looking around, and the turn is the motion times a
+  and −3 in y (3 up, because y grows downward). It is used for looking around, and the turn is the motion times a
   sensitivity: 12 counts at 0.1° a count turn the view by 12 × 0.1 = 1.2°.
 - **The wheel**. On Windows one notch of a traditional wheel is 120 units, so 3
   notches report 360 units, which a game reads as 3 lines. A touchpad reports
@@ -314,7 +314,7 @@ drive the motor at 0.3 + 0.5 = 0.8.
 When the player switches windows while holding a key, the game never receives the
 key-up. If it kept the old state, the key would look held when the player came
 back. Engines therefore watch for a focus-lost event and clear their input state
-when it arrives. A tool that polls the hardware directly, as in Lesson 6.7, still
+when it arrives. A tool that polls the hardware directly, as in Lesson 6.9, still
 sees the keys while the game is out of focus, which is why such a tool must check
 for focus itself.
 
@@ -334,7 +334,7 @@ fire         = MouseLeft, TriggerRight
 A rebinding screen is a small loop on top of the same table: wait for the next
 press, store its key code against the chosen action, and write the file. For a
 tool this table matters in two ways. Editing the file changes what a key does
-without touching the game's memory, as in Chapter 9, and an action can be
+without touching the game's memory, as in Chapter 10, and an action can be
 requested by making the game receive the event that its binding turns into an
 action, rather than by faking the keyboard.
 
