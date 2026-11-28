@@ -109,7 +109,7 @@ freed. That is the shape of every reference-counting leak: the objects have
 become unreachable without becoming unreferenced, and counting alone cannot
 tell those two conditions apart.
 
-A tracing garbage collector can start from roots—globals, active stacks, and live closures—mark reachable objects, then reclaim every unmarked object, including unreachable cycles.
+A tracing garbage collector can start from roots (globals, active stacks, and live closures), mark reachable objects, then reclaim every unmarked object, including unreachable cycles.
 
 Do not assume `Rc` by itself is a complete Lua garbage collector. A small non-cyclic interpreter can use it while learning, but a general implementation needs a cycle strategy.
 
