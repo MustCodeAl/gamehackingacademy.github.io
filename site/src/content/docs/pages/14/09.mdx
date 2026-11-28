@@ -15,7 +15,7 @@ import PredictReveal from '../../../../components/PredictReveal.astro';
 import MemoryStrip from '../../../../components/MemoryStrip.astro';
 import MarginNote from '../../../../components/kit/MarginNote.astro';
 
-[Lesson 14.1](/pages/14/03/) described what a hypervisor does: it runs a
+[Lesson 13.3](/pages/14/03/) described what a hypervisor does: it runs a
 guest's instructions natively, takes control back through VM exits, and
 translates every guest address a second time. This lesson looks underneath. It
 shows why x86 needed new hardware before a guest's kernel could run unmodified,
@@ -48,13 +48,13 @@ safe sequences, a technique called **binary translation**. Xen, from 2003,
 modified the guest kernel's source code so that it asked the hypervisor
 directly instead of running those instructions, which is called
 **paravirtualization**. Both worked, and both were complicated. The hardware
-support from Lesson 14.1, VT-x and AMD-V, made both workarounds unnecessary for
+support from Lesson 13.3, VT-x and AMD-V, made both workarounds unnecessary for
 running an unmodified kernel: it gives the guest its own ring 0, where `popf`
 behaves exactly as the guest kernel expects.
 
 ## A worked translation
 
-Lesson 14.1 split a guest's address translation into two stages. The guest's
+Lesson 13.3 split a guest's address translation into two stages. The guest's
 own page tables turn a guest virtual address into a guest physical address,
 and the hypervisor's tables turn that into a host physical address, the real
 location in RAM. Here is one address going through both:
@@ -71,7 +71,7 @@ Pages are 4 KiB, which is 4 × 1,024 = 4,096 bytes. Since 2¹² = 4,096, the
 lowest 12 bits of an address choose a byte within its page, the **offset**, and
 all the bits above them name the page. Each hex digit stands for 4 bits, so the
 12 offset bits are exactly the last three hex digits;
-[Lesson 11.7](/pages/10/05/) made the same split. Take the guest virtual
+[Lesson 6.5](/pages/10/05/) made the same split. Take the guest virtual
 address `0x0040_3A2C`:
 
 <MemoryStrip
@@ -123,7 +123,7 @@ stage only swapped the number above it.
 ## What two stages cost
 
 Real translation is not one table lookup per stage but a four-level walk
-([Lesson 12.7](/pages/11/06/)), and with two stages the walks multiply. The
+([Lesson 13.1](/pages/11/06/)), and with two stages the walks multiply. The
 guest's page tables live in guest physical memory, so each of the four entries
 the processor reads during the guest's walk sits at a guest physical address
 that must first go through a four-level stage-2 walk. Each guest level
@@ -172,7 +172,7 @@ in your own VM.
 The first check is weaker than it looks. On a Windows 11 PC with memory
 integrity on, Windows itself runs on the Windows hypervisor, so the
 hypervisor-present bit is set on an ordinary desktop too.
-[Lesson 14.1](/pages/14/03/#windows-uses-the-hypervisor-to-protect-itself)
+[Lesson 13.3](/pages/14/03/#windows-uses-the-hypervisor-to-protect-itself)
 explains why.
 
 References: [hypervisor feature discovery](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/tlfs/feature-discovery) and the virtual-machine extensions volume of the [Intel Software Developer Manuals](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html).
