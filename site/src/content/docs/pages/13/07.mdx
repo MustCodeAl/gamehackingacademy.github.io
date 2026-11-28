@@ -23,9 +23,10 @@ than the question requires.
 
 Suppose the game rejects an action just before a health value changes. Those
 two events are close in time, but proximity does not prove the rejection caused
-the change. Structured events, a monotonic clock, thread IDs, and a bounded
-queue let us reconstruct the state-machine path without confusing correlation
-with causation.
+the change. Structured events, correlation IDs, a monotonic clock (one that never
+jumps backward), and a bounded queue (one with a fixed size limit) let us
+reconstruct the state-machine path without mistaking events that merely occur
+near each other for cause and effect.
 
 ## Telemetry should explain a decision path
 
@@ -110,10 +111,10 @@ flowchart LR
     D8["Decision seq 42, corr 8:<br/>allowed"] -.->|"same corr_id"| E44["EffectFinished seq 44, corr 8:<br/>changed = true"]
 ```
 
-Nothing was missing from the log. The evidence was complete, and ordering alone
-was still enough to reach the wrong conclusion, because two actions interleaved
-and the reader assumed they had not. This is why the join in a detection rule
-is written on the correlation ID rather than on adjacency.
+Nothing was missing from the log. The evidence was complete, and reading it by
+order alone still led to the wrong conclusion, because two actions interleaved
+and the reader assumed they had not. This is why a detection rule matches a
+decision to its effect (a join) on the correlation ID rather than on adjacency.
 
 ## Give each event a stable schema
 
@@ -132,14 +133,15 @@ flowchart LR
     K --> K4["EventsDropped { count }"]
 ```
 
-The diagram becomes two Rust types below. `GameEvent` stores the fields common
+The diagram, a schema (the fixed list of fields every event carries), becomes two
+Rust types below. `GameEvent` stores the fields common
 to every observation; `EventKind` carries the data specific to a snapshot,
 decision, effect, or dropped-event report. A consumer can order events by
 `sequence` and join one request's path by `correlation_id`.
 
 <MarginNote kind="alternative">A correlation ID tracks one parcel through several stations; a sequence number orders all recorded arrivals. They answer different questions in the same trace.</MarginNote>
 
-Optional: practise the named operations and their inputs with a few whole-token blanks.
+Optional: fill in a few whole-token blanks to practise recalling the identity fields and payload types of an event.
 
 <SpeedType id="event-record-contract" title="Recall event identities and payload types" recall={[{"text": "correlation_id: u64", "mask": "correlation_id", "kind": "argument", "hint": "Join observations that belong to one request."}, {"text": "entity_id: Option<u32>", "mask": "Option", "kind": "type", "hint": "An observation may not belong to a particular entity."}, {"text": "kind: EventKind", "mask": "EventKind", "kind": "type", "hint": "Carry the event-specific payload in a tagged variant."}]}>
 
@@ -165,6 +167,9 @@ enum EventKind {
 ```
 
 </SpeedType>
+
+`ReasonCode` is a fixed list of reason names, such as `ValueOutOfRange` and
+`Allowed` in the trace above, so reasons can be counted and compared across runs.
 
 Use a monotonic clock for duration and ordering inside one run. Wall-clock time
 is useful for humans but can jump. `sequence` detects missing or reordered
