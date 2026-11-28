@@ -18,7 +18,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## The scanner pipeline
 
-The pattern scanner in Lesson 5.4 searched executable bytes for a known instruction shape. The first gold scan from Chapter 1 asked a different question: “Which readable data locations currently hold the visible value `100`?” A memory scanner answers that question by collecting candidates, then checking which of those same addresses follow the gold as it changes to `85` and `92`.
+The pattern scanner in Lesson 5.7 searched executable bytes for a known instruction shape. The first gold scan from Chapter 1 asked a different question: “Which readable data locations currently hold the visible value `100`?” A memory scanner answers that question by collecting candidates, then checking which of those same addresses follow the gold as it changes to `85` and `92`.
 
 That difference determines the pipeline. We describe readable memory, copy bounded chunks, interpret four bytes as a value, and retain only candidates that follow the controlled change:
 
@@ -214,7 +214,7 @@ fn keep(filter: &Filter, previous: u32, current: u32) -> bool {
 }
 ```
 
-The enum replaces a stringly typed filter:
+The enum replaces a filter chosen by a text string.
 
 The original helper recognizes two strings and returns `false` for every other spelling. A typo silently removes candidates instead of identifying an unsupported scan comparison.
 
@@ -371,7 +371,7 @@ The second read closes a **time-of-check/time-of-use** gap. If the current value
 
 ## Separate types
 
-Use a trait or enum for `u8`, `u16`, `u32`, `i32`, and `f32` rather than casting everything to one type. Float searches need special handling for NaN and approximate comparisons.
+Use a trait or enum for `u8`, `u16`, `u32`, `i32`, and `f32` rather than casting everything to one type. Float searches need special handling for NaN (the not-a-number value) and for approximate comparisons.
 
 Start with one type and make it correct. A small scanner with clear errors is a stronger project than a giant clone with undefined behavior.
 
