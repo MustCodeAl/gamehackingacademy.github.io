@@ -18,7 +18,7 @@ import CodeTrace from '../../../../components/CodeTrace.astro';
 Coordinates give a position meaning, and subtracting two positions gives
 the direction and distance between them. Now we can use those ideas to
 choose an action in a moving game. The earlier Wyrmsun macro reacted to
-a discrete result: a unit was recruited or it was not. In Flare, an enemy
+a yes-or-no result: a unit was recruited or it was not. In Flare, an enemy
 keeps moving. A fixed instruction such as “hold right for one second” can
 be correct at the start and wrong a moment later. Position becomes an
 observation the bot must refresh before choosing its next action.
@@ -41,7 +41,7 @@ Then hold the first coordinate steady and move only up and down. Two independent
 
 </Frame>
 
-Validate each candidate at several positions. Teleporting a candidate a tiny distance in a disposable lab can confirm it, but restore the original value immediately.
+Validate each candidate at several positions. In a disposable lab, writing a slightly different value into a candidate should move the player a tiny distance, which confirms it; restore the original value immediately.
 
 ## Find related objects
 
@@ -63,8 +63,8 @@ Do not assume every object shares the same layout. Confirm offsets separately.
 
 Copy each confirmed position into a small `Vec2` value, then group the player,
 enemies, and cursor in one `WorldSnapshot`. This is the input to decision
-logic: the bot works from local values captured together and does not keep a
-remote pointer alive while it chooses what to do.
+logic: the bot works from local values captured together and does not hold on to a
+pointer into the game's memory while it chooses what to do.
 
 ```rust
 #[derive(Clone, Copy, Debug)]
@@ -116,7 +116,7 @@ impl Vec2 {
 }
 ```
 
-`NaN` and infinity can poison comparisons, so `is_finite` matters.
+`NaN` (“not a number”) and infinity can break distance comparisons, so `is_finite` matters.
 
 Range checks prove only that a coordinate is plausible, not that it belongs to the intended object. Combine them with identity, active/alive flags, expected movement continuity, and repeated reads.
 
@@ -125,7 +125,7 @@ Range checks prove only that a coordinate is plausible, not that it belongs to t
 ## Choose a target
 
 Given a player at `(0, 0)` and enemies at `(3, 4)` and `(1, 0)`, the nearest
-valid target is `(1, 0)`. The function below first discards implausible
+valid target is `(1, 0)`: it is 1 away, while `(3, 4)` is `√(3² + 4²) = √25 = 5` away. The function below first discards implausible
 coordinates, then compares distance for the survivors. An empty or entirely
 invalid enemy list returns `None` rather than inventing a target.
 
@@ -153,7 +153,7 @@ This decision code has no raw memory access and can be unit-tested with made-up 
 
 ## Separate decision from action
 
-`decide` turns a snapshot into an intent, never an input event. An invalid
+`decide` turns a snapshot into an intent (what the bot wants to do), never an input event (a click or key press). An invalid
 player position means `Stop`; no valid enemy means `Wait`; otherwise the
 nearest enemy becomes `MoveTo(position)`. The platform-specific action layer
 can later decide how to carry out that intent.
@@ -218,13 +218,13 @@ The most valuable bot code—geometry, state, timing, and failure handling—doe
 
 The snapshot, target selection, and tests above require no injected library.
 The following pinned Flare implementation uses the verified detour and DLL
-lifecycle developed in [Lesson 6.4](/pages/8/03/). Read it now as a worked
-mapping from three observed positions to an action, then run it after that
-boundary has been taught.
+lifecycle developed in [Lesson 8.3](/pages/8/03/) (with the DLL basics in
+Lessons 8.1 and 8.2). Read it now as a worked mapping from three observed
+positions to an action, then run it after those lessons.
 
 This is the original course's **farming bot**: it walks toward a nearby enemy and attacks while a key is held.
 
-The original 32-bit lab identified three calls. Their absolute addresses came from a run where `flare.exe` loaded at `0x00830000`; use module-relative offsets in the injected DLL because the base can move.
+The original 32-bit lab identified three calls. Their absolute addresses came from a run where `flare.exe` loaded at `0x00830000`; use module-relative offsets in the injected DLL because the base can move. Each hook offset is the observed call minus that base, for example `0x0091CBC8 - 0x00830000 = 0x000ECBC8` for the mouse call.
 
 | Capture | Observed call | Hook offset | Original target offset |
 |---|---:|---:|---:|
@@ -232,13 +232,13 @@ The original 32-bit lab identified three calls. Their absolute addresses came fr
 | player | `0x0083CAC4` | `0xCAC4` | `0x20840` |
 | shared entity loop | `0x0089BA94` | `0x6BA94` | `0x6B180` |
 
-At those sites, the useful fields are:
+At those sites, the useful fields are below (square brackets mean “the value in memory at this address”):
 
 - mouse X/Y: `[ebp + 0x664]` and `[ebp + 0x668]`;
 - player X/Y: `[ecx + 0x240]` and `[ecx + 0x244]`;
 - current entity X/Y: `[ebx - 4]` and `[ebx]`.
 
-Store the captured addresses as atomics or copy the values into an owned snapshot. Do not let the worker hold a pointer while a hook is changing it. The historical action loop used screen positions `490/560` for left/right and `270/330` for up/down, then sent a left-button input while the **M** key was held:
+Store the captured addresses as atomics (values that two threads can read and write safely) or copy the values into an owned snapshot. Do not let the worker (the thread that sends input) hold a pointer while a hook is changing it. The historical action loop used screen positions `490/560` for left/right and `270/330` for up/down, then sent a left-button input while the **M** key was held:
 
 ```rust
 fn cursor_for_target(player: Vec2, enemy: Vec2) -> (i32, i32) {
