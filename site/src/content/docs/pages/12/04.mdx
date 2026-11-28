@@ -105,7 +105,7 @@ flowchart LR
     end
 ```
 
-Lesson 3.6 developed the same identity rule for a game collection. Here it
+[Lesson 3.10](/pages/3/05/) developed the same identity rule for a game collection. Here it
 protects the boundary between a script's request and a changing game world.
 
 Here is one entity as a hypothetical build lays it out in game memory, and the
@@ -252,7 +252,7 @@ Between snapshot and request processing, an entity may disappear. Check:
 - coordinates remain within known map bounds;
 - the per-script action budget is not exhausted.
 
-This is a time-of-check/time-of-use issue. Validation during snapshot creation does not guarantee future state.
+This is a time-of-check/time-of-use issue: the state was valid when checked, but it can change before the request acts on it. Validation during snapshot creation does not guarantee future state.
 
 <MarginNote kind="narration">A unit can disappear after the snapshot was copied. Rechecking its identity when processing a request prevents acting on an outdated observation.</MarginNote>
 
