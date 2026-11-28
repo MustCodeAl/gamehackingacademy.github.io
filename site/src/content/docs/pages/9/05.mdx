@@ -18,7 +18,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## An archive contains names, not trusted paths
 
-The texture and unit mods in Lessons 9.4–9.5 are easy to inspect when they
+The texture and unit mods in Lessons 10.4–10.5 are easy to inspect when they
 remain small. To share or install many such files, we may put them in an
 archive. An installer must decide where each archived name will land before
 copying any bytes into the game folder.
@@ -79,7 +79,7 @@ The safe rule is therefore simple: **every extracted file must remain beneath on
 
 Containment is stronger than removing suspicious text. Paths can use repeated separators, mixed slash styles, drive prefixes, device names, case differences, links, or components that normalize away. Parse the path into components and accept only an explicitly safe relative form.
 
-Also distinguish the **planned path** from the **filesystem object reached at write time**. A directory inside the destination can be replaced by a link or reparse point after validation. For a local mod installer, extract into a newly created private staging directory, reject links, avoid following reparse points, and perform final moves only after the whole staged tree passes inspection.
+Also distinguish the **planned path** from the **filesystem object reached at write time**. A directory inside the destination can be replaced by a link or reparse point (a Windows folder entry that redirects to another place) after validation. For a local mod installer, extract into a newly created private staging directory, reject links, avoid following reparse points, and perform final moves only after the whole staged tree passes inspection.
 
 A safe installer treats extraction as a pipeline with a decision point before anything reaches the live game folder:
 
@@ -163,7 +163,7 @@ fn stage_mod_entries(zip_path: &Path, staging: &Path) -> anyhow::Result<()> {
 ```
 
 The per-entry limit, 64 × 1,024 × 1,024 = 67,108,864 bytes (64 MiB), bounds
-one decompressed file; Urban Terror's `.pk3` asset archives are ZIP files under
+one decompressed file. This function would also open Urban Terror's `.pk3` asset archives, which are ZIP files under
 another extension. `take(MAX_ENTRY + 1)` allows one extra byte solely to
 detect an oversized entry. A simple `take(MAX_ENTRY)` would silently write a
 truncated file and could make the archive appear to have been extracted. The
@@ -255,7 +255,7 @@ fn looks_like_png(bytes: &[u8]) -> bool {
 
 </SpeedType>
 
-The escaped string in that code is eight bytes, and each one is there to catch a
+The escaped string in that code is eight bytes, and each has a purpose, mostly to catch a
 particular kind of damage:
 
 <MemoryStrip
