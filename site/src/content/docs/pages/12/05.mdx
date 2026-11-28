@@ -60,7 +60,7 @@ Formally, one update uses the current state plus one input to produce a next sta
 
 That model separates **policy** from **mechanism**. The state machine chooses whether a request is appropriate. The host decides how to deliver it, whether the current target still permits it, and how to report success or failure.
 
-Do not put every game fact into the state name. `WAITING_FOR_SELECTION` describes the bot's control phase; the selected entity ID, request sequence, and remaining timeout are data owned by that phase.
+Do not put every game fact into the state name. A name such as `WAIT` describes the bot's control phase, while a name like `WAIT_FOR_ENTITY_7` would bury a game fact in it. The selected entity ID, request sequence, and remaining timeout are data owned by that phase.
 
 <CellFrames id="lua-wait-timeout" title="Waiting with a tick budget" scenarios={luaWaitCells} />
 
@@ -178,7 +178,7 @@ sequenceDiagram
 
 ## Separate choosing from acting
 
-`choose_nearest_living` should be a pure function:
+`choose_nearest_living` should be a pure function, one whose result depends only on its inputs and which changes nothing else:
 
 ```lua
 local function choose_nearest_living(entities)
