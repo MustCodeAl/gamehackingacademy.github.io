@@ -27,6 +27,8 @@ Start with [values and arithmetic](/rust-game-hacking-book/pages/2/10/) if regis
 | `test` | [Inspect a status bit](#test) | [TEST](https://cdrdv2-public.intel.com/929352/325383-093-sdm-vol-2abcd.pdf#page=1424) |
 | `jmp` | [Skip a path](#jmp) | [JMP](https://cdrdv2-public.intel.com/929352/325383-093-sdm-vol-2abcd.pdf#page=622) |
 | `jcc` family | [Choose by flags](#jcc) | [Jcc](https://cdrdv2-public.intel.com/929352/325383-093-sdm-vol-2abcd.pdf#page=617) |
+| `setcc` family | [Turn a comparison into 0 or 1](#setcc) | [SETcc](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html) |
+| `cmovcc` family | [Copy only when true](#cmovcc) | [CMOVcc](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html) |
 | `call` | [Save where to resume](#call) | [CALL](https://cdrdv2-public.intel.com/929352/325383-093-sdm-vol-2abcd.pdf#page=239) |
 | `ret` | [Resume the caller](#ret) | [RET](https://cdrdv2-public.intel.com/929352/325383-093-sdm-vol-2abcd.pdf#page=1272) |
 | `push` | [Save a value](#push) | [PUSH](https://cdrdv2-public.intel.com/929352/325383-093-sdm-vol-2abcd.pdf#page=1225) |
@@ -132,6 +134,40 @@ Here `cannot_buy` names an exit path outside the excerpt. The interactive shows 
 <MarginNote kind="clarify">A signed less-than test needs both SF and OF. SF by itself can mislead when subtraction overflowed. Unsigned ordering instead uses carry/borrow and zero.</MarginNote>
 
 Takeaway: find the producer of the flags and the type intended by the branch before naming the condition.
+
+### setcc
+
+**Meaning:** store 1 in a byte register when the selected flag condition is true and 0 when it is false. Where `jcc` chooses which instruction runs next, `setcc` turns the comparison into a value and both paths run the same instructions.
+
+`setcc` is a family name like `jcc`, and it uses the same conditions as the table above: `sete`, `setne`, `setb`, `setae`, `setl`, and so on. **Common form:** `setae bl`. **Effects:** write 0 or 1 to the one-byte destination and read the flags; no other register, flag, or game memory changes.
+
+```nasm
+mov eax, [gold]
+cmp eax, 25
+setae bl                 ; bl = 1 if gold is at least 25, otherwise 0
+movzx ebx, bl            ; copy the byte into ebx and fill the upper bits with zeros
+```
+
+This is how a compiler translates a line such as `can_afford = gold >= 25;`. The next instructions use `ebx` as a plain 0 or 1.
+
+Takeaway: when you see `setcc`, the code after it uses a 0 or 1 that stands for the comparison.
+
+### cmovcc
+
+**Meaning:** copy a value into a register only when the selected flag condition is true. When the condition is false the register keeps the value it had.
+
+`cmovcc` is also a family name (`cmove`, `cmovb`, `cmova`, `cmovg`, and so on) and uses the conditions from the `jcc` table. **Common form:** `cmova eax, ecx`. **Effects:** write the destination register only when the condition holds and read the flags; a memory source is read even when the condition is false.
+
+```nasm
+mov eax, [gold]          ; eax = the player's gold
+mov ecx, 100             ; ecx = the cap
+cmp eax, ecx
+cmova eax, ecx           ; if gold is above 100, eax becomes 100
+```
+
+This computes `gold = min(gold, 100)` with no jump: when `eax` is 140 the copy happens and `eax` becomes 100, and when `eax` is 60 it stays 60.
+
+Takeaway: a `cmovcc` replaces a small if-statement with a conditional copy. Look at the flags set just before it to see the test.
 
 ## Calls, returns, and saved values
 
