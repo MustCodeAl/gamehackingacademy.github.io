@@ -18,7 +18,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## Dynamic values still need a representation
 
-The host often knows a value’s type at compile time. Lua decides many operations at run time. An interpreter therefore carries a tag with each value:
+The host often knows a value’s type at compile time. Lua decides many operations at run time. An interpreter therefore carries a tag (a label naming the value's type) with each value.
 
 Optional: practise the named operations and their inputs with a few whole-token blanks.
 
@@ -109,7 +109,7 @@ freed. That is the shape of every reference-counting leak: the objects have
 become unreachable without becoming unreferenced, and counting alone cannot
 tell those two conditions apart.
 
-A tracing garbage collector can start from roots—globals, active stacks, and live closures—mark reachable objects, then reclaim unmarked cycles.
+A tracing garbage collector can start from roots (globals, active stacks, and live closures), mark reachable objects, then reclaim every unmarked object, including unreachable cycles.
 
 Do not assume `Rc` by itself is a complete Lua garbage collector. A small non-cyclic interpreter can use it while learning, but a general implementation needs a cycle strategy.
 
@@ -148,7 +148,7 @@ game.distance(a, b)
 game.log("ready")
 ```
 
-If `game.open_process`, `game.read_any_address`, or `os.execute` never enters the environment, ordinary scripts cannot call it. Table construction becomes part of the security boundary.
+If functions such as `game.open_process`, `game.read_any_address`, or `os.execute` never enter the environment, ordinary scripts cannot call them. Table construction becomes part of the security boundary.
 
 ## Questions to ask while reversing an embedded VM
 

@@ -219,6 +219,6 @@ The detailed implementation path in [Build a Lua Interpreter in Rust](https://wu
 The VM explains how a script keeps state and reaches a host callback. It does
 not decide whether that callback's requested game action is valid. A copied
 snapshot can grow stale while Lua runs; another script or input path may reach
-the same effect. Chapter 11 returns to the Windows process that hosts both
-the game and its scripts, identifying its build, modules, memory regions, and
-thread state before later chapters inspect deeper trust boundaries.
+the same effect. Chapter 12 returns to the Windows process that hosts both
+the game and its scripts: which modules it has loaded, how they were loaded, and
+where the kernel trust boundary sits beneath them.
