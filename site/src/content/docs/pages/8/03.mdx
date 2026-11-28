@@ -48,10 +48,10 @@ the jump:
 | What change is allowed? | one verified hook span in the exact supported build |
 | What checks validate it? | executable fingerprint, architecture, decoded whole instructions, and exact current bytes |
 | When must it refuse? | any mismatch, unreachable cave, bad length, or failed protection change |
-| How does it recover? | stop users, restore captured bytes, flush the instruction cache, restore page protection, then unload |
+| How does it recover? | stop any thread that can reach the cave, restore captured bytes, flush the instruction cache, restore page protection, then unload |
 
-This is a game-hacking safety contract, not an enterprise threat model. Its job
-is to prevent an experiment from turning uncertainty into a write.
+This table is a safety contract for one local experiment. Its job is to stop the
+tool from writing to memory when it is not sure what is there.
 
 The trusted core should stay small: target-profile selection, instruction
 decoding, the patch writer, and the restoration record. A menu theme, log
@@ -92,7 +92,7 @@ impl PatchPlan {
 
 <CellFrames id="patch-lifecycle" title="One patch from verification to restoration" scenarios={patchLifecycleCells} />
 
-The planner performs no raw memory access. A disassembler should determine the whole-instruction span; never choose it by counting five arbitrary bytes.
+The planner performs no raw memory access. A disassembler should determine the whole-instruction span; never choose it by counting five bytes just because the jump itself is five bytes long.
 
 ## Verify before writing
 
@@ -117,9 +117,9 @@ fn verify_hook(process: &Process, plan: &PatchPlan) -> anyhow::Result<()> {
 
 </SpeedType>
 
-Do not turn a mismatch into a force option:
+Do not turn a mismatch into a force option. The next two versions of `run_detour` show the difference.
 
-The original helper writes the replacement immediately, then runs the feature. It neither checks the live instructions nor retains an owner that can restore them when the feature stops or returns an error. This is a teaching wrapper excerpt: `AppliedPatch::apply` must capture verified original bytes and install through a code-writing boundary; the buildable in-process lab below uses `LocalPatch` for that role.
+The first version writes the replacement immediately, then runs the feature. It neither checks the live instructions nor retains an owner that can restore them when the feature stops or returns an error. This is a teaching excerpt: `AppliedPatch::apply` must save the verified original bytes, make the code page writable, and only then write the replacement. The buildable in-process lab below uses `LocalPatch` for that role.
 
 ```rust title="Before: write a detour with no owned restoration"
 fn run_detour(process: &Process, plan: &PatchPlan) -> anyhow::Result<()> {
@@ -169,8 +169,8 @@ fn run_detour(process: &Process, plan: &PatchPlan) -> anyhow::Result<()> {
 
 :::note[Why this version?]
 The expected bytes are a tiny build fingerprint. If they
-differ, the planned jump may split a different instruction or replay the wrong
-behavior. Equal lengths keep the resume address stable. Finally, the
+differ, the planned jump may cut a different instruction in half, and the cave would
+replay the wrong instructions. Equal lengths keep the resume address stable. Finally, the
 `AppliedPatch` value represents the fact that the process is currently changed;
 when that value is restored or dropped, it still has the original bytes needed
 to undo the patch.
@@ -225,7 +225,7 @@ impl Drop for AppliedPatch<'_> {
 
 ## Calculate jumps carefully
 
-A 5-byte relative jump stores a signed 32-bit displacement measured from the end of the jump:
+A 5-byte relative jump stores a signed 32-bit displacement (how far to jump), measured from the end of the jump:
 `rel32 = to − (from + 5)`, where `from` is the jump's own address and `to` is the cave's.
 
 This helper turns that formula into five instruction bytes. It checks that the
@@ -343,8 +343,8 @@ address simply produces a negative displacement.
 
 The CPU therefore goes to our DLL instead. Our cave borrows control, preserves
 the interrupted computation, changes gold, performs the behavior we removed,
-and gives control back at `0x00CCAF90`. The original function never returns to
-the hook address, so there is no loop.
+and gives control back at `0x00CCAF90`. That address is past the patched
+bytes, so the jump is not run a second time and there is no loop.
 
 This is a tiny example of **control-flow redirection**, a computer-science idea
 used by debuggers, profilers, hot-patching systems, instrumentation tools, and
@@ -354,9 +354,9 @@ The cave interrupts a function in the middle of its work. That function had
 values sitting in registers and a comparison result sitting in the flags, and
 it expects to find all of them untouched when execution resumes. Everything the
 cave does — including the ordinary Rust inside `cave_body` — is free to
-overwrite them. `pushad` copies all eight general-purpose registers onto the
-stack and `pushfd` copies the flags; `popfd` and `popad` restore them in the
-opposite order, so the interrupted function never notices that anything
+overwrite them. `pushfd` copies the flags onto the stack and `pushad` then copies all eight
+general-purpose registers; `popad` and `popfd` restore them in the opposite
+order, so the interrupted function never notices that anything
 happened.
 
 <MemoryStrip
@@ -464,10 +464,10 @@ fn install_terrain_hook() -> Result<LocalPatch> {
 }
 ```
 
-Here is the important difference between “the address worked once” and a hook
-whose assumptions are visible:
+Compare two versions of `set_gold`: one that merely worked once, and one whose
+assumptions are visible.
 
-The original helper follows the lab's local player and side pointers, then writes gold using unchecked integer addition. These constants describe one verified offline build. **This is unsafe code:** the caller must guarantee that every addressed field stays live, initialized, aligned and accessible for the entire operation.
+The first version follows the lab's local player and side pointers, then writes gold using unchecked integer addition. These constants describe one verified offline build. **This is unsafe code:** the caller must guarantee that every addressed field stays live, initialized, aligned and accessible for the entire operation.
 
 ```rust title="Before: follow unchecked local object addresses"
 /// # Safety
@@ -659,7 +659,7 @@ Inject the 32-bit DLL into `wesnoth.exe`, open the terrain description during th
 
 The complete helper, decimal conversion, cave, and installer are in [`wesnoth_hooks.rs`](/windows-labs/src/windows_impl/wesnoth_hooks.rs). The hotkey and patch lifetime are in [`dll.rs`](/windows-labs/src/windows_impl/dll.rs).
 
-The first hook redirects a verified instruction span; the second redirects a verified call. Both restore exactly what they displaced. [Lesson 6.5](/pages/8/04/) changes a different boundary: an imported function pointer rather than instruction bytes.
+The first hook redirects a verified instruction span; the second redirects a verified call. Both restore exactly what they displaced. [Lesson 8.4](/pages/8/04/) changes a different boundary: an imported function pointer rather than instruction bytes.
 
 To transfer either example to another build, start from the observation that
 led to the hook: which action reaches the instruction, and which register or
