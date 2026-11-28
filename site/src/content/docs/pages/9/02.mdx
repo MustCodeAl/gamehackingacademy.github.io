@@ -18,7 +18,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## Locate the save by behavior
 
-Lesson 9.1 followed one Flare character's Physical value from running state into `avatar.txt`. Now we will prove the exact path, change that file once, and ask Flare to load it. Use Flare 1.12 with a disposable character. Start Process Monitor and filter to the game process.
+Lesson 10.1 followed one Flare character's Physical value from running state into `avatar.txt`. Now we will prove the exact path, change that file once, and ask Flare to load it. Use Flare 1.12 with a disposable character. Start Process Monitor and filter to the game process.
 
 <Frame caption="Filtering Process Monitor to the target process.">
 
@@ -76,7 +76,7 @@ If the files differ almost everywhere, compression, encryption, timestamps, or a
 This helper compares only the shared prefix because `zip` ends with the shorter file. Check the two total lengths separately; an inserted field or newline also counts as a difference.
 
 The two-save comparison is a controlled experiment, not proof that every changed
-byte belongs to gold. Games may update play time, random state, timestamps, object
+byte belongs to the Physical value. Games may update play time, random state, timestamps, object
 order, or integrity data during the same save. Repeat the comparison with several
 values and one intentional change at a time. A real field should follow the chosen
 change consistently; unrelated changing bytes are background state.
@@ -118,7 +118,7 @@ xp=0
 build=5,1,1,2
 ```
 
-The four `build` numbers are Physical, Mental, Offense, and Defense. The original visible hack changes them to:
+The four `build` numbers are Physical, Mental, Offense, and Defense. This lab's edit sets all four to:
 
 ```text
 build=30,30,30,30
@@ -140,7 +140,7 @@ That fixed starting pattern is a **magic number**. The loader checks it
 before treating bytes as fields. A PNG likewise has a fixed signature;
 renaming either file changes neither its bytes nor its format.
 
-The next two bytes, `01 00`, are the little-endian layout **version** 1.
+The next two bytes, `01 00`, are the layout **version** 1, stored little-endian (low byte first).
 A loader uses the version to select a known layout; an editor must refuse
 an unknown version because fields may have moved. The
 [GSAV lab](/pages/9/09/#the-lab) returns `UnsupportedVersion` for anything
@@ -170,7 +170,7 @@ damaged byte `C8` means `12 × 16 + 8 = 200`; its claimed name ends at
 
 Other formats end the text with a terminator, often C's `00` byte. A prefix
 counts bytes; a terminator marks the end. A nearby number matching the
-text's byte count is a clue, then test it with names of different lengths.
+text's byte count is a clue; test it with names of different lengths.
 Neither convention measures the number of displayed characters.
 
 <MarginNote kind="alternative">A length prefix measures the string from its beginning; a terminator marks its ending. Both separate text from the bytes that follow.</MarginNote>
@@ -196,7 +196,7 @@ fn atomic_replace(path: &Path, contents: &[u8]) -> anyhow::Result<()> {
 }
 ```
 
-The important change is that the original path is not used as scratch space:
+The important change is that the original path is not used as scratch space.
 
 The original helper writes directly to the closed game's disposable save file. Opening it for replacement truncates the old contents before the new data is completely written, so a failure can leave a partial save.
 
@@ -318,9 +318,9 @@ Close Flare, build the Windows lab workspace, and pass the exact save path and n
   "30,30,30,30"
 ```
 
-The tool requires exactly one `build=` line, preserves CRLF versus LF, writes and flushes a sibling temporary file, and uses the `windows` crate's `ReplaceFileW` with write-through. Windows installs the new file atomically and places the original at `avatar.txt.gha-backup`. It refuses to overwrite an existing backup.
+The tool requires exactly one `build=` line, preserves the file's line endings (CRLF on Windows, LF on Unix), writes and flushes a sibling temporary file, and uses the `windows` crate's `ReplaceFileW` with write-through. Windows installs the new file atomically and places the original at `avatar.txt.gha-backup`. It refuses to overwrite an existing backup.
 
-The backup is part of the tool's data model, not clutter to delete immediately. The
+The backup is part of the tool's design, not clutter to delete immediately. The
 edit is not considered successful until Flare parses the new file, loads the
 character, and later saves it normally. That final save matters because the game
 wrote it: if the edited value is still there, the change survived the game's own
