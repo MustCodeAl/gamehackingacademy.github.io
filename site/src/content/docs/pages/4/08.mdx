@@ -20,9 +20,10 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 Once repeated polls have become meaningful events, we may want a record of
 them. A log can answer when gold changed or whether an action timed out, but
 recording must not hold up the game or disguise samples it failed to capture.
-When samples arrive faster than they can be stored, the writer creates
-**backpressure**. A bounded queue makes us choose explicitly what happens
-when it fills.
+When samples arrive faster than the writer can store them, the queue between
+them fills up; that pressure is called **backpressure**. A bounded queue (one
+with a fixed number of slots) makes us choose explicitly what happens when it
+fills.
 
 ## The recorder must not stall the game
 
@@ -33,7 +34,7 @@ A call logger, frame observer, or value recorder has two jobs with different tim
 
 Writing a file can pause for filesystem, antivirus, indexing, or device activity. If the same thread is also handling a debugger event or time-sensitive sample, one slow write can disturb the program being measured.
 
-A telemetry pipeline separates those jobs:
+A telemetry pipeline (a path that carries measurements from the game to a log) separates those jobs:
 
 ```mermaid
 flowchart LR
@@ -43,7 +44,7 @@ flowchart LR
     A --> E["Dropped counter"]
 ```
 
-The producer never waits for disk. The consumer owns the file.
+The producer (the sampler) never waits for disk. The consumer (the writer thread) owns the file.
 
 <MarginNote kind="brief">Split recording in two: a fast sampler captures facts, and a separate writer saves them, so a slow disk never stalls the game.</MarginNote>
 
@@ -98,7 +99,7 @@ struct CallEvent {
 }
 ```
 
-Prefer module-relative addresses in durable logs. A live address alone loses meaning after ASLR chooses a new module base.
+Prefer module-relative addresses in durable logs. A live address alone loses meaning on the next run, because ASLR (address space layout randomization) lets Windows load the module at a new base address.
 
 ## Backpressure is a policy
 
@@ -173,7 +174,7 @@ Backpressure is not one library call. It is the decision a system makes when pro
 
 ## Let channel closure be the stop message
 
-The sink owns an optional sender and writer thread. Finishing removes the final sender:
+The sink (the `TelemetrySink` struct in the code below) owns an optional sender and writer thread. Finishing removes the final sender:
 
 <MemoryStrip
   cells="sender=Some(SyncSender)|writer=Some(JoinHandle)"
@@ -193,7 +194,7 @@ let written = writer.join()??;
 
 The receiver’s loop ends naturally when the channel is disconnected and empty. No special “stop event” can become stuck behind normal events in a full queue.
 
-The writer then flushes `BufWriter`, returns the count, and joins. This ordering proves that a successful `finish` means all accepted events reached the operating-system file interface.
+The writer then flushes `BufWriter` (its in-memory buffer), returns the count, and ends, and `finish` waits for it with `join`. This ordering guarantees that a successful `finish` means all accepted events reached the operating-system file interface.
 
 That promise is deliberately narrow. `BufWriter::flush` sends buffered bytes to
 the file object, but it is not a guarantee that every storage device could
@@ -218,7 +219,7 @@ elapsed_ms,gold
 100,75
 ```
 
-The version explains the schema. The target line records run-specific context.
+The version says which column layout (schema) the file uses. The target line records run-specific context.
 For a Wesnoth telemetry file you want to compare across several launches, also
 record:
 
@@ -228,7 +229,7 @@ record:
 - sampling period;
 - field profile name;
 - wall-clock start in UTC;
-- written and dropped counts in a footer or sidecar.
+- written and dropped counts in a footer or a sidecar (a separate small file beside the log).
 
 Do not silently reinterpret old columns after a format change. Create `v2`.
 
@@ -267,7 +268,7 @@ instead of quietly treating a gap as normal game behavior.
 
 ## Sampling is an observation, not perfect time
 
-The loop sleeps for 50 ms, which aims for about 20 samples per second. Desktop scheduling is not a metronome. The code records `Instant::elapsed()` for each sample instead of assuming sample 20 happened at exactly one second.
+The loop sleeps for 50 ms, which aims for about 20 samples per second. Desktop scheduling is not exact: Windows can wake a sleeping thread later than requested, so samples are rarely exactly 50 ms apart. The code records `Instant::elapsed()` for each sample instead of assuming sample 20 happened at exactly one second.
 
 The tool opens Wesnoth without write rights, resolves the verified pointer path once, and records for 1–300 seconds. If the match ends and the address becomes unreadable, the run returns an error instead of fabricating a value.
 
@@ -488,7 +489,7 @@ The tool should report roughly 300 accepted samples for 15 seconds (15 seconds �
 
 ## Connect this design to the call logger
 
-The call logger already knows the time-sensitive facts while Windows holds a debug event. Its advanced path should:
+The call logger of Lesson 14.2 has to capture its time-sensitive facts while Windows holds a debug event. To add file output with this design, its path should:
 
 1. copy registers and module-relative addresses into a compact `CallEvent`;
 2. restore/re-arm the breakpoint;
@@ -496,7 +497,7 @@ The call logger already knows the time-sensitive facts while Windows holds a deb
 4. continue the debug event;
 5. let the writer format symbols and text later.
 
-Never send a borrowed `DEBUG_EVENT` union member to the writer. Its validity belongs to the current event-handling scope. Copy only the fields whose meaning has already been checked.
+Never send a borrowed `DEBUG_EVENT` union member to the writer. It is valid only while that one debug event is being handled; after that, the memory may be reused. Copy only the fields whose meaning has already been checked.
 
 ## Test the pipeline without a game
 
