@@ -88,8 +88,9 @@ report the exact budget. Do not quietly continue with half-produced output.
 
 ## Limit memory
 
-The lab host applies a four-mebibyte Lua allocation limit. The multiplication
-converts four mebibytes to bytes before the host sets the limit:
+The lab host applies a four-mebibyte Lua allocation limit. A mebibyte is
+1,024 × 1,024 = 1,048,576 bytes, so the multiplication `4 * 1024 * 1024` gives
+4 × 1,048,576 = 4,194,304 bytes before the host sets the limit:
 
 <SpeedType id="c6-lua-memory-limit" title="Recall the memory-limited Lua state" recall={[{"text": "mlua::StdLib::TABLE", "mask": "TABLE", "kind": "argument", "hint": "Grant the standard library that builds and edits tables."}, {"text": "mlua::StdLib::MATH", "mask": "MATH", "kind": "argument", "hint": "Grant the library of numeric helpers."}, {"text": "mlua::LuaOptions::default()", "mask": "LuaOptions", "kind": "argument", "hint": "Pass the ordinary runtime settings as the second argument."}, {"text": "lua.set_memory_limit(", "mask": "set_memory_limit", "kind": "api", "hint": "Cap the bytes that Lua itself may allocate."}, {"text": "(4 * 1024 * 1024)", "mask": "4", "kind": "argument", "hint": "The number of mebibytes the lab allows."}]}>
 
@@ -149,7 +150,7 @@ flowchart TD
     D -->|"yes"| F["RuntimeError:<br/>instruction budget exceeded"]
 ```
 
-Since the hook fires every 1,000 instructions and allows at most 100 calls, a script gets roughly 100,000 VM instructions per update before this particular budget stops it.
+Since the hook fires every 1,000 instructions and allows at most 100 calls, a script gets roughly 100 × 1,000 = 100,000 VM instructions between resets of the counter before this particular budget stops it.
 
 The hook is not a stopwatch. Different instructions cost different amounts of real time, and host callbacks can do work between hooks. It is one defense against runaway Lua bytecode.
 
@@ -201,7 +202,7 @@ A function exposed to Lua should validate:
 - permissions for the current script;
 - rate and action budgets.
 
-Never hold a poisoned mutex or important engine lock while running arbitrary script code. Copy inputs first, execute, then validate collected outputs.
+Never hold a mutex or important engine lock while running arbitrary script code. Copy inputs first, execute, then validate collected outputs.
 
 ## Make errors useful but not secret-leaking
 
