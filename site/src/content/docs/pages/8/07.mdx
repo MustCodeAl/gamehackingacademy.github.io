@@ -124,7 +124,7 @@ The checkbox borrows `show_names` for this call. It reads the current value,
 draws the correct box, and changes the value if the user clicks. The `MenuApp`
 stores the setting between frames; the widget does not.
 
-This is why low-level work must not happen unconditionally in `ui`:
+This is why low-level work must not happen unconditionally in `ui`.
 
 This intentionally bad menu variant draws a slider and immediately writes its current value to the owned lab process. It assumes a `Process` in `self.process` and a verified `FOV_ADDRESS`; the real course menu below only sends commands. Immediate-mode UI redraws repeatedly, so repainting the bad variant repeats that side effect.
 
@@ -240,7 +240,7 @@ fn lab_worker(commands: Receiver<Command>) {
 
 Replace only that adapter with a version-checked game bridge. The UI
 architecture stays the same whether the worker reads a snapshot, controls an
-overlay, or applies the guarded Wesnoth gold change from Chapter 3.
+overlay, or applies the guarded Wesnoth gold change from Lesson 4.3.
 
 ## Do not resend unchanged settings
 
@@ -282,7 +282,7 @@ advanced tool, the worker can answer with an acknowledgement so the menu shows
 
 ## Add a menu hotkey without accidental repeats
 
-Use the rising-edge helper from Lesson 6.7 for `VK_INSERT`. Polling
+Use the rising-edge helper from Lesson 6.9 for `VK_INSERT`. Polling
 `GetAsyncKeyState(VK_INSERT)` and toggling on every frame while it is negative
 will make the menu flicker open and closed. Toggle only when the key changes
 from up to down:
@@ -367,8 +367,8 @@ types in an overlay. The overlay-specific layer must additionally:
 - save and restore the game's graphics state if drawing inside its renderer;
 - keep the target's update thread free of file I/O, sleeping, and channel waits.
 
-Build the control model first. Each feature still needs an owner, a defined set of commands, and a way to restore any bytes it changes when the menu moves into the game. The [tool-architecture lesson](/pages/8/10/) combines those responsibilities with snapshots, feature lifecycles, version checks, and failure handling. Chapter 7
-then follows the camera and drawing state that an in-game display would need.
+Build the control model first. Each feature still needs an owner, a defined set of commands, and a way to restore any bytes it changes when the menu moves into the game. The [tool-architecture lesson (Lesson 8.9)](/pages/8/10/) combines those responsibilities with snapshots, feature lifecycles, version checks, and failure handling. Chapter 7
+already covered the camera and drawing state that an in-game display needs.
 
 ## Reference
 
