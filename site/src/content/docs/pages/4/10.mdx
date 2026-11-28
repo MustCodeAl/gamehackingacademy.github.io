@@ -68,9 +68,9 @@ guard's `facing` is one too.
 
 ### Distance
 
-The arrow's length is the distance from
-[Lesson 4.4](/pages/4/11/#extend-2d-coordinates-to-three-dimensions) with two
-coordinates, √(x² + y²). For (4, 3), that is √(4² + 3²) = √(16 + 9) = √25 = 5, within
+The arrow's length is the distance formula from
+[Lesson 4.4](/pages/4/11/#extend-2d-coordinates-to-three-dimensions), with only
+the two coordinates x and y: √(x² + y²). For (4, 3), that is √(4² + 3²) = √(16 + 9) = √25 = 5, within
 `VIEW_DISTANCE` = 10, so the first check passes. A player at (15, 0) is
 √(15² + 0²) = 15 away and fails it.
 
@@ -113,7 +113,7 @@ multiplying out the brackets regroups the terms:
 
 The first two groups are the vectors' lengths squared, 1 each, and the last
 bracket is the dot product, so (tip gap)² = 1 + 1 − 2 × (a · b), which
-rearranges to a · b = 1 − (tip gap)² ÷ 2. Turning the guard swings both arrows
+rearranges to a · b = 1 − (tip gap)² ÷ 2. Rotating both arrows by the same angle swings them
 together like one rigid shape, which leaves the gap between their tips
 unchanged, so the dot product cannot change either: what holds facing east
 holds for every facing. As a check, the arrow between the tips of (1, 0) and
@@ -134,7 +134,7 @@ grows, so that is every direction more than 60° from the facing, on either side
   cells="0°=1.0|37°=0.8|60°=0.5|90°=0.0|120°=−0.5|180°=−1.0"
   marks="0-2"
   groups="0-2:inside the cone: 0.5 or more|3-5:outside the cone"
-  caption="The dot product of the facing and a unit direction at each angle from it. It falls from 1 straight ahead to 0 at a right angle and −1 straight behind. At 120°, 60° past the right angle, the direction's x is the mirror image of the 60° case, −0.5."
+  caption="The dot product of the facing and a unit direction at each angle from it. It falls from 1 straight ahead to 0 at a right angle and −1 straight behind. At 120°, 60° short of straight behind, the direction's x is the mirror image of the 60° case, −0.5."
 />
 
 For the player at (4, 3), the dot product of (0.8, 0.6) with the facing (1, 0)
@@ -159,7 +159,7 @@ wall is an axis-aligned box, meaning its sides run along the x and y axes,
 stored as two corners, `min` and `max`. A point is inside when both of its
 coordinates lie between the corners.
 
-On tick 8 of [Lesson 4.12's run](/pages/4/09/#one-run-tick-by-tick), the guard
+On tick 8 of [Lesson 4.10's run](/pages/4/09/#one-run-tick-by-tick), the guard
 stands at (4, 0), the player at (8, 0), and a wall fills the box from (5.5, −1)
 to (6.5, 1) between them. The samples are (4.0, 0), (4.1, 0), (4.2, 0), and so
 on. The 16th, (5.5, 0), is the first inside the wall, because 5.5 ≤ 5.5 ≤ 6.5
@@ -202,7 +202,7 @@ cast**, but the question they answer is the same one.
 A state machine answers “which mode am I in?” Some decisions are better framed as
 “which of these options is best right now?” **Utility AI** gives every option a
 score computed from the situation and runs the highest one. The second demo in
-the lab from [Lesson 4.12](/pages/4/09/#run-the-lab) scores three options for a
+the lab from [Lesson 4.10](/pages/4/09/#run-the-lab) scores three options for a
 fighter:
 
 ```rust
@@ -248,7 +248,7 @@ switch points, and that is how designers tune utility AI.
 <MarginNote kind="alternative">Think of a talent show: every option gets a score for the current situation and the judge picks the highest. Change a score weight or formula and the winner changes.</MarginNote>
 
 The lab's `choose` function keeps only scores above 0 before it picks the
-highest. With nobody in view, every option scores 0, so it returns `None`:
+highest. With nobody in view and full health, every option scores 0, so it returns `None`:
 nothing on this list is worth doing, and another system, such as the patrol,
 keeps control.
 
@@ -273,10 +273,10 @@ potions, healing scores 0 too, and attacking is all that is left.
 Utility scoring has its own weak spot. Near a switch point, a tiny change in
 health can flip the choice back and forth every tick. Games damp this by adding
 a small bonus to whatever the NPC is already doing, so a rival option has to beat
-it clearly before the NPC switches. The trade against a state machine is that a
-state machine lists every transition by hand, so each new state needs arrows to
-and from the old ones, while utility scoring adds one scoring function per
-option but hides its behavior in numbers that need tables like the one above to
+it clearly before the NPC switches. The trade against a state machine goes both
+ways. A state machine lists every transition by hand, so each new state needs
+arrows to and from the old ones. Utility scoring adds one scoring function per
+option, but its behavior hides in numbers that need tables like the one above to
 tune.
 
 ## Behavior trees, briefly
@@ -326,8 +326,9 @@ to choose between similar actions.
 
 Stored as a C++ structure, the guard's fields add up to 33 bytes: four 4-byte
 floats, a 4-byte health, the 1-byte state at offset `0x14`, and three more 4-byte
-values. Each 4-byte field must start at a multiple of 4, so three padding bytes
-follow the state and the structure takes 36 bytes. A state byte outside 0 to 4,
+values (4 × 4 + 4 + 1 + 3 × 4 = 16 + 4 + 1 + 12 = 33). Each 4-byte field must
+start at a multiple of 4, so three padding bytes follow the state and the
+structure takes 33 + 3 = 36 bytes. A state byte outside 0 to 4,
 such as 9, can make a compiled `switch` that indexes its jump table without a
 range check jump to an unrelated address and crash. These fields, offsets, and
 padding are worked through in

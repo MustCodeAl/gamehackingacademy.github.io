@@ -25,7 +25,7 @@ into a graph-search problem.
 
 ## Represent walkable tiles as a graph
 
-A strategy game may store terrain as a flat row-major array. Pathfinding becomes easier to understand when you rename the pieces:
+A strategy game may store terrain as a flat array, one row after another (row-major order). Pathfinding becomes easier to understand when you rename the pieces:
 
 - each walkable tile is a **node**;
 - a legal move between neighboring tiles is an **edge**;
@@ -34,8 +34,9 @@ A strategy game may store terrain as a flat row-major array. Pathfinding becomes
 
 For a map with width `w`, tile `(x, y)` is stored at `y * w + x`. Always bounds-check before performing that multiplication.
 
-BFS and A-Star use the same search loop. The important difference is how the
-frontier chooses which tile comes out next:
+BFS (breadth-first search) and A-Star use the same search loop. The important
+difference is how the frontier, the list of discovered tiles waiting to be
+explored, chooses which tile comes out next:
 
 ```mermaid
 flowchart TD
@@ -47,7 +48,7 @@ flowchart TD
     D -- "Yes" --> F["Rebuild route from parents"]
 ```
 
-BFS chooses in first-in-first-out order; A-Star chooses the tile with the best
+BFS chooses in first-in-first-out order (the tile that has waited longest comes out first); A-Star chooses the tile with the best
 known cost plus its estimate. Both must reject invalid tiles before searching.
 
 ## Breadth-first search first
@@ -65,8 +66,8 @@ some tiles cost more to enter, such as deep water, rough ground, or a slope,
 “fewest steps” and “cheapest route” stop being the same question, and BFS
 confidently answers the wrong one. Closing that gap is what A-Star is for.
 
-Here is the smallest case where the two questions disagree. `S` is the start,
-`G` is the goal, and entering `M` costs 9 instead of the ground cost of 1:
+Here is a small case where the two questions disagree. `S` is the start,
+`G` is the goal, and entering `M` (mud) costs 9 instead of the ground cost of 1:
 
 ```text
 ground  ground  ground
@@ -135,13 +136,13 @@ fn bfs(
 
 ## Turn coordinates into an array index safely
 
-A `Vec<T>` stores its elements in one contiguous row of memory. A game can use
+A `Vec<T>` stores its elements side by side in one unbroken block of memory. A game can use
 that row to represent a two-dimensional map by placing row 1 after row 0, row 2
 after row 1, and so on. That is why `(x, y)` becomes `y * width + x`.
 
 Do not perform that formula until negative and out-of-range coordinates have
 been rejected. Also use checked arithmetic, because a corrupted width from a
-bad reverse-engineered layout must not wrap into a believable index:
+bad reverse-engineered layout must not wrap into a believable index.
 
 <MemoryStrip
   cells="(0,0)=0|(1,0)=1|(2,0)=2|(0,1)=3|(1,1)=4|(2,1)=5"
@@ -199,9 +200,10 @@ mistake harder to express.
 ## A-Star adds a useful guess
 
 A-Star uses the known route cost plus a **heuristic**, an estimate of the
-remaining cost. On a four-direction grid where every legal move costs at
-least 1, Manhattan distance counts the minimum number of horizontal and
-vertical moves and cannot overestimate that cost:
+remaining cost. On a four-direction grid, Manhattan distance is the horizontal
+gap plus the vertical gap between two tiles. If every legal move costs at least
+1, it is the minimum number of moves, so it cannot overestimate the remaining
+cost:
 
 ```rust
 fn manhattan(a: Tile, b: Tile) -> u32 {
@@ -238,7 +240,8 @@ route reaches it later, update its cost and parent. This distinction is why an
 implementation that merely marks every discovered tile “done” can return the
 wrong route on weighted terrain.
 
-Setting the heuristic to zero turns A-Star into Dijkstra's algorithm. That is a
+Setting the heuristic to zero turns A-Star into Dijkstra's algorithm, which orders tiles by the cost paid so
+far alone. That is a
 useful debugging switch: if the zero-heuristic version works but the normal one
 does not, inspect the heuristic and movement-cost assumptions before blaming the
 recovered map.
@@ -255,7 +258,7 @@ flowchart LR
     D --> E["input adapter"]
 ```
 
-The search function should never call `ReadProcessMemory` or press keys. It accepts an ordinary copied grid and returns ordinary coordinates. This makes it testable on any computer.
+The three layers are observation (the snapshot and validated grid), search, and input (the adapter). The search function should never call `ReadProcessMemory` or press keys. It accepts an ordinary copied grid and returns ordinary coordinates. This makes it testable on any computer.
 
 The input adapter is the only part allowed to translate one confirmed route step into a supported action in your offline lab.
 
@@ -263,7 +266,7 @@ The input adapter is the only part allowed to translate one confirmed route step
 
 ## Tests that catch real mistakes
 
-For example, here is the exact 3×2 grid this test builds, with the wall
+Here is the exact 3×2 grid this test builds, with the wall
 forcing a detour through row 1:
 
 ```mermaid

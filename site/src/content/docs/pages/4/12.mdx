@@ -60,7 +60,7 @@ flowchart LR
 
 In memory the three look different. The 42 positions are one run of 42 records,
 which a scan finds together. A resource is one record at one address, so a scan
-for the score finds a single candidate instead of forty. An event is an entry in
+for the score finds a single candidate, where a scan for a position can find 42. An event is an entry in
 a queue that the engine empties again within a frame or two.
 
 <MarginNote kind="brief">Systems share data in three ways: components belong to entities, a resource exists once for the world, and an event is a short-lived message.</MarginNote>
@@ -73,8 +73,8 @@ keyboard. Because there is exactly one of each kind, a system asks for it by kin
 and needs no entity.
 
 The choice between a resource and an entity is about how the data is used. If
-every system should treat the value like any other character or object, an entity
-is the better home. A single-player game's player can be either. Keeping the
+the same systems should handle the value as they handle any other character or
+object, an entity is the better home. A single-player game's player can be either. Keeping the
 player as an entity lets the same health-and-damage system serve the player and
 the enemies, and a resource would not. A score, a clock, or the current level
 belongs to the game as a whole, so a resource fits.
@@ -90,7 +90,7 @@ as a particle burst, can be added later without touching the collision code.
 
 Mechanically an event queue is a list. A sender appends to it. Each reader keeps
 its own count of how many entries it has read, so two readers each see every
-event once. The engine empties old entries after a short time. Bevy keeps each
+event once. The engine empties old entries after a short time. Bevy, an open-source game engine written in Rust, keeps each
 event for at least two frames, and other engines choose differently, so a system
 that does not run during that window never sees the event. A paused game is the
 usual case: the systems that read events stop, the events expire, and the
@@ -236,7 +236,7 @@ Two things about this list explain a great deal of what you will measure.
 
 First, the fixed steps from Lesson 4.1 are a loop inside the frame. A fixed step
 is a slice of game time, not of real time, so the number of steps a frame runs
-depends on how long the frame took. With a 60 Hz step, a step is 1000 ÷ 60 = 16.67
+depends on how long the frame took. With a 60 Hz step (60 steps a second), a step is 1000 ÷ 60 = 16.67
 ms. At 30 frames a second every frame runs 2 steps, at 60 exactly 1, and at 240 one
 frame in 4 runs a step.
 
@@ -262,7 +262,7 @@ one game and once per frame in another.
 Second, the engine's own work is made of ordinary systems that live in these same
 phases. Updating the world position of every object from its parents, and deciding
 which objects are visible, run in the bookkeeping phase near the end of the frame.
-Anything that reads those results earlier in the frame sees yesterday's answer,
+Anything that reads those results earlier in the frame sees last frame's answer,
 which Lesson 7.1 shows for positions.
 
 <CellFrames id="c3-frame-versions" title="A system sees the version it was given" scenarios={frameVersionCells} />
@@ -281,7 +281,7 @@ hold:
 The first condition is what prevents the lost update of
 [Lesson 6.6](/pages/10/06/#a-race-that-loses-an-update): two systems never write,
 or read and write, the same data at the same time. A ready system starts on any
-free thread of the engine's worker pool, so systems that touch different data
+free thread of the engine's worker pool (a fixed set of threads), so systems that touch different data
 run at the same time. When the order of two systems is not stated, the engine may
 run them either way round, and the order can even change from one frame to the
 next.
@@ -332,8 +332,8 @@ price is that the AI sees positions one frame old.
 An unstated order costs correctness as well as time. If `move_player` happens to
 run before `read_input`, a key pressed during frame *N* is not applied until frame
 *N* + 1. At 60 frames a second that adds 16.67 ms of delay, and at 30 frames a
-second it adds 33.33 ms. The same mistake in the other direction, a reader running
-before the writer it depends on, is the one-frame lag of the events example.
+second it adds 33.33 ms. This is the same mistake as in the events example, a
+reader running before the writer it depends on, and it costs one frame of lag.
 
 ## Run conditions and states
 
@@ -375,7 +375,7 @@ The consequence is a delay you can measure. A bullet spawned by a system in fram
 *N* appears in the queries of later phases, but systems that already ran earlier in
 frame *N* cannot see it, and it first reaches them in frame *N* + 1, 16.67 ms later
 at 60 frames a second. A despawned entity is gone from the next query in the same
-way, and its memory is free to be reused, which is the reuse Lesson 3.6 warned
+way, and its memory is free to be reused, which is the reuse Lesson 3.10 warned
 about.
 
 ## How components are stored: tables and sparse sets

@@ -55,8 +55,8 @@ flowchart TD
     F --> G["Perform one action"]
 ```
 
-Validation protects the model, debouncing protects it from flicker, and the
-cooldown prevents a valid event from producing frantic repeated input.
+Validation protects the model, debouncing (accepting a new value only after it
+repeats) protects it from flicker, and the cooldown prevents a valid event from producing frantic repeated input.
 
 ## Level facts and edge facts answer different questions
 
@@ -153,11 +153,12 @@ poll. The endpoints reveal changes, not the reason gold changed:
 
 Some values flicker while a game changes scenes. Debouncing waits for the same candidate value to appear several times before accepting it.
 
-It helps to know *why* a value flickers, because that tells you how long to
-wait. During a scene change the game is often rebuilding the very object you
-are reading. The pointer is briefly null, or it points at a freshly allocated
-record whose fields have not been filled in yet. Your read succeeds and hands
-back a real number that was never a real game state:
+It helps to know *why* a value flickers, because that tells you how many polls
+a glitch can last, and so how long to wait. During a scene change the game is often rebuilding the very object you
+are reading. The pointer may briefly lead to a freed object whose memory has not
+been reused, or to a freshly allocated record whose fields have not been filled
+in yet. Either way the read succeeds and hands back a real number that was
+never a real game state:
 
 ```text
 poll 1   health 100            the old scene
@@ -168,7 +169,7 @@ poll 5   health 100            the new scene, fully constructed
 ```
 
 The strange value on poll 4 is the byte `0xCD`, which Microsoft's debug heap
-writes into every fresh allocation, repeated four times. One `0xCD` is
+writes into every fresh allocation, repeated four times. One `0xCD` (hex digit C is 12 and D is 13) is
 12 × 16 + 13 = 205, so the four bytes read as
 205 × 256³ + 205 × 256² + 205 × 256 + 205 = 3,452,816,845.
 
@@ -228,7 +229,7 @@ impl<T: Clone + Eq> Debouncer<T> {
 }
 ```
 
-Debouncing buys correctness with **latency**, and the cost is easy to work out.
+Debouncing buys correctness with **latency** (delay), and the cost is easy to work out.
 At twenty polls per second, polls are 1000 ÷ 20 = 50 milliseconds apart. The
 change is accepted on the third poll that shows it, which comes two gaps,
 2 × 50 = 100 milliseconds, after the first. That first poll can itself arrive up
