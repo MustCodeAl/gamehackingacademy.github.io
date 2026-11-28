@@ -167,9 +167,7 @@ group. A cave that calls a logging function therefore has to save `ecx` before
 the call and restore it afterwards. Otherwise the replayed instruction reads
 through whatever value the logging function left in `ecx`.
 
-The Linux course pwn.college Computing 101 practises the same rule in its
-[Control Flow](https://pwn.college/computing-101/control-flow/) module. Linux
-x86-64 draws the line in a slightly different place (`rdi` and `rsi` are
+Linux x86-64 draws the line in a slightly different place (`rdi` and `rsi` are
 caller-saved there), so always check the convention of the platform you are
 working on.
 
