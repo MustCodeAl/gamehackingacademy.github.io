@@ -95,7 +95,7 @@ fn may_replace(current: [u8; 32], expected: [u8; 32]) -> anyhow::Result<()> {
 }
 ```
 
-This is an optimistic concurrency check. If the player updates the game or installs another mod between planning and installation, stop instead of overwriting an unexpected file.
+This is an optimistic concurrency check: it assumes nothing else changed the file, then verifies that assumption just before writing. If the player updates the game or installs another mod between planning and installation, stop instead of overwriting an unexpected file.
 
 <MarginNote kind="narration">Another mod can change a file after planning. Rechecking its hash prevents your old plan from overwriting that newer work.</MarginNote>
 
@@ -109,6 +109,8 @@ An installer can crash after making a backup but before copying the replacement.
 Planned -> BackedUp -> Installed
                     -> Restored
 ```
+
+`Restored` can follow either stage: a crash after `BackedUp` is recovered by restoring the original, and an uninstall after `Installed` restores it too.
 
 Write the updated manifest to a temporary file, flush it, validate that it parses, then replace the old manifest. The receipt is part of the modification, not optional documentation.
 
