@@ -23,7 +23,7 @@ code. A game using a managed runtime or script host may give us names and
 types that those labs had to infer, and its objects may have different
 lifetimes and may move in memory.
 
-For example, searching for a field at `player base + 0x138` assumes that we
+For example, searching for the health field at `player base + 0x138` assumes that we
 have the right kind of player object, that the field has that layout in this
 build, and that the object is still alive when we read it. Discover the runtime
 first; then choose what evidence can answer the health question.
@@ -75,7 +75,7 @@ list.
 For a native build, the debugger and PE techniques from Chapters 2, 3, and 5
 remain useful. An object layout can have fixed field offsets *within that
 build*. The object base can still change after allocation, collection growth,
-destruction, or a restart, as Lessons 1.8 and 3.6 explained. Reconfirm the
+destruction, or a restart, as Lessons 2.7 and 3.10 explained. Reconfirm the
 module, object identity, and lifetime before reusing an address.
 
 ## Unity with the Mono backend: the code is readable
@@ -136,7 +136,7 @@ lifetime.
 
 Where objects can move, a raw address is not a durable identity. Use a
 runtime-supported reference, a validated handle, or a fresh lookup when the
-runtime exposes one. Lesson 3.6 built slot-and-generation handles for a
+runtime exposes one. Lesson 3.10 built slot-and-generation handles for a
 similar identity problem: storage can be reused even when nothing moves.
 
 Many JVM collectors, including G1, also move surviving objects. The collector

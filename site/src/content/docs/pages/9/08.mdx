@@ -19,7 +19,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## Five tools with different jobs
 
-Lesson 9.8 used a hash to compare exact files and a signature to check a publisher's approval. Suppose instead that a save contains private data and the owner wants to keep its contents unreadable on disk. That calls for encryption and a plan for the key. The related words are easy to mix up, but their jobs are not interchangeable:
+Lesson 10.8 used a hash to compare exact files and a signature to check a publisher's approval. Suppose instead that a save contains private data and the owner wants to keep its contents unreadable on disk. That calls for encryption and a plan for the key. The related words are easy to mix up, but their jobs are not interchangeable:
 
 <Panel title="Five tools, five jobs">
 
@@ -43,7 +43,7 @@ efficient for large payloads, but it leaves a problem: the key has
 to reach the other side without anyone copying it on the way.
 
 **Public-key** cryptography uses a public/private key pair, as
-[Lesson 9.8](/pages/9/07/#how-a-signature-is-made-and-checked) showed for
+[Lesson 10.8](/pages/9/07/#how-a-signature-is-made-and-checked) showed for
 signatures. In a public-key *encryption* scheme, anyone with your public key
 can protect a small message for you, while your private key is needed to open
 it. Picture giving out open padlocks and keeping their key. That picture does
@@ -97,7 +97,7 @@ The lab uses XChaCha20-Poly1305 from the RustCrypto `chacha20poly1305` crate. On
   caption="One sealed envelope, in the order `seal` writes it. `split_at_checked(24)` in the decryption code is what separates the nonce from everything after it."
 />
 
-The nonce is not a password and does not need to be hidden. It must be unique for messages protected by the same key. XChaCha20’s larger nonce makes random generation practical, but the program still stores it with the ciphertext so decryption can use the same value.
+The nonce, a number used only once per message under one key, is not a password and does not need to be hidden. It must be unique for messages protected by the same key. XChaCha20’s larger nonce makes random generation practical, but the program still stores it with the ciphertext so decryption can use the same value.
 
 <MarginNote kind="brief">Store the nonce beside the ciphertext, but keep the key separate and avoid reusing a nonce with that key.</MarginNote>
 
@@ -192,7 +192,7 @@ cipher
 
 </SpeedType>
 
-Do not return partly decrypted data after an authentication error. Do not explain whether the key, nonce, tag, context, or ciphertext was wrong to an untrusted caller; one generic failure avoids turning error messages into an oracle.
+Do not return partly decrypted data after an authentication error. Do not explain whether the key, nonce, tag, context, or ciphertext was wrong to an untrusted caller; one generic failure avoids turning error messages into an oracle: a hint an attacker can query again and again to learn which part of a guess was right.
 
 ## The key is the hard part
 
@@ -268,7 +268,7 @@ stateDiagram-v2
 
 Generation needs a cryptographically secure random source. Storage needs an access
 boundary. Use should keep the plaintext and key alive for no longer than necessary.
-Rotation needs a way to distinguish old envelopes and either read or migrate them.
+Rotation, replacing the key with a new one, needs a way to distinguish old envelopes and either read or migrate them.
 Retirement needs a policy for old backups. Recovery needs an answer for a lost key;
 otherwise “secure” may simply mean “the player's save is gone forever.”
 
@@ -298,9 +298,9 @@ That third test is easy to forget and is exactly why tests should describe the s
 
 ## Analysis does not magically reveal plaintext
 
-During the course fixture's execution, you may see plaintext where the program uses it, the key where the crypto API receives it, and ciphertext where the file is written. That does not mean encryption “does nothing.” Encryption protects data outside the trusted processing moment, such as at rest or in transit.
+While the `crypto_demo` program runs under a debugger, you may see plaintext where the program uses it, the key where the crypto API receives it, and ciphertext where the file is written. That does not mean encryption “does nothing.” Encryption protects data outside the trusted processing moment, such as at rest or in transit.
 
-Use breakpoints and data-flow tracing to follow the fixture's complete key lifecycle: creation, use, storage, rotation, and destruction. A partial trace can make a correct design look broken.
+Use breakpoints and data-flow tracing to follow the demo's complete key lifecycle: creation, use, storage, rotation, and destruction. A partial trace can make a correct design look broken.
 
 Also keep a checksum separate from a cryptographic authenticator. A checksum
 detects accidental corruption, but anyone who can edit the file can recompute
@@ -323,6 +323,6 @@ A valid MAC or AEAD tag requires the secret key.
 
 The file lessons have now taken a saved value from readable text to binary
 fields, mod assets, archives, integrity checks, and encrypted payloads. Each
-format defines its own fields, boundaries, and validation checks. The shared habit is to identify the bytes, parse them within bounds, verify the expected form, and keep a way back. Chapter 10
+format defines its own fields, boundaries, and validation checks. The shared habit is to identify the bytes, parse them within bounds, verify the expected form, and keep a way back. Chapter 11
 follows a different kind of game mod: a Lua script that the game deliberately
 loads and runs through a limited host interface.

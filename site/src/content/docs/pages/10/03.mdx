@@ -124,7 +124,7 @@ An integrity level is not a score for whether software is good or bad. It is one
 
 ## The target has a security descriptor
 
-A process object also has a security descriptor. Its **DACL**—Discretionary Access Control List—describes which trustees may receive which rights. When `OpenProcess` runs, Windows checks the requested rights against this information and the restrictions on protected processes.
+A process object also has a security descriptor. Its **DACL**—Discretionary Access Control List—describes which trustees (accounts and groups) may receive which rights. When `OpenProcess` runs, Windows checks the requested rights against this information and the restrictions on protected processes.
 
 This explains a common beginner mistake: “I found the PID, so why did reading memory fail?” Finding and opening are separate steps with different permissions.
 
@@ -148,7 +148,7 @@ These course tools use several process rights:
 
 `PROCESS_ALL_ACCESS` is not a convenient “make it work” flag. It requests many unrelated powers and makes failures harder to diagnose.
 
-The original helper asks Windows for every process right just to query an executable path. `OwnedHandle` owns the returned handle, and `query_full_process_image_name` is the path-query helper below.
+The "Before" version below asks Windows for every process right just to query an executable path. `OwnedHandle` owns the returned handle, and `query_full_process_image_name` is the path-query helper below.
 
 ```rust title="Before: ask for every process right"
 fn query_process_path(pid: u32) -> windows::core::Result<PathBuf> {
@@ -364,4 +364,4 @@ References: [Microsoft process security and access rights](https://learn.microso
 Transfer the idea to a file: `CreateFileW` can return a handle opened for
 reading only. Knowing the path does not turn that existing handle into a
 writing one. The file API may succeed at a read and refuse a write for the
-same reason this chapter's query-only process handle cannot read game memory.
+same reason this lesson's query-only process handle cannot read game memory.

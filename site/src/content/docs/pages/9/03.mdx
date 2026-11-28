@@ -15,7 +15,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## Identify one surface
 
-Lesson 9.2 changed the `build=` character-stat line in Flare's `avatar.txt` save and reloaded the character. Another stored resource controls what a game draws: an image file. We can use the same identify → copy → change one thing → reload → verify method, this time looking for a visible mark on a texture.
+Lesson 10.2 changed the `build=` character-stat line in Flare's `avatar.txt` save and reloaded the character. Another stored resource controls what a game draws: an image file. We can use the same identify → copy → change one thing → reload → verify method, this time looking for a visible mark on a texture.
 
 In the offline Urban Terror target, choose a distinctive wall, sign, or object. Walk close enough to see its texture clearly.
 
@@ -33,7 +33,7 @@ Urban Terror’s `q3ut4` folder contains `.pk3` files. A PK3 is a ZIP archive wi
 q3ut4\zUrT43_001.pk3
 ```
 
-Inside it, browse to `env\austria`. These six images form the Austria map’s skybox.
+Inside it, browse to `env\austria`. These six images form the Austria map’s skybox: pictures drawn on the sides, top, and bottom of a huge box around the player to look like the distant sky.
 
 ## Prove the file
 
@@ -60,7 +60,7 @@ Restart or reload the level. If the mark appears on the chosen surface, the mapp
 
 ## Perform the Austria skybox hack
 
-Extract `zUrT43_001.pk3` to a work folder. Keep the original PK3 as a backup. The extracted tree has the sky images three folders down:
+Extract `zUrT43_001.pk3` to a work folder. Keep the original PK3 as a backup. The extracted tree has the sky images two folders down, in `env\austria`:
 
 <FileTree>
 
@@ -100,7 +100,7 @@ Close Urban Terror and give the tool the real archive path:
 
 The program opens the PK3 as ZIP, reads `env/austria/austriasky_dw.jpg`, rebuilds every archive entry, substitutes those bytes only for `env/austria/austriasky_up.jpg`, flushes the new archive, and atomically installs it with `ReplaceFileW`. The untouched original becomes `zUrT43_001.pk3.gha-backup`, and the tool refuses to replace any other PK3 name or overwrite that backup.
 
-The full implementation is [`urbanterror_pk3.rs`](/windows-labs/src/bin/urbanterror_pk3.rs). It uses the current `zip` crate API documented through Context7 and the shared Windows replacement helper in [`file_replace.rs`](/windows-labs/src/windows_impl/file_replace.rs).
+The full implementation is [`urbanterror_pk3.rs`](/windows-labs/src/bin/urbanterror_pk3.rs). It uses the `zip` crate and the shared Windows replacement helper in [`file_replace.rs`](/windows-labs/src/windows_impl/file_replace.rs).
 
 <Accordion title="Complete lab source: urbanterror_pk3.rs">
 
@@ -267,7 +267,7 @@ prefers a loose file at the same path is part of its load order, which
 
 ## Texture coordinates explain repetition
 
-A model's [texture coordinates](/pages/5/02/#materials-textures-and-light) map its surface to the image, so one texture can repeat, rotate, or cover many surfaces. Changing the image may affect more places than the one you first noticed. If the replacement appears upside down, the file and the engine disagree about which edge `v = 0` names (Lesson 7.1).
+A model's [texture coordinates](/pages/5/02/#materials-textures-and-light), a pair `(u, v)` stored at each vertex and running from 0 to 1 across the image, map its surface to the image, so one texture can repeat, rotate, or cover many surfaces. Changing the image may affect more places than the one you first noticed. If the replacement appears upside down, the file and the engine disagree about which edge `v = 0` names (Lesson 7.1).
 
 <MarginNote kind="narration">One replacement image may alter several walls because the model reuses it. Check other surfaces before assuming the edit affects only your test corner.</MarginNote>
 
@@ -287,7 +287,7 @@ A texture is one image. A 3D model contains arrays of vertex positions and other
 group that maintains OpenGL, and it is a good example because it is plain about its own
 structure. A glTF model is a **JSON** description of what is in the model, in `.gltf` text
 with its binary data alongside, or all packed in one `.glb` file. Reading it is the
-two-stage parse from Lesson 9.1: first check that the bytes are valid JSON of the right
+two-stage parse from Lesson 10.1: first check that the bytes are valid JSON of the right
 shape, then check that what the JSON says makes sense.
 
 The JSON is a set of lists that point at each other by position. The smallest useful model
@@ -335,7 +335,7 @@ The rest of a model hangs off the same pattern: **materials** (colours, textures
 whether the surface is opaque, cut out, or blended, as Lesson 7.2 explained), **skins**
 (the skeleton, with the bone indices and weights of Lesson 7.6), **animations** (lists of
 times and values for a node's translation, rotation, or scale, played with the
-interpolation of Lesson 4.7), and free-form **extras** where a game can store its own data.
+interpolation of Lesson 4.4), and free-form **extras** where a game can store its own data.
 A scene viewer is a tool that does nothing but load such a file and show it, which is the
 quickest way to see what a model contains.
 
@@ -359,7 +359,7 @@ to avoid that.
 The sound card asks for audio in small buffers. A buffer of 1,024 samples at 44,100 samples
 a second lasts 1,024 ÷ 44,100 = 0.0232 seconds, about 23 ms. If the engine has not filled
 the next one by then, the listener hears a click. So audio runs on its own thread with its
-own deadline, apart from the frame loop, as Lesson 11.8 describes.
+own deadline, apart from the frame loop, as Lesson 6.6 describes.
 
 Some properties are simple to compute:
 
@@ -367,11 +367,11 @@ Some properties are simple to compute:
   every frequency doubles. A pure test tone of 440 hertz is generated as `sin(2π × 440 × t)`,
   and at 44,100 samples a second one cycle is 44,100 ÷ 440 ≈ 100 samples long.
 - **Position.** A sound that comes from a place gets quieter with distance, say by
-  `1 ÷ distance`, and is placed left or right by the dot product (Lesson 4.7) of the
+  `1 ÷ distance`, and is placed left or right by the dot product (Lesson 4.4) of the
   direction to it with the listener's right-hand direction. With the listener facing `+y`,
   so that right is `+x`, a sound at `(3, 4, 0)` is 5 away, in the direction `(0.6, 0.8, 0)`, so
   its pan is 0.6, to the right, and its loudness is 1 ÷ 5 = 0.2. Splitting that between the
-  ears by `(1 − pan) ÷ 2` and `(1 + pan) ÷ 2` gives a left volume of 0.2 × 0.2 = 0.04 and a
+  ears by `(1 − pan) ÷ 2` and `(1 + pan) ÷ 2` gives shares of (1 − 0.6) ÷ 2 = 0.2 and (1 + 0.6) ÷ 2 = 0.8, so a left volume of 0.2 × 0.2 = 0.04 and a
   right volume of 0.2 × 0.8 = 0.16.
 - **Triggers.** A sound effect usually plays in response to an event, such as "coin 42 was
   collected" (Lesson 1.3). The music follows the game's state, and changing tracks is a
