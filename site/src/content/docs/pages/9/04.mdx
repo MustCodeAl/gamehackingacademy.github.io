@@ -15,7 +15,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## Supported data beats live patching
 
-Lesson 9.4 replaced an Urban Terror skybox image while keeping the required file shape. A game may also load editable definitions that control behavior. Flare's unit files let us change one enemy without finding a live pointer or rewriting executable code.
+Lesson 10.4 replaced an Urban Terror skybox image while keeping the required file shape. A game may also load editable definitions that control behavior. Flare's unit files let us change one enemy without finding a live pointer or rewriting executable code.
 
 Flare defines many items, enemies, powers, and maps in text files. That makes it an excellent modding target.
 
@@ -33,7 +33,7 @@ In the standard Windows install, start here:
 C:\Program Files (x86)\Flare\mods
 ```
 
-`mods.txt` normally lists `fantasycore` followed by `empyrean_campaign`. Lower entries override higher entries.
+`mods.txt` normally lists `fantasycore` followed by `empyrean_campaign`. An entry lower in the file overrides the entries above it.
 
 ## Learn the override order
 
@@ -47,7 +47,7 @@ base game
 → your unit mod
 ```
 
-Do not copy an entire base data folder into the mod. You would accidentally freeze and override unrelated files.
+Do not copy an entire base data folder into the mod. You would accidentally override unrelated files with old copies of them.
 
 <MarginNote kind="narration">Copying unchanged base files into a mod can hide later game updates. Override only the definitions and assets that your change actually needs.</MarginNote>
 
@@ -55,7 +55,7 @@ Do not copy an entire base data folder into the mod. You would accidentally free
 
 Some engines prefer a loose file over the same path inside an archive. Others require rebuilding the archive.
 
-If extracting:
+If you extract an archive to edit it:
 
 - keep the directory structure;
 - reject absolute and parent-traversal paths;
@@ -93,7 +93,7 @@ The base file points to shared animation data. The campaign file supplies the vi
 
 <MarginNote kind="alternative">Follow the unit as a chain of references: statistics lead to animation data, which selects rectangles from the sprite sheet.</MarginNote>
 
-The original lesson's exact visible data hack is:
+The full replacement file used in this lab is:
 
 ```text
 INCLUDE enemies/base/zombie.txt
@@ -192,7 +192,7 @@ A unit definition may point to:
 
 </Frame>
 
-Copy or create only assets your mod changes. Keep paths relative and verify case sensitivity—Windows may accept a path that Linux rejects.
+Copy or create only assets your mod changes. Keep paths relative and match upper and lower case exactly: Windows ignores case in file names, but Linux does not, so a path that works on Windows can fail on Linux.
 
 Follow the animation reference from `zombie.txt` to its animation file, then follow that file to the zombie sprite sheet (`zombie.png`). Make a copy inside your mod with the same relative path and paint a blue background behind every animation frame. Do not resize the sheet or move frames: the animation file selects fixed rectangles from it.
 
@@ -252,7 +252,7 @@ Do not redistribute original copyrighted assets when a small patch, generated re
 
 ## Prefer supported data files when they meet the goal
 
-The course began by changing one number in live memory. It ends with a supported, versioned, removable mod.
+The book began by changing one number in live memory. This lesson reached a supported, versioned, removable mod.
 
 Both approaches teach how games represent behavior, but the file-based mod has strong advantages:
 
