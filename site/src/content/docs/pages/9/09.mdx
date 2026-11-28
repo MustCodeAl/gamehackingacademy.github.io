@@ -17,7 +17,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 ## A binary save is not text
 
-[Lesson 9.2](/pages/9/02/) edited Flare's text `avatar.txt` save. Its
+[Lesson 10.2](/pages/9/02/) edited Flare's text `avatar.txt` save. Its
 `build=5,1,1,2` line records a character whose Physical attribute is 5 and
 is readable in any text editor. Many saves are not. They store numbers as raw bytes, the
 same way a `u32` sits in memory, because that is smaller and faster to load.
@@ -151,8 +151,8 @@ The level at offset 10 is a single byte, `03`, so there is no order to get
 wrong: it is 3.
 
 Reading in the wrong order gives a number that is obviously off, which makes a
-useful check: read biggest byte first, `FA 00 00 00` is `0xFA000000`, which is
-250 × 16,777,216 = 4,194,304,000 gold. When one byte
+useful check: read with the biggest byte first, `FA 00 00 00` becomes `0xFA000000`, which is
+250 × 16,777,216 (that is, 256 × 256 × 256) = 4,194,304,000 gold. When one byte
 order gives a plausible value and the other gives billions, the plausible one is
 almost always the right one.
 
@@ -267,7 +267,7 @@ details decide whether an edit can be undone:
   recomputing the checksum at its new offset, 17. Getting any one of the three
   wrong makes the loader refuse the file.
 - A program that edits saves should write the result to a temporary file and
-  then replace the original in one step, as in [Lesson 9.2](/pages/9/02/#write-atomically), so a crash mid-write cannot leave half a
+  then replace the original in one step, as in [Lesson 10.2](/pages/9/02/#write-atomically), so a crash mid-write cannot leave half a
   save.
 
 ## When a hex editor cannot help
@@ -276,23 +276,23 @@ Everything above depends on each field being stored as plain bytes at a known
 place. Two common designs break that assumption:
 
 - A **compressed** save stores an encoded form of the data. gzip, a common
-  compression format, starts its files with `1F 8B`, the same bytes Lesson 8.2
+  compression format, starts its files with `1F 8B`, the same bytes Lesson 9.3
   found at the start of Wesnoth's network payloads. The gold field is not
   anywhere in the file as plain bytes, and changing one compressed byte changes
-  how everything after it decompresses; gzip's own CRC-32 at the end of the
+  how everything after it decompresses; gzip's own CRC-32 checksum at the end of the
   stream then fails. The file has to be decompressed, edited, and compressed
   again with a tool that understands the format.
 - An **encrypted** save looks like random bytes: no readable text in the
   character column, and every value from `00` to `FF` appearing about equally
   often. Changing the encrypted bytes, the **ciphertext**, changes what they
   decrypt to in ways nobody can choose, and authenticated encryption, covered in
-  [Lesson 9.9](/pages/9/08/), refuses the altered file outright. Without the key
+  [Lesson 10.10](/pages/9/08/), refuses the altered file outright. Without the key
   there is nothing to edit.
 
 The two-save comparison tells these cases apart quickly. A plain format changes
 a handful of bytes, as it did above; a compressed file, or one encrypted afresh
 on every save, changes almost everything from the first difference onward. If
-the save turns out to be text after all, Lesson 9.2's key/value editing is
+the save turns out to be text after all, Lesson 10.2's key/value editing is
 simpler than any hex edit.
 
 ## The lab
