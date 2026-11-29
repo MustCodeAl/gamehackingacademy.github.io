@@ -1096,11 +1096,11 @@
                 draw();
                 if (i < trace.length - 1) {
                     i += 1;
-                    timer = setTimeout(tick, 650);
+                    timer = window.setTimeout(tick, 650);
                 }
                 else {
                     change.textContent = `Replayed ${trace.length} inputs. The machine ends in ${name(endOf(trace))}.`;
-                    timer = setTimeout(() => { walk = null; timer = null; draw(); }, 1800);
+                    timer = window.setTimeout(() => { walk = null; timer = null; draw(); }, 1800);
                 }
             };
             tick();

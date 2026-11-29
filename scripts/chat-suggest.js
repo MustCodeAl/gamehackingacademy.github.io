@@ -402,7 +402,7 @@
             if (text === spoken)
                 return;
             clearTimeout(speakTimer);
-            speakTimer = setTimeout(function () {
+            speakTimer = window.setTimeout(function () {
                 spoken = text;
                 var stop = /[?!.]$/.test(text) ? " " : ". ";
                 live.textContent = text ? "Suggestion: " + text + stop + (coarse ? "Tap Use to take it." : "Press Tab to use it.") : "";
