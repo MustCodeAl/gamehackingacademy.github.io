@@ -397,7 +397,7 @@
 
   function scheduleClose(): void {
     clearTimeout(closeTimer);
-    closeTimer = setTimeout(hide, CLOSE_DELAY);
+    closeTimer = window.setTimeout(hide, CLOSE_DELAY);
   }
 
   // ------------------------------------------------------------------
@@ -418,7 +418,7 @@
     }
     var pointer = { x: event.clientX, y: event.clientY };
     clearTimeout(openTimer);
-    openTimer = setTimeout(function () { open(info, pointer); }, card && !card.hidden ? SWITCH_DELAY : OPEN_DELAY);
+    openTimer = window.setTimeout(function () { open(info, pointer); }, card && !card.hidden ? SWITCH_DELAY : OPEN_DELAY);
   });
 
   document.addEventListener("pointerout", function (event) {

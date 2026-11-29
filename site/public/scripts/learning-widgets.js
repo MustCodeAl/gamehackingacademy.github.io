@@ -768,7 +768,7 @@
                 chip.style.transform = `translate(191px, ${sourceY + 6}px)`;
                 chip.setAttribute("opacity", "1");
                 if (motionAllowed()) {
-                    animationTimer = setTimeout(() => {
+                    animationTimer = window.setTimeout(() => {
                         chip.style.transition = "transform 550ms ease";
                         chip.style.transform = `translate(223px, ${targetY - 14}px)`;
                     }, 20);

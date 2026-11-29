@@ -598,7 +598,7 @@
     mount();
     new MutationObserver(function () {
       clearTimeout(timer);
-      timer = setTimeout(mount, 120);
+      timer = window.setTimeout(mount, 120);
     }).observe(root, { attributes: true, attributeFilter: ["data-academy-chat", "data-academy-theme", "data-theme"] });
   }
 
