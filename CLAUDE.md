@@ -164,8 +164,7 @@ concept by title or search. A code block needs enough nearby context to show
 its purpose, inputs, and observable result. Chapter 13 remains **Advanced Game
 Hacking**. Several later chapters now display lessons in a different order
 from their historical URL filenames; use each page's `chapter` and
-`sidebar.order` metadata for reading order, and keep the URL stable. The
-`docs.json` generator follows that metadata too.
+`sidebar.order` metadata for reading order, and keep the URL stable.
 The user clarified that `gh-pages` is the final target. The revised authored
 source remains on `codex/book-revision`; its complete static build was merged
 into `gh-pages` through PR #2, the structural follow-up through PR #4, and
@@ -179,7 +178,7 @@ intact.
 The 2026-09-29 chapter-flow pass on `codex/book-revision` changes the **display
 order** of later chapters while preserving historical lesson URLs. Read the
 current map in `BOOK_REVISION_PROGRESS.md` before editing lesson references.
-The sidebar and `docs.json` generator now read `chapter`/`sidebar` metadata
+The sidebar now reads `chapter`/`sidebar` metadata
 through `site/src/data/lesson-index.mjs`; do not infer reading order from URL
 folders. The broad teaching path is executable analysis → hooks → 3D/rendering
 and tool integration → networks → game files → Lua → Windows processes →

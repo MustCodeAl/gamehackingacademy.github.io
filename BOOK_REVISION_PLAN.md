@@ -331,7 +331,6 @@ Primary future edits belong in `site/src/content/docs/pages/`. Related teaching 
 - inline `Quiz`, `ConceptLab`, and other learning components inside MDX;
 - `site/src/data/chapters.mjs`: chapter names/summaries shared by navigation and generated surfaces;
 - `site/src/pages/contents.astro`, `print.astro`, `llms.txt.ts`, and `llms-full.txt.ts`: verify their output after content changes; do not change their implementation unless an actual integration problem requires it;
-- `docs.json` and `site/scripts/write-docs-json.mjs`: regenerate the navigation manifest only if additions/renames require it.
 
 Do not change CSS, plugins, components, crate implementations, dependencies, or build configuration merely to carry out an editorial plan. If an illustrative program really must change later, separately identify its runnable source and affected tests; never silently let the lesson diverge from the lab.
 
@@ -374,9 +373,8 @@ These checks are planned, not run as part of preparing this document:
 3. From `site/`, run `rtk proxy bun run build` with a bounded timeout. This is the existing build command, including lab sync and diagram prerendering; it is not a publishing command.
 4. Inspect the built pilot and chapter-boundary pages in a browser: headings, diagrams, code blocks, inline learning widgets, end quizzes, previous/next links, contents, print, and LLM reading order.
 5. If runnable examples are changed in a later authorized implementation, run the relevant existing crate tests (for example `rtk proxy cargo test --manifest-path rust-labs/Cargo.toml` from the repository root). Inspect the affected crate first. Do not claim Windows execution was tested on macOS.
-6. If lessons are added or renamed, use the existing `rtk proxy bun run docs-json` from `site/`, then review its changes. Do not regenerate it needlessly for prose-only edits.
-7. Report failures, environmental blockers, and unrun checks honestly. Do not fix unrelated implementation issues under the guise of this editorial task.
-8. The user has authorized finishing and committing the revision on a new
+6. Report failures, environmental blockers, and unrun checks honestly. Do not fix unrelated implementation issues under the guise of this editorial task.
+7. The user has authorized finishing and committing the revision on a new
    branch, then asking Claude to merge it when it is ready. The user later
    clarified that `gh-pages` is the final target and authorized correcting the
    branch: the complete generated build was merged through PR #2. The mistaken

@@ -53,9 +53,9 @@ const distDir = join(siteDir, 'dist');
 
 // The published site must match a commit, so its message can name that commit.
 // The build also copies in every lab folder, so they count as much as site/.
-const SOURCES = ['site', 'rust-labs', 'windows-labs', 'lua-labs', 'advanced-memory-labs', 'firmware-labs', 'docs.json'];
+const SOURCES = ['site', 'rust-labs', 'windows-labs', 'lua-labs', 'advanced-memory-labs', 'firmware-labs'];
 if (git(['status', '--porcelain', '--', ...SOURCES.filter((entry) => existsSync(join(root, entry)))], root)) {
-	console.error('Commit or stash your changes to the book (site/, the labs, docs.json) first, so the live site matches a commit.');
+	console.error('Commit or stash your changes to the book (site/ and the labs) first, so the live site matches a commit.');
 	process.exit(1);
 }
 const source = git(['rev-parse', '--short', 'HEAD'], root);

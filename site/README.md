@@ -12,7 +12,6 @@ bun run build    # static site in dist/
 - Chapter review questions: `public/scripts/learning-widgets.js`
 - Figures, quizzes, labs, and layout overrides: `src/components/`
 - Palettes and component styles: `src/styles/`
-- Context7 navigation: `bun run docs-json` regenerates `../docs.json`
 
 ## Writing lessons in MDX
 

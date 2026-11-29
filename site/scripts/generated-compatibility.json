@@ -186,10 +186,6 @@
       "implementation": "sync-labs.ts"
     },
     {
-      "entry": "write-docs-json.mjs",
-      "implementation": "write-docs-json.ts"
-    },
-    {
       "entry": "write-reader-editions.mjs",
       "implementation": "write-reader-editions.ts"
     }

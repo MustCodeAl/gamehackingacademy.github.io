@@ -22,7 +22,6 @@
   },
   "include": [
     "scripts/sync-labs.ts",
-    "scripts/write-docs-json.ts",
     "scripts/write-reader-editions.ts",
     "scripts/reader-fallbacks.ts",
     "scripts/add-context7-widget.ts",
