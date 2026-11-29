@@ -2,6 +2,8 @@
 import AccountControls from './AccountControls.astro';
 import AudioControls from './AudioControls.astro';
 import '../styles/reader-voice.css';
+// The SVG attribute types do not list the global `hidden` attribute, so it is spread in.
+const hiddenAttr = { hidden: true };
 // The listening edition's controls, in two parts that share one player.
 //   - The dock holds what a listener needs at any moment: go back or forward a
 //     paragraph, play or pause, stop, change the speed, see the progress, and
@@ -43,7 +45,7 @@ const id = lessonNumber.replace('.', '-');
 			</button>
 			<button type="button" class="reader-dock__primary" data-speech-play>
 				<svg data-speech-icon-play viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z" /></svg>
-				<svg data-speech-icon-pause viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z" /></svg>
+				<svg data-speech-icon-pause viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...hiddenAttr}><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z" /></svg>
 				<span class="reader-dock__label" data-speech-play-label>Play</span>
 			</button>
 			<button type="button" data-speech-forward disabled title="Forward to the next paragraph">

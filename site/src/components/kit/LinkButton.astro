@@ -1,12 +1,10 @@
 ---
 // Starlight's LinkButton, with the site's base path added to links that start with /.
 import { LinkButton as StarlightLinkButton } from '@astrojs/starlight/components';
+import type { ComponentProps } from 'astro/types';
 
-interface Props {
-	href: string;
-	variant?: 'primary' | 'secondary' | 'minimal';
-	icon?: string;
-}
+// Starlight's own props, so `icon` keeps its icon-name type; only `href` is narrowed to a plain string.
+type Props = Omit<ComponentProps<typeof StarlightLinkButton>, 'href'> & { href: string };
 
 const { href, ...rest } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

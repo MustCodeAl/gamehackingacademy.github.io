@@ -2,6 +2,8 @@
 // Read the lesson aloud without leaving the page. Starting reveals a compact player pinned to the bottom of the screen.
 interface Props { readerUrl: string; title: string }
 const { readerUrl, title } = Astro.props;
+// The SVG attribute types do not list the global `hidden` attribute, so it is spread in.
+const hiddenAttr = { hidden: true };
 ---
 <div class="read-here" data-read-here data-reader-url={readerUrl} data-reader-skip role="group" aria-label={`Read ${title} aloud on this page`}>
   <button type="button" class="read-here__start" data-read-here-play disabled>Read here</button>
@@ -14,7 +16,7 @@ const { readerUrl, title } = Astro.props;
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5h2.4v14H6zM19 5.5v13L9.6 12z" /></svg>
       </button>
       <button type="button" class="read-here__main" data-read-here-toggle aria-label="Pause reading">
-        <svg data-read-here-icon-play viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M7 4.5v15l12-7.5z" /></svg>
+        <svg data-read-here-icon-play viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...hiddenAttr}><path d="M7 4.5v15l12-7.5z" /></svg>
         <svg data-read-here-icon-pause viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z" /></svg>
         <span data-read-here-toggle-label>Pause</span>
       </button>

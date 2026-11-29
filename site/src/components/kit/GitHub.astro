@@ -1,6 +1,7 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
 import { Code } from 'astro:components';
+import type { ComponentProps } from 'astro/types';
 import { sourceInfo } from '../../lib/github.ts';
 import { academyCodeTheme, ROLE_COLORS } from '../../data/code-theme.ts';
 interface Props { path: string; title?: string; codeShown?: boolean }
@@ -9,7 +10,7 @@ const { lines, language, githubUrl, served, text } = sourceInfo(path);
 const name = path.split('/').at(-1);
 const folder = path.split('/').slice(0, -1).join('/');
 const languages: Record<string, string> = { rs: 'rust', lua: 'lua', toml: 'toml', c: 'c', cpp: 'cpp', h: 'c', ps1: 'powershell', sh: 'bash', md: 'markdown', json: 'json', mjs: 'javascript', js: 'javascript', ts: 'typescript' };
-const lang = languages[path.split('.').at(-1)!] ?? 'text';
+const lang = (languages[path.split('.').at(-1)!] ?? 'text') as NonNullable<ComponentProps<typeof Code>['lang']>;
 let body = '';
 try { body = Astro.locals.starlightRoute.entry.body ?? ''; } catch { /* print outside a Starlight route */ }
 const normalized = (value: string) => value.replace(/\r\n?/g, '\n').trim();
