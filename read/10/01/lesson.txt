@@ -2,13 +2,13 @@ The Running Game as a Process
 
 Section: A program file is not a running process.
 
-The previous chapters followed executable files, saved data, mods, and scripts. All of them meet in a running Windows process. The executable’s bytes help create that process, but the running game contains more than that file.
+The previous chapters followed executable files, machine code, and memory values. All of them meet in a running Windows process. The executable’s bytes help create that process, but the running game contains more than that file.
 
 wesnoth.exe on disk is a program file. When Windows starts it, Windows creates a process: an isolated running instance with its own address space, handles, threads, security information, and loaded modules.
 
-That distinction matters. The P E, portable executable, chapter reads the file on disk. A debugger or memory tool studies the running process after Windows has mapped that file and its DLLs into virtual memory.
+That distinction matters. Lessons 5.1 and 5.2 read the file on disk. A debugger or memory tool studies the running process after Windows has mapped that file and its DLLs into virtual memory.
 
-The questions now come in a useful order: what runtime owns the game’s objects, which exact build is running, what access Windows grants, and how pages and threads change while the game runs. A dump at the end of the chapter will preserve a slice of that state for later inspection.
+Each question about a running game has its own lesson: what runtime owns the game’s objects (Lesson 8.1), what access Windows grants (Lessons 8.2 and 8.3), and how pages and threads change while the game runs (Lessons 8.4 and 8.5). Later chapters ask which exact build is running (Lesson 11.10) and how a crash dump preserves a slice of this state for later inspection (Lesson 13.5).
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -18,7 +18,7 @@ A process groups process-wide resources and a set of independently scheduled thr
 
 Threads share the process address space and handles, but each thread needs its own registers, stack, and thread bookkeeping so Windows can pause and resume it.
 
-The P E entry point is also not automatically the game’s main function. Windows transfers control to startup code chosen by the executable and its runtime. That code can initialize security state, global constructors, thread-local storage, and library support before it calls the developer’s main function. Reverse the startup chain as a sequence of responsibilities rather than labeling the first code address “main.”
+The P E, portable executable, entry point is also not automatically the game’s main function. Windows transfers control to startup code chosen by the executable and its runtime. That code can initialize security state, global constructors, thread-local storage, and library support before it calls the developer’s main function. Reverse the startup chain as a sequence of responsibilities rather than labeling the first code address “main.”
 
 Section: What Windows creates for a running process.
 
@@ -108,7 +108,7 @@ Result makes that race visible. The tool should report a normal error instead of
 
 Section: Lab: connect the file map to the live process.
 
-Start one offline course game, then run both existing tools. 3CCD91 is the sample Wesnoth R V A, relative virtual address, examined in Lessons 5.1 and 5.2; it is a position relative to the module base, not a live address to reuse after a restart. Replace it with an R V A you verified for the exact local build if your file differs:
+Start one offline lab game, then run both tools below. 3CCD91 is the sample Wesnoth R V A, relative virtual address, examined in Lessons 5.1 and 5.2; it is a position relative to the module base, not a live address to reuse after a restart. Replace it with an R V A you verified for the exact local build if your file differs:
 
 Terminal window
 

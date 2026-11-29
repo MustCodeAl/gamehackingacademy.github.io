@@ -2,7 +2,7 @@ Save Formats and Safe Editing
 
 Section: Locate the save by behavior.
 
-Lesson 10.1 followed one Flare character’s Physical value from running state into avatar.txt. Now we will prove the exact path, change that file once, and ask Flare to load it. Use Flare 1.12 with a disposable character. Start Process Monitor and filter to the game process.
+Lesson 11.2 followed one Flare character’s Physical value from running state into avatar.txt. Now we will prove the exact path, change that file once, and ask Flare to load it. Use Flare 1.12 with a disposable character. Start Process Monitor and filter to the game process.
 
 Save the game once, then look for file writes near that timestamp.
 
@@ -34,7 +34,7 @@ If the files differ almost everywhere, compression, encryption, timestamps, or a
 
 This helper compares only the shared prefix because zip ends with the shorter file. Check the two total lengths separately; an inserted field or newline also counts as a difference.
 
-The two-save comparison is a controlled experiment, not proof that every changed byte belongs to gold. Games may update play time, random state, timestamps, object order, or integrity data during the same save. Repeat the comparison with several values and one intentional change at a time. A real field should follow the chosen change consistently; unrelated changing bytes are background state.
+The two-save comparison is a controlled experiment, not proof that every changed byte belongs to the Physical value. Games may update play time, random state, timestamps, object order, or integrity data during the same save. Repeat the comparison with several values and one intentional change at a time. A real field should follow the chosen change consistently; unrelated changing bytes are background state.
 
 Section: Prefer a typed text format.
 
@@ -54,7 +54,7 @@ In the exact Flare 1.12 capture, the new character has:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The four build numbers are Physical, Mental, Offense, and Defense. The original visible hack changes them to:
+The four build numbers are Physical, Mental, Offense, and Defense. This lab’s edit sets all four to:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -74,7 +74,7 @@ hexadecimal 5 6 equals 5 times 16 + 6 equals 86: V.
 
 That fixed starting pattern is a magic number. The loader checks it before treating bytes as fields. A PNG likewise has a fixed signature; renaming either file changes neither its bytes nor its format.
 
-The next two bytes, 01 00, are the little-endian layout version 1. A loader uses the version to select a known layout; an editor must refuse an unknown version because fields may have moved. The GSAV lab returns UnsupportedVersion for anything other than 1.
+The next two bytes, 01 00, are the layout version 1, stored little-endian (low byte first). A loader uses the version to select a known layout; an editor must refuse an unknown version because fields may have moved. The GSAV lab returns UnsupportedVersion for anything other than 1.
 
 Section: A length-prefixed string.
 
@@ -84,7 +84,7 @@ The checksum follows the text, so it starts at 12 + 3 equals 15. Changing the na
 
 Check the prefix against the actual file size before trusting it. A damaged byte C8 means 12 times 16 + 8 equals 200; its claimed name ends at 12 + 200 equals 212, beyond a 19-byte file. The lab requires 12 + length + 4 to equal the real size and returns an error otherwise.
 
-Other formats end the text with a terminator, often C’s 00 byte. A prefix counts bytes; a terminator marks the end. A nearby number matching the text’s byte count is a clue, then test it with names of different lengths. Neither convention measures the number of displayed characters.
+Other formats end the text with a terminator, often C’s 00 byte. A prefix counts bytes; a terminator marks the end. A nearby number matching the text’s byte count is a clue; test it with names of different lengths. Neither convention measures the number of displayed characters.
 
 Alternative: A length prefix measures the string from its beginning; a terminator marks its ending. Both separate text from the bytes that follow.
 
@@ -94,9 +94,9 @@ Do not overwrite the original in place. Write a temporary sibling, flush it, the
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The important change is that the original path is not used as scratch space:
+The important change is that the original path is not used as scratch space.
 
-The original helper writes directly to the closed game’s disposable save file. Opening it for replacement truncates the old contents before the new data is completely written, so a failure can leave a partial save.
+The “Before” version below writes directly to the closed game’s disposable save file. Opening it for replacement truncates the old contents before the new data is completely written, so a failure can leave a partial save.
 
 Before: overwrite the original save in place
 
@@ -148,9 +148,9 @@ Terminal window
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The tool requires exactly one build= line, preserves CRLF versus LF, writes and flushes a sibling temporary file, and uses the windows crate’s ReplaceFileW with write-through. Windows installs the new file atomically and places the original at avatar.txt.gha-backup. It refuses to overwrite an existing backup.
+The tool requires exactly one build= line, preserves the file’s line endings (CRLF on Windows, LF on Unix), writes and flushes a sibling temporary file, and uses the windows crate’s ReplaceFileW with write-through. Windows installs the new file atomically and places the original at avatar.txt.gha-backup. It refuses to overwrite an existing backup.
 
-The backup is part of the tool’s data model, not clutter to delete immediately. The edit is not considered successful until Flare parses the new file, loads the character, and later saves it normally. That final save matters because the game wrote it: if the edited value is still there, the change survived the game’s own loader and serializer.
+The backup is part of the tool’s design, not clutter to delete immediately. The edit is not considered successful until Flare parses the new file, loads the character, and later saves it normally. That final save matters because the game wrote it: if the edited value is still there, the change survived the game’s own loader and serializer.
 
 The complete program is flare_save_editor.rs; the reusable Windows replacement boundary is file_replace.rs.
 

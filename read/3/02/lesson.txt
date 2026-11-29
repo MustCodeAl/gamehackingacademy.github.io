@@ -6,7 +6,7 @@ Our tool runs beside the game, not inside it. Windows must grant a process handl
 
 An address makes sense only in a process’s address space. The number hexadecimal 5 0 0 0 can exist in both processes without naming the same bytes. The process matters as much as the numeric address:
 
-Windows maps virtual addresses separately for each process. Reading a local pointer with the same number would inspect the tool’s own memory. A process handle names the target and carries the rights granted for this opening; the Windows read uses that handle with the target address and a byte count. Lesson 6.4 later examines handles in more depth.
+Windows maps virtual addresses separately for each process. Reading a local pointer with the same number would inspect the tool’s own memory. A process handle names the target and carries the rights Windows granted when the tool opened it; the Windows read uses that handle with the target address and a byte count. Lesson 8.3 later examines handles in more depth.
 
 That read is the Windows function ReadProcessMemory. Its arguments split cleanly into what belongs to the game and what belongs to the tool:
 
@@ -36,19 +36,19 @@ return valuenonzero on success
 
 Zero means the read failed. GetLastError then says why, such as ERROR_PARTIAL_COPY (299) when only part of the range could be read.
 
-For this lab, the program discovers wesnoth.exe with the Windows ToolHelp A P I, application programming interface,, opens it, resolves the verified pointer chain, and performs the guarded write. There is no P I D, process identifier, or raw-address placeholder for the reader to fill in.
+For this lab, the program discovers wesnoth.exe with the Windows ToolHelp A P I, application programming interface, (which lists the running processes), opens it, resolves the verified pointer chain, and performs the guarded write. There is no P I D, process identifier, (process ID number) or raw-address placeholder for you to fill in.
 
-An external tool cannot dereference a target-process pointer directly. Windows mediates the boundary, and the handle represents the particular access the observer was granted:
+An external tool cannot dereference a target-process pointer directly. Windows mediates the boundary, and the handle represents the particular access the observer (our tool) was granted:
 
-The returned bytes belong to the observer, but their interpretation is valid only for the target build and moment that justified the layout. A write is a separate, stronger capability and needs its own expected-value check.
+The returned bytes belong to the observer, but they describe the game only for the build (exact version) we verified, and only at the moment of the read. A write is a separate, stronger permission and needs its own expected-value check: read the value first, and write only if it matches what we expect.
 
 In brief: An external tool asks Windows to copy bytes out of the game, then reads its own copy. A write is a stronger power and needs its own check.
 
-Even two successful reads can describe different moments. Suppose the tool follows a player pointer, the game removes that player and reuses the same allocation, and the tool then reads health. Both requests can succeed while the combined result describes no real player:
+Even two successful reads can describe different moments. Suppose the tool follows a player pointer, the game removes that player and reuses the same block of memory, and the tool then reads health. Both requests can succeed while the combined result describes no real player:
 
-Watch that race. Each read can succeed while the pair of observations becomes inconsistent:
+This is a race between the tool and the game. Each read can succeed while the pair of observations becomes inconsistent:
 
-Check the returned byte count and revalidate the object path after a multi-step read. That reduces stale observations; it does not turn several Windows calls into one atomic snapshot. Lesson 4.3 builds a bounded double-capture check for that remaining uncertainty.
+Check the returned byte count and, after a multi-step read, check that the pointer chain still leads to the same object. That reduces stale observations; it does not turn several Windows calls into one atomic snapshot (one instant at which nothing in the game changes). Lesson 4.3 builds a bounded double-capture check for that remaining uncertainty.
 
 Section: Hands-on target: Wesnoth 1.14.9.
 
@@ -60,7 +60,7 @@ These constants belong to Wesnoth 1.14.9, 32-bit Windows. They are intentionally
 
 Section: Own the handle with a type.
 
-A Windows handle is an opaque ticket stored in one process’s handle table. It is not the process, file, event, or section itself, and it is not an address you should dereference. Windows uses the ticket to find the kernel-managed object and to remember which access rights this particular opening received. Two handles can therefore name the same object while granting different permissions.
+A Windows handle is an opaque ticket (a number that only Windows can interpret) stored in one process’s handle table. It is not the process, file, event, or section itself, and it is not an address you should dereference. Windows uses the ticket to find the kernel-managed object and to remember which access rights this particular opening received. Two handles can therefore name the same object while granting different permissions.
 
 That gives a handle four requirements:
 
@@ -86,7 +86,7 @@ Before: close the handle only on success
 
 Code example. The code’s comments explain: SAFETY: a numeric P I D is passed; Windows validates it and the requested rights. SAFETY: the handle is live and the local output buffer has four writable bytes. Windows validates the remote range; no local pointer to that range is dereferenced. SAFETY: this helper owns the live handle and has not closed it yet.
 
-RAII moves handle ownership into Process. Its open_with_access method requests the same rights, and read_u32 requires a complete four-byte copy. Leaving the function drops the owner on success and on every early return, while the original error still reaches the caller.
+RAII (Resource Acquisition Is Initialization: a value owns a resource and releases it when it goes out of scope) moves handle ownership into Process. Its open_with_access method requests the same rights, and read_u32 requires a complete four-byte copy. Leaving the function drops the owner on success and on every early return, while the original error still reaches the caller.
 
 Improved code
 
@@ -106,7 +106,7 @@ Alternative: Think of a self-closing door: however you leave the function, norma
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Process::list creates a TH32CS_SNAPPROCESS snapshot, initializes PROCESSENTRY32W.dwSize, and repeatedly calls Process32FirstW and Process32NextW. That code is shown in full in the linked source rather than being replaced by “enumerate processes here.”
+Process::list creates a TH32CS_SNAPPROCESS snapshot, initializes PROCESSENTRY32W.dwSize, and repeatedly calls Process32FirstW and Process32NextW to step through the snapshot. The full code is in the linked source. A snapshot is a frozen copy of the process list, so entries do not change while the loop runs.
 
 Section: Read into a byte buffer.
 
@@ -160,11 +160,11 @@ Section: Make failure useful.
 
 Test these cases:
 
-wrong P I D;
+wrong process name;
 
 target closed;
 
-malformed hex address;
+a gold amount that is not a number;
 
 unreadable address;
 

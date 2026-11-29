@@ -2,11 +2,11 @@ Programming Fundamentals
 
 We have already followed one value through a C P U, central processing unit, instruction (Lesson 1.2) and grouped it with one player’s other values (Lesson 1.3). Now we can write a small program that uses those ideas. We will start with 100 gold and ask what happens when an item costs 25. Lesson 1.8 will show the bytes this program uses before we try to find them in a running game.
 
-Call the two players in this lesson Ada and Bo. Ada starts with 100 gold and Bo with 40. The short Rust fragments each explain one idea, and the next lesson runs a separate complete program. Here we will also compare program logic, collections, and ways to organize code.
+Call the two players in this lesson Ada and Bo. Ada starts with 100 gold and Bo with 40. The short Rust fragments each explain one idea, and the next lesson runs a separate complete program. This lesson also covers program logic, collections, and ways to organize code.
 
 Section: Data, values, and types.
 
-Data is information stored or sent as bytes. A value is what those bytes mean when interpreted, and a type tells the program how to interpret and use them. For example, the four bytes 50 00 00 00 can represent the number 80 when read as a little-endian u32. We will work through the byte order in Lesson 1.8. For now, notice that “four bytes” and “80 health” describe different levels of the same information.
+Data is information stored or sent as bytes. A value is what those bytes mean when interpreted, and a type tells the program how to interpret and use them. For example, the four bytes 50 00 00 00 can represent the number 80 when read as a little-endian u32. The bytes are written in hexadecimal (Lesson 1.2), so 50 is 5 times 16 + 0 equals 80, and little-endian means the lowest byte comes first. We will work through the byte order in Lesson 1.8. For now, notice that “four bytes” and “80 health” describe different levels of the same information.
 
 The number 100 is a literal: a value written directly in the code. A variable is a name for a value the program can use. This first fragment names the current gold and the cost:
 
@@ -30,13 +30,13 @@ This input to calculation to stored state to display path helps us ask which val
 
 Section: An algorithm is a repeatable procedure.
 
-What if gold is only 10 and the cost is 25? A purchase should not be allowed. Because u32 cannot represent a negative number, blindly subtracting would also be the wrong operation. We need the branch from Lesson 1.2:
+What if gold is only 10 and the cost is 25? A purchase should not be allowed. Because u32 cannot represent a negative number, 10 minus 25 (which would be minus 15) has no valid result, so blindly subtracting would also be wrong. We need the branch from Lesson 1.2:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
 greater than or equal to asks whether gold is greater than or equal to cost. The answer is a boolean value, either true or false. if runs the instructions between the braces only when the answer is true. Starting with 100 gold, the comparison is true and gold becomes 75. Starting with 10, it is false and gold remains 10. The braces mark the group of statements controlled by the branch.
 
-This gives us a repeatable algorithm, meaning a procedure with ordered steps: read the current gold, compare it with the cost, and subtract only if the player can pay. The same procedure works for 100 gold and for 10 gold. An algorithm is the plan; Rust code is one exact way to express it. Its three building blocks are already visible here: do steps in sequence, use if to select a path, and later use a loop to repeat work for several players.
+This gives us a repeatable algorithm, meaning a procedure with ordered steps: read the current gold, compare it with the cost, and subtract only if the player can pay. The same procedure works for 100 gold and for 10 gold. An algorithm is the plan; Rust code is one exact way to express it. Two of its three building blocks are already visible here: do steps in sequence and use if to select a path. The third, a loop, will repeat work for several players.
 
 Predict first
 
@@ -66,17 +66,17 @@ For example, spend_if_possible(100, 25) returns 75. spend_if_possible(10, 25) re
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-This simple result does not tell the caller whether a purchase happened when the cost is zero. A later lesson introduces types that can represent success or failure explicitly. We only need the resulting gold amount here.
+This simple result does not always tell the caller whether a purchase happened: with a cost of zero, the returned gold equals the original gold, just as it does when the purchase is rejected. A later lesson introduces types that can represent success or failure explicitly. We only need the resulting gold amount here.
 
 Section: A value can have more than one role.
 
 Gold and cost are inputs to spend_if_possible; its returned amount is an output. The caller can store that output in its mutable gold variable. cost stays fixed during the calculation. Input, output, and mutable are therefore overlapping descriptions, not three separate kinds of variable. They answer “where does the value flow?” and “may it change?”
 
-Two other descriptions concern where a name is usable and how long its storage exists. A local name belongs to a scope such as one function. People often use global for a name available outside a single function, although the language’s visibility controls which code can use it. A Rust static item has storage for the entire program run. That storage duration does not by itself mean its contents can never change; Rust separately checks how code obtains shared or editable access; a long lifetime does not grant permission to mutate. See the Rust Reference’s static-item explanation for the complete access requirements. Our purchase calculation needs only its supplied inputs, so it does not need a shared global gold value.
+Two other descriptions concern where a name can be used and how long its storage exists. A local name can be used only inside the part of the program where it is declared, such as one function (its scope). People often use global for a name available outside a single function, although the language’s visibility rules control which code can use it. A Rust static item has storage for the entire program run. Living that long says nothing about whether its contents can change: Rust separately checks how code gets shared or editable access to it. See the Rust Reference’s static-item explanation for the complete access requirements. Our purchase calculation needs only its supplied inputs, so it does not need a shared global gold value.
 
 Section: Check affordability at the price boundary.
 
-The ordinary 100-gold purchase is a useful baseline case, sometimes informally called a base case. In recursive algorithms, “base case” has a more specific meaning: a case solved directly without another recursive call. For this affordability check, we are checking ordinary and unusual inputs. It is not enough to check only that example. An edge case exercises an unusual end of the allowed range, such as having zero gold. A boundary case checks where a decision changes: just below, exactly at, and just above the price. A corner case combines unusual conditions, such as zero gold and a zero price. These labels can overlap; the important part is writing down the inputs and expected result:
+The ordinary 100-gold purchase is a useful baseline case, sometimes informally called a base case. In recursion, where a function calls itself, “base case” has a more specific meaning: the case solved directly, without another such call. Checking only the ordinary purchase is not enough, so we also try unusual inputs. An edge case exercises an unusual end of the allowed range, such as having zero gold. A boundary case checks where a decision changes: just below, exactly at, and just above the price. A corner case combines unusual conditions, such as zero gold and a zero price. These labels can overlap; the important part is writing down the inputs and expected result:
 
 The exact-price case checks that greater than or equal to allows payment when gold equals cost. Changing it to greater than would reject that purchase. The free-item case also shows the limitation already mentioned: unchanged gold alone cannot tell us whether a purchase happened. The Rust Primer demonstrates an automated test for its stamina check; Hacking Fundamentals will check the conditions that permit a memory write.
 
@@ -114,7 +114,7 @@ The Player record groups fields belonging to one player; the array groups severa
 
 Section: Trace the two-player result.
 
-The function, record, and loop fragments above show both outcomes without seeing a longer program yet:
+The function, record, and loop fragments above give both players’ results without needing a longer program:
 
 The same purchase function visits each record. It changes gold, not health. The Rust Primer runs a separate stamina-based program with two runners and shows how Rust lends each record to a function in turn.
 
@@ -130,7 +130,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 The array supplies prices in sequence. The for loop repeats the body once per price. The if selects whether subtraction runs on that pass. Follow the stored gold, not just the prices:
 
-The final gold is 65. Order matters: if the 90-gold purchase came first, it could succeed while the later 25-gold purchase would fail. This is why reading unfamiliar logic means finding both which steps can run and when they run. A while loop also repeats, but it keeps going while its condition remains true; the for loop here has a known collection of three prices. Later lessons combine these same forms into scanners, parsers, and game bots.
+The final gold is 65 (100 minus 25 minus 10). Order matters: if the 90-gold purchase came first, it would succeed (100 minus 90 equals 10 gold left), and the later 25-gold purchase would fail (10 greater than or equal to 25 is false). This is why reading unfamiliar logic means finding both which steps can run and when they run. A while loop also repeats, but it keeps going while its condition remains true; the for loop here has a known collection of three prices. Later lessons combine these same forms into scanners, parsers, and game bots.
 
 Section: Name the result you need.
 
@@ -144,7 +144,7 @@ The array above has two fixed Player slots. A vector can grow when the number of
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The values are now 100, 75, and 65. A hash map instead looks up a value by key, and a queue takes waiting items in arrival order. T in Vec<T> names the stored item type. A grid groups rows and columns; a graph records connections. The operation you need determines the useful arrangement. Lesson 3.3 compares these choices with the full table and decision diagram before its bounded byte examples.
+The values are now 100, 75, and 65. This vector’s type is written Vec<T>, where T names the stored item type. A hash map instead looks up a value by key, and a queue takes waiting items in arrival order. A grid groups rows and columns; a graph records connections. The operation you need determines the useful arrangement. Lesson 3.3 compares these choices with the full table and decision diagram before its bounded byte examples.
 
 Section: Programming paradigms: ways to organize a purchase.
 

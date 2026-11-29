@@ -20,7 +20,7 @@ Section: Define the patch’s safety model first.
 
 In an offline game, the main danger is self-inflicted: patching the wrong build, splitting an instruction, losing restoration bytes, or unloading while the cave still runs. Write the safety model before writing the jump:
 
-This is a game-hacking safety contract, not an enterprise threat model. Its job is to prevent an experiment from turning uncertainty into a write.
+This table is a safety contract for one local experiment. Its job is to stop the tool from writing to memory when it is not sure what is there.
 
 The trusted core should stay small: target-profile selection, instruction decoding, the patch writer, and the restoration record. A menu theme, log formatter, or hotkey label should not be able to bypass byte verification. When more code can validate a patch, there are more places where a bug can create a wrong write.
 
@@ -32,7 +32,7 @@ Alternative: A patch plan is a work order, not the work itself: it describes the
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The planner performs no raw memory access. A disassembler should determine the whole-instruction span; never choose it by counting five arbitrary bytes.
+The planner performs no raw memory access. A disassembler should determine the whole-instruction span; never choose it by counting five bytes just because the jump itself is five bytes long.
 
 Section: Verify before writing.
 
@@ -40,9 +40,9 @@ The plan’s expected bytes are a build identity check at the precise hook site.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Do not turn a mismatch into a force option:
+Do not turn a mismatch into a force option. The next two versions of run_detour show the difference.
 
-The original helper writes the replacement immediately, then runs the feature. It neither checks the live instructions nor retains an owner that can restore them when the feature stops or returns an error. This is a teaching wrapper excerpt: AppliedPatch::apply must capture verified original bytes and install through a code-writing boundary; the buildable in-process lab below uses LocalPatch for that role.
+The first version writes the replacement immediately, then runs the feature. It neither checks the live instructions nor retains an owner that can restore them when the feature stops or returns an error. This is a teaching excerpt: AppliedPatch::apply must save the verified original bytes, make the code page writable, and only then write the replacement. The buildable in-process lab below uses LocalPatch for that role.
 
 Before: write a detour with no owned restoration
 
@@ -60,7 +60,7 @@ Code example. The code’s comments explain: Keep `applied` alive for the entire
 
 Takeaway: reject mismatched instructions and keep their original bytes owned until restoration finishes.
 
-The expected bytes are a tiny build fingerprint. If they differ, the planned jump may split a different instruction or replay the wrong behavior. Equal lengths keep the resume address stable. Finally, the AppliedPatch value represents the fact that the process is currently changed; when that value is restored or dropped, it still has the original bytes needed to undo the patch.
+The expected bytes are a tiny build fingerprint. If they differ, the planned jump may cut a different instruction in half, and the cave would replay the wrong instructions. Equal lengths keep the resume address stable. Finally, the AppliedPatch value represents the fact that the process is currently changed; when that value is restored or dropped, it still has the original bytes needed to undo the patch.
 
 If bytes differ, stop. Do not add a “force” switch to a beginner tool.
 
@@ -76,7 +76,7 @@ Narration: A cleanup error can otherwise disappear during destruction. Explicit 
 
 Section: Calculate jumps carefully.
 
-A 5-byte relative jump stores a signed 32-bit displacement measured from the end of the jump: rel32 equals to minus (from + 5), where from is the jump’s own address and to is the cave’s.
+A 5-byte relative jump stores a signed 32-bit displacement (how far to jump), measured from the end of the jump: rel32 equals to minus (from + 5), where from is the jump’s own address and to is the cave’s.
 
 This helper turns that formula into five instruction bytes. It checks that the destination fits the jump’s signed 32-bit displacement instead of truncating an out-of-range address.
 
@@ -132,11 +132,11 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Two things follow from that. Because the value is relative, the same five bytes mean different destinations at different addresses, so a working jump cannot be copied to another location and still land anywhere sensible. And because the value is signed, jumping backward is perfectly ordinary: a cave at a lower address simply produces a negative displacement.
 
-The C P U therefore goes to our D L L instead. Our cave borrows control, preserves the interrupted computation, changes gold, performs the behavior we removed, and gives control back at this value. The original function never returns to the hook address, so there is no loop.
+The C P U therefore goes to our D L L instead. Our cave borrows control, preserves the interrupted computation, changes gold, performs the behavior we removed, and gives control back at this value. That address is past the patched bytes, so the jump is not run a second time and there is no loop.
 
 This is a tiny example of control-flow redirection, a computer-science idea used by debuggers, profilers, hot-patching systems, instrumentation tools, and game hooks.
 
-The cave interrupts a function in the middle of its work. That function had values sitting in registers and a comparison result sitting in the flags, and it expects to find all of them untouched when execution resumes. Everything the cave does — including the ordinary Rust inside cave_body — is free to overwrite them. pushad copies all eight general-purpose registers onto the stack and pushfd copies the flags; popfd and popad restore them in the opposite order, so the interrupted function never notices that anything happened.
+The cave interrupts a function in the middle of its work. That function had values sitting in registers and a comparison result sitting in the flags, and it expects to find all of them untouched when execution resumes. Everything the cave does — including the ordinary Rust inside cave_body — is free to overwrite them. pushfd copies the flags onto the stack and pushad then copies all eight general-purpose registers; popad and popfd restore them in the opposite order, so the interrupted function never notices that anything happened.
 
 There is no universal “save every register” rule. pushfd/pushad is easy to understand for this small 32-bit teaching cave. In a performance-sensitive hook, inspect which values are live and preserve exactly what the inserted code may change. The stack must also be balanced: every push needs a matching pop, and the called function’s convention must agree with the cave.
 
@@ -146,9 +146,9 @@ This is the actual cave from the build-checked Windows project:
 
 Code example. The code’s comments explain: / Follow Wesnoth's real pointer path and change the live gold field. / # Safety / Run only inside the documented 32-bit Wesnoth build with a local match open. 🛡️ SAFETY: the supported-game profile identifies this pointer root. 🛡️ SAFETY: the verified player record stores a 32-bit side pointer here. 🛡️ SAFETY: the current side record stores its four-byte gold value at +4. ⚠️ A naked assembly function cannot return Result. A missing match simply leaves gold unchanged; startup already verified the game executable. 📦 Save the flags and eight general-purpose 32-bit registers. 🛡️ The helper performs the pointer checks and gold write. 🔁 Put the interrupted thread back exactly as we found it. ✅ Replay the behavior of all instructions replaced at the hook. 🧭 Continue at the first untouched Wesnoth instruction. 🧹 LocalPatch refuses a different build, makes the code page writable, writes all six bytes, flushes the instruction cache, restores the page protection, and owns ORIGINAL so Drop can restore it later.
 
-Here is the important difference between “the address worked once” and a hook whose assumptions are visible:
+Compare two versions of set_gold: one that merely worked once, and one whose assumptions are visible.
 
-The original helper follows the lab’s local player and side pointers, then writes gold using unchecked integer addition. These constants describe one verified offline build. This is unsafe code: the caller must guarantee that every addressed field stays live, initialized, aligned and accessible for the entire operation.
+The first version follows the lab’s local player and side pointers, then writes gold using unchecked integer addition. These constants describe one verified offline build. This is unsafe code: the caller must guarantee that every addressed field stays live, initialized, aligned and accessible for the entire operation.
 
 Before: follow unchecked local object addresses
 

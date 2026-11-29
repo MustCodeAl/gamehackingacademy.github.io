@@ -38,7 +38,7 @@ A press that lasts D ms and starts at a random moment contains a poll with proba
 
 Section: Why edges go missing in fixed steps.
 
-Lesson 6.8 showed that a fixed step is a slice of game time, so a frame can run zero, one, or several steps. An edge lasts one frame, so a step that runs on a different frame never sees it:
+Lesson 8.6 showed that a fixed step is a slice of game time, so a frame can run zero, one, or several steps. An edge lasts one frame, so a step that runs on a different frame never sees it:
 
 ExampleA press that no step sees
 
@@ -104,7 +104,7 @@ The mouse reports three different things, and a game uses them for different job
 
 Cursor position, in window coordinates: the origin is the top left corner of the window and y grows downward, counted in pixels. It is used for clicking and hovering over menus. Its logical pixels become physical pixels through the display’s scale factor, as in Lesson 6.9’s window properties.
 
-Motion, the distance moved since the last report, such as +12 counts across and minus 3 up. It is used for looking around, and the turn is the motion times a sensitivity: 12 counts at 0.1 degrees a count turn the view by 12 times 0.1 equals 1.2 degrees.
+Motion, the distance moved since the last report, such as +12 counts across and minus 3 in y (3 up, because y grows downward). It is used for looking around, and the turn is the motion times a sensitivity: 12 counts at 0.1 degrees a count turn the view by 12 times 0.1 equals 1.2 degrees.
 
 The wheel. On Windows one notch of a traditional wheel is 120 units, so 3 notches report 360 units, which a game reads as 3 lines. A touchpad reports small, smooth amounts in pixels instead, so engines tell the two units apart and scale each one differently.
 
@@ -124,7 +124,7 @@ A controller has an identifier of its own, which is how a local multiplayer game
 
 Section: Losing focus and stuck keys.
 
-When the player switches windows while holding a key, the game never receives the key-up. If it kept the old state, the key would look held when the player came back. Engines therefore watch for a focus-lost event and clear their input state when it arrives. A tool that polls the hardware directly, as in Lesson 6.9, still sees the keys while the game is out of focus, which is why such a tool must check for focus itself.
+When the player switches windows while holding a key, the game never receives the key-up. If it kept the old state, the key would look held when the player came back. Engines therefore watch for a focus-lost event and clear their input state when it arrives. A tool that polls the hardware directly, as in Lesson 8.9, still sees the keys while the game is out of focus, which is why such a tool must check for focus itself.
 
 Narration: Switching windows mid-press can hide the release event. Clearing saved input on focus loss prevents the returning game from treating the key as permanently held.
 
@@ -134,7 +134,7 @@ The link between a key and an action is a table the game keeps in a settings fil
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-A rebinding screen is a small loop on top of the same table: wait for the next press, store its key code against the chosen action, and write the file. For a tool this table matters in two ways. Editing the file changes what a key does without touching the game’s memory, as in Chapter 9, and an action can be requested by making the game receive the event that its binding turns into an action, rather than by faking the keyboard.
+A rebinding screen is a small loop on top of the same table: wait for the next press, store its key code against the chosen action, and write the file. For a tool this table matters in two ways. Editing the file changes what a key does without touching the game’s memory, as in Chapter 10, and an action can be requested by making the game receive the event that its binding turns into an action, rather than by faking the keyboard.
 
 Section: Where input sits in memory.
 

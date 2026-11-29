@@ -16,7 +16,7 @@ Section: From changing bytes to a class.
 
 Recovering a class works upward through several levels, and each level is shown by a different technique:
 
-Each level rests on the ones below it. If +hexadecimal 4 0 turns out not to be yaw, the object and class levels built on that field have to be checked again, which is why a jump from “bytes changed” straight to “this is a Player class” is so easy to get wrong.
+Each level rests on the ones below it. If +hexadecimal 4 0 turns out not to be yaw, the object and class levels built on that field have to be checked again. That is why a jump from “bytes changed” straight to “this is a Player class” is so easy to get wrong.
 
 Section: Separate five object-layout terms.
 
@@ -30,11 +30,11 @@ In brief: An object has one base address, and each field sits a fixed distance f
 
 Section: What an object looks like in memory.
 
-For the course build of AssaultCube, our recovered player model contains these useful landmarks:
+The simplified Player class above leaves out many fields, so it does not match these offsets (for example, the game reads the dead flag as a four-byte u32, not a one-byte bool). For the course build of AssaultCube, our recovered player model contains these useful landmarks:
 
 Notice the gaps. We have not claimed that every byte between hexadecimal 0 C and hexadecimal 4 0 is useless. Those bytes may contain velocity, dimensions, pointers, flags, or padding. Unknown means unproven, not empty.
 
-Padding is especially easy to miss. CPUs and compilers often place a field at an aligned address — usually a multiple of that field’s own size — leaving unused bytes in between. Three fields declared in this order produce a layout with a hole in it:
+Padding is especially easy to miss. CPUs and compilers often place a field at an aligned address — usually a multiple of that field’s own size — leaving unused bytes in between. Take a one-byte dead flag, then a four-byte health, then a four-byte yaw, declared in that order. They produce a layout with a hole in it:
 
 The three bytes at +hexadecimal 0 1, +hexadecimal 0 2, and +hexadecimal 0 3 hold nothing meaningful. They exist only so that health begins at a multiple of four. If you assume fields sit back to back and put health at +hexadecimal 0 1, then every offset after it is wrong by three bytes, and each read returns a value stitched together from pieces of two neighboring fields. ❌
 
@@ -56,7 +56,7 @@ You may find an instruction shaped like this:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Read it as: “copy the 32-bit float located hexadecimal 4 0 bytes after the object in e c x into x m m 0.” If the stopped yaw address is this value, then e c x should be this value.
+Read it as: “copy the 32-bit float located hexadecimal 4 0 bytes after the address in e c x (the object’s base) into x m m 0 (a register that holds floating-point numbers).” If the stopped yaw address is this value, then e c x should be this value.
 
 Verify the arithmetic in the debugger:
 
@@ -72,7 +72,7 @@ Section: Shared method code still needs a particular receiver.
 
 A field offset describes a position within one layout; it is not an absolute field address. In the invented layout below, both objects store health at base + 8. Ada’s base is hexadecimal 1 0 0 0, so her health is at hexadecimal 1 0 0 8. Bo’s base is hexadecimal 2 0 0 0, so his health is at hexadecimal 2 0 0 8.
 
-Choose the receiver and follow the same method body. The example uses the x86 Microsoft __thiscall convention’s e c x receiver and limits damage so this small subtraction cannot make health negative. It illustrates address selection; it does not define a universal C++ layout or model the whole A B I, application binary interface. Microsoft documents this receiver convention in its __thiscall reference.
+Choose the receiver (the object the method is called on) and follow the same method body. The example uses the x86 Microsoft __thiscall convention’s e c x receiver and limits damage so this small subtraction cannot make health negative. It illustrates address selection; it does not define a universal C++ layout or model the whole A B I, application binary interface, (the binary-level calling rules compilers follow). Microsoft documents this receiver convention in its __thiscall reference.
 
 Identical code and identical field offsets can modify different objects. To explain one write, recover both the layout and the receiver used on that call. A pointer to the code is not a pointer to the instance’s fields.
 
@@ -84,7 +84,7 @@ Section: The call’s frame and the object’s lifetime.
 
 That argument belongs to one call’s working state. Each thread has a stack region for return addresses and temporary call data. On 32-bit x86, e s p marks its current top. Calling another function claims a new stack frame; returning releases that frame. The object that this points to can live much longer on the heap. The pointer in a call frame and the object it names have different lifetimes:
 
-This explains why a debugger’s call stack can lead you to the caller but a saved address of one of its temporary values cannot be assumed valid after the call returns. Lesson 3.10 will trace the longer lifetimes of heap objects.
+So a debugger’s call stack can lead you to the caller but a saved address of a finished call’s temporary value cannot be assumed valid after the call returns, since a later call reuses those bytes. Lesson 3.10 traces the longer lifetimes of heap objects.
 
 For the 32-bit Microsoft C++ convention commonly called __thiscall, this usually arrives in e c x:
 
@@ -116,7 +116,7 @@ That is two lookups before any game code runs. Followed with real numbers:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The offset hexadecimal 0 C is 12, and a pointer in a 32-bit process is four bytes, so 12 / 4 equals 3: this is the fourth entry counting from zero, which is why it is called slot 3. Two objects of different classes executing this identical instruction end up in different functions, because the second step read a different table.
+The offset hexadecimal 0 C is 12, and a pointer in a 32-bit process is four bytes, so 12 / 4 equals 3: this is the fourth entry, and slots count from zero, which is why it is called slot 3. Two objects of different classes executing this identical instruction end up in different functions, because the second step read a different table.
 
 Narration: This is how a game loop can call update on every entity, human or bot, without checking each one. The object carries the pointer to the right code.
 

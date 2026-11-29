@@ -2,7 +2,7 @@ Windows Input: Polling, Events, and Messages
 
 Section: “Send a key” can mean three different things.
 
-Our D L L, dynamic link library, now has a controlled lifecycle, and the scanner can do work off the game thread. A local tool also needs a deliberate way to start or stop a feature. Pressing a menu hotkey, sending a synthetic key to an offline game, and calling a window procedure solve different problems, even though all three sound like “input.” This lesson is about the ways Windows delivers input and the ways a tool can read or send it. Lesson 8.5 follows the input inside a game once it has arrived, from device events to per-frame state and actions.
+Our tools can now read a game’s memory and run work on their own threads. A local tool also needs a deliberate way to start or stop a feature. Pressing a menu hotkey, sending a synthetic key to an offline game, and calling a window procedure solve different problems, even though all three sound like “input.” This lesson is about the ways Windows delivers input and the ways a tool can read or send it. Lesson 8.5 follows the input inside a game once it has arrived, from device events to per-frame state and actions.
 
 Windows has several input paths because programs receive interaction in different ways:
 
@@ -46,7 +46,7 @@ Window rectangle and client area. The window rectangle includes the title bar an
 
 Resizing. Dragging the edge sends WM_SIZE with the new client width and height. A game then resizes its buffers and recomputes the projection ’s aspect ratio ( Lesson 7.1 ). With a client area of 1280 times 720 the aspect is 1280 divided by 720 equals 1.7778; a game that keeps the old value after the window becomes 1000 times 720 draws a squashed picture.
 
-Scale factor. A display set to 125 percent reports a window 1,000 logical pixels wide as 1,000 times 1.25 equals 1,250 physical pixels. A game that is not aware of this has its picture stretched by the system, and one that is aware sizes its menus by the factor ( Lesson 8.7 ). Moving the window to a display with a different scale sends WM_DPICHANGED.
+Scale factor. A display set to 125 percent reports a window 1,000 logical pixels wide as 1,000 times 1.25 equals 1,250 physical pixels. A game that is not aware of this has its picture stretched by the system, and one that is aware sizes its menus by the factor ( Lesson 9.8 ). Moving the window to a display with a different scale sends WM_DPICHANGED.
 
 More than one window. An application can own several windows, such as the game’s window and a separate settings or tool window. Each has its own handle ( HWND ), client area, and scale factor, and windows made by one thread share that thread’s message queue. A screen point belongs to the window that contains it. Say the game’s client area starts at the screen point (100, 100) and is 1280 wide, and a tool window’s client area starts at (1400, 100). The screen point (1500, 200) is (1500 minus 100, 200 minus 100) equals (1400, 100) in the game’s client coordinates, which is past its 1280-pixel width, and (1500 minus 1400, 200 minus 100) equals (100, 100) in the tool window’s. Subtracting the wrong window’s origin is a common reason an overlay is off by a constant amount.
 
@@ -54,7 +54,7 @@ Fullscreen. Exclusive fullscreen takes over the display and may change its resol
 
 Presenting. The game draws into a hidden back buffer and then presents it. With vertical sync on, the present waits for the display’s next refresh, so a 60 Hz display caps the game at 60 frames a second ( Lesson 4.1 ). A game with little moving, such as a menu, may redraw only when something changes, to save power. A screenshot is a copy of the finished back buffer saved as an image file.
 
-Focus and the cursor. A window that loses focus may pause its game, but GetAsyncKeyState still reports keys, so a tool must check focus itself (below). A game can hide the cursor, confine it to the window, replace it with its own image, or read relative mouse movement instead of a position ( Lesson 8.5 shows the arithmetic of a look-around loop).
+Focus and the cursor. A window that loses focus may pause its game, but GetAsyncKeyState still reports keys, so a tool must check focus itself (below). A game can hide the cursor, confine it to the window, replace it with its own image, or read relative mouse movement instead of a position ( Lesson 9.6 shows the arithmetic of a look-around loop).
 
 Section: Read a hotkey with GetAsyncKeyState.
 
@@ -64,7 +64,7 @@ Code example. The code’s comments explain: 🛡️ SAFETY: every VIRTUAL_KEY v
 
 Do not use result & 1 not equal to 0 as a reliable “pressed once” event. Microsoft keeps that low bit for old compatibility, but another process can observe it first. Build your own edge detector from the trustworthy high bit:
 
-Alternative: An edge detector keeps two photographs of a button: the transition appears only when the newer photograph is down and the older one is up.
+Alternative: An edge detector remembers the result of the previous poll: a press is reported only when the current poll finds the key down and the previous poll found it up.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

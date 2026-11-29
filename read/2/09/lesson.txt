@@ -22,7 +22,7 @@ At this value, read e c x. Restart Wesnoth, recreate the same local match, and b
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Because this value + hexadecimal 6 0 is this value, later labs use the shorter form:
+Because this value + hexadecimal 6 0 is this value (hexadecimal B 8 + hexadecimal 6 0 equals hexadecimal 1 1 8, so the low byte becomes hexadecimal 1 8 and hexadecimal E C carries to hexadecimal E D), later labs use the shorter form:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -32,7 +32,7 @@ Alternative: Read the path like treasure-map directions: go to the first spot, r
 
 Section: A pointer path is a route through an object graph.
 
-Each dereference moves from one object to another. The observed root this value is an absolute address for the pinned course build, not an R V A, relative virtual address. Confirm that it still points into the expected module in your run. A portable profile would store the root’s R V A and first discover the module’s current base, as Lesson 2.7 explained. The heap objects reached afterward may move between runs, which is why the path reads their current addresses rather than saving yesterday’s final address.
+Each dereference moves from one object to another. The observed root this value is an absolute address for this exact course build, not an R V A, relative virtual address. Confirm that it still points into the expected module in your run. A portable profile would store the root’s R V A and first discover the module’s current base, as Lesson 2.7 explained. The heap objects reached afterward may move between runs, which is why the path reads their current addresses rather than saving yesterday’s final address.
 
 A path is stable only under stated conditions. It may depend on:
 

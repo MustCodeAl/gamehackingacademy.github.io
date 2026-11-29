@@ -20,7 +20,7 @@ We use the book’s own toy type. Do not use this lesson to defeat protection in
 
 Section: Start at where meaning appears.
 
-Searching memory for the number 125 may fail because that representation never exists for long. A better question is:
+Searching memory for the number 125 may fail because the plain value 125 exists only briefly, in a register, while the code uses it. A better question is:
 
 Which instruction produces the value that the health bar displays or the damage calculation reads?
 
@@ -68,7 +68,7 @@ Terminal window
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The demo prints a transformed value, decodes it, flips one bit, and shows the integrity failure. Its tests prove both the round trip and the failure case.
+The demo prints a transformed value, decodes it, flips one bit, and shows the integrity failure. Its tests check both the round trip and the failure case.
 
 Section: The analysis, step by step.
 
@@ -106,6 +106,6 @@ Section: What not to conclude.
 
 ✅ First determine whether it is a checksum, a keyed MAC (message authentication code, which needs a secret key), or an authenticated-encryption tag.
 
-The next lesson returns to game text and its byte encoding. For the deeper distinction between checksums, signatures, encryption, and authenticated formats, continue to Chapter 9’s integrity and protection lessons.
+Lesson 14.10 continues with XOR, bit rotation, and wrapping arithmetic, using breakpoints and an instruction trace. For the deeper distinction between checksums, signatures, encryption, and authenticated formats, continue to Lesson 10.8, File Hashes and Digital Signatures.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/3/06/

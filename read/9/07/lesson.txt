@@ -26,11 +26,11 @@ The fix is to do what the game does when it saves: recompute the checksum. For 1
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-A plain sum has a blind spot: adding numbers in a different order gives the same total, so swapping two bytes goes unnoticed. The 64,000 example above is that swap: 00 FA 00 00 still adds up to 250, so the file loads. That is why real formats more often use a CRC-32, a 32-bit checksum designed to change when bytes are reordered, or a hash. The editing procedure stays the same: work out which bytes are covered, which algorithm runs, where the result is stored, and in which byte order, as listed in Lesson 10.2. If the check uses a secret key, as a MAC does, or a digital signature, it cannot be recomputed without that key; Lesson 10.10 explains why.
+A plain sum has a blind spot: adding numbers in a different order gives the same total, so swapping two bytes goes unnoticed. Swap the first two gold bytes FA 00 00 00 and they read 00 FA 00 00, which is hexadecimal F A 0 0 equals 64,000 gold, yet its bytes still add up to 250, so the file loads. That is why real formats more often use a CRC-32, a 32-bit checksum designed to change when bytes are reordered, or a hash. The editing procedure stays the same: work out which bytes are covered, which algorithm runs, where the result is stored, and in which byte order, as listed in Lesson 10.2. If the check uses a secret key, as a MAC does, or a digital signature, it cannot be recomputed without that key; Lesson 10.10 explains why.
 
 Section: A hash and a signature answer different questions.
 
-The manifest in Lesson 10.7 records the bytes before and after a mod installation. Its hash detects an unexpected later change. To decide whether a downloaded game or mod came from the publisher you expected, we need a different question: who approved these bytes?
+The manifest in Lesson 11.8 records the bytes before and after a mod installation. Its hash detects an unexpected later change. To decide whether a downloaded game or mod came from the publisher you expected, we need a different question: who approved these bytes?
 
 A SHA-256 hash is a fingerprint of exact bytes. Change one byte and the fingerprint should change dramatically. A saved baseline can answer:
 
@@ -42,7 +42,7 @@ That distinction has practical teeth. If you download mod.zip and mod.zip.sha256
 
 Verification reports success and has proven nothing. A hash is only worth checking when it reached you by a route the attacker does not control: a signed release, a genuinely separate channel, or a value you recorded yourself from a copy you already had reason to trust.
 
-An Authenticode signature connects the file’s digest to a signing certificate and asks Windows to apply a trust policy. It can help answer:
+An Authenticode signature connects the file’s digest (its hash) to a signing certificate and asks Windows to apply a trust policy. It can help answer:
 
 “Does this file still match a signature made by a publisher whose certificate chain Windows trusts under this policy?”
 
@@ -76,7 +76,7 @@ The Win32 function returns a LONG. Microsoft’s return-value contract says only
 
 In brief: Interpret each A P I, application programming interface,’s documented return contract; for this trust check, success is exactly zero.
 
-The original helper treats every nonnegative status as trusted, confusing this result with status types whose nonnegative values indicate success. WinVerifyTrust has a different contract: only exactly zero reports success.
+The first version below treats every nonnegative status as trusted, confusing this result with status types whose nonnegative values indicate success. WinVerifyTrust has a different contract: only exactly zero reports success.
 
 Before: accept every nonnegative trust status
 
@@ -144,7 +144,7 @@ A SHA-256 value belongs to one exact file, so it means something only next to th
 
 Some Windows components are signed through catalogs rather than an embedded signature. This lab checks the embedded signature on the selected game EXE. If you expand it to inventory every D L L, dynamic link library, loaded beside the game, add explicit catalog-signature handling instead of reporting those files as simply unsigned.
 
-Combine this lesson with module_inventory: inventory tells you what actually loaded, the hash identifies exact bytes, and Authenticode adds one publisher-trust signal.
+Combine this lesson with module_inventory (Lesson 12.1): inventory tells you what actually loaded, the hash identifies exact bytes, and Authenticode adds one publisher-trust signal.
 
 The buildable source is signature_check.rs.
 

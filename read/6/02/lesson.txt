@@ -2,7 +2,7 @@ Protocol Capture and Message Framing
 
 Section: Separate network layers before capturing.
 
-Lesson 9.1 showed that one game message can arrive across two T C P, transmission control protocol, reads. A packet capture lets us inspect the bytes on the way, but its packet rows are not automatically game-message rows. We will send one distinctive lobby message, then follow its bytes in both directions.
+Lesson 10.1 showed that one game message can arrive across two T C P, transmission control protocol, reads. A packet capture lets us inspect the bytes on the way, but its packet rows are not automatically game-message rows. We will send one distinctive lobby message, then follow its bytes in both directions.
 
 An application message is not the same thing as an i p packet or T C P segment. Each layer has a different job:
 
@@ -18,7 +18,7 @@ Our capture stays local. To understand the wider journey, imagine a client joini
 
 Section: Find a destination before connecting.
 
-On a typical IPv4 LAN, DHCP gives a device an address lease and network configuration; options can supply a router and DNS servers. It configures the device, not the remote game’s identity. DHCP and its options specify that exchange. Static configuration and other address-assignment systems are also possible.
+On a typical IPv4 local network, DHCP gives a device an address lease and network configuration; options can supply a router and DNS servers. It configures the device, not the remote game’s identity. DHCP and its options specify that exchange. Static configuration and other address-assignment systems are also possible.
 
 DNS resolves a name such as assets.example to records including i p addresses. A resolver can reuse an answer until its cache lifetime expires; name resolution does not deliver the map. The client then connects to the chosen endpoint. DNS concepts explain this separate lookup.
 
@@ -30,7 +30,7 @@ Section: Wrap the bytes across a LAN.
 
 A LAN, or local area network, joins nearby devices through links such as Ethernet or Wi-Fi. In this example, an Ethernet frame carries an i p packet, which carries a U D P, user datagram protocol, datagram, which carries game bytes. This wrapping is encapsulation. A switch forwards link frames; a router forwards the i p packet onto another link with a new link frame. Physical signaling carries the bits on each link.
 
-The OSI model names seven conceptual layers: application, presentation, session, transport, network, data link, and physical. The Internet’s T C P/i p model commonly groups application work, transport, Internet/i p, and link work. These models describe responsibilities, not seven mandatory headers. Our existing layer board remains useful: identify the job before assigning a name. Internet host requirements organize the protocol suite by these responsibilities.
+The OSI model names seven conceptual layers: application, presentation, session, transport, network, data link, and physical. The Internet’s T C P/i p model commonly groups application work, transport, Internet/i p, and link work. These models describe responsibilities, not seven mandatory headers. The layer board above remains useful: identify the job before assigning a name. Internet host requirements organize the protocol suite by these responsibilities.
 
 The same game bytes are wrapped inside a U D P datagram or T C P segment, an i p packet and an Ethernet frame. A router replaces the link wrapper for the next hop. The OSI/T C P-i p mapping is conceptual, not a literal count of wire headers.
 
@@ -164,13 +164,13 @@ The first client payload in a Wesnoth 1.14.9 connection is exactly four zero byt
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Replay only those four bytes from a tiny T C P client. The local server responds with 41 bytes across the observed replies, proving that the zeros begin protocol negotiation. The next client frame identifies version 1.14.9; the following frame logs in with the chosen username.
+Replay only those four bytes from a tiny T C P client. The local server responds with 41 bytes across the observed replies, showing that the zeros begin protocol negotiation. The next client frame identifies version 1.14.9; the following frame logs in with the chosen username.
 
 After the four-byte frame length, both of those later frames begin with gzip magic bytes 1F 8B. For example, a captured version frame begins:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Do the same controlled capture with usernames IEUser and FFFAAAKKKEEE. The second name makes repeated-character compression easier to notice. Put together, the Wesnoth 1.14.9 connection works like this:
+Do the same controlled capture with usernames IEUser and FFFAAAKKKEEE. The second name makes repeated-character compression easier to notice. Simple W M L is the bracketed-tag text from Lesson 10.1, as Wesnoth sends it over the network. In summary, the Wesnoth 1.14.9 connection works like this:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

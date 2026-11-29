@@ -74,7 +74,7 @@ Consoles of the 8-bit and 16-bit eras had a dedicated picture chip that built ea
 
 3D consoles are harder. Their GPUs run command lists and shaders written for that G P U’s own design, so the emulator translates the guest’s commands into a host graphics interface such as Vulkan or Direct3D, and the guest’s shaders into host shaders. That translation happens while the game runs, the first time each effect appears, which is why emulated games can stutter the first time they show something new, and why emulators keep a cache of translated shaders. The original console never had this problem, because its games shipped shaders already compiled for its one G P U (Lesson 13.6).
 
-Sound works the same way in a different currency. The guest’s sound chip produces a stream of samples, numbers that describe the sound wave, and a typical host plays 48,000 of them per second. At 60 frames per second the emulator must therefore produce 48,000 divided by 60 equals 800 samples every frame. Audio is the least forgiving part of the machine. A late video frame just leaves the previous picture up a moment longer, but if the samples run out, the speakers click and crackle. Many emulators pace themselves by the audio device for that reason.
+Sound is paced the same way, but its unit is the sample. The guest’s sound chip produces a stream of samples, numbers that describe the sound wave, and a typical host plays 48,000 of them per second. At 60 frames per second the emulator must therefore produce 48,000 divided by 60 equals 800 samples every frame. Audio is the least forgiving part of the machine. A late video frame just leaves the previous picture up a moment longer, but if the samples run out, the speakers click and crackle. Many emulators pace themselves by the audio device for that reason.
 
 Section: Save states: the whole machine as bytes.
 
@@ -90,15 +90,15 @@ Chapters 1 and 2 needed scanners, debuggers, and pointer paths because Windows k
 
 The guest’s R A M is one array. The emulator can display it, search it, and change it directly. A R A M search in an emulator is the scan of Lesson 1.9, keeping the candidates whose value changed as expected, run over the guest’s R A M: on an NES, 2 KiB, which is 2 times 1,024 equals 2,048 bytes, instead of the gigabytes a PC game can occupy.
 
-Addresses do not move. Old consoles have no virtual memory and no A S L R, address space layout randomization, ( Lesson 2.7 ), and their games keep variables at fixed addresses. Gold found at an address today is at the same address tomorrow, and on every other copy of the same game, with no pointer path ( Lesson 2.8 ) needed.
+Addresses do not move. Old consoles have no virtual memory and no A S L R, address space layout randomization, (randomized load addresses, Lesson 2.7 ), and their games keep variables at fixed addresses. Gold found at an address today is at the same address tomorrow, and on every other copy of the same game, with no pointer path ( Lesson 2.8 ) needed.
 
-The emulator is already a debugger. Every guest memory access passes through the emulator’s read and write functions. A watchpoint on a variable is one if in the write function that checks the address and records PC. That is the answer the debug registers of Lesson 2.4 gave, with no debug registers involved.
+The emulator is already a debugger. Every guest memory access passes through the emulator’s read and write functions. A watchpoint on a variable is one if in the write function that checks the address and records PC. That gives the result that the debug registers of Lesson 2.4 gave, with no debug registers involved.
 
 Fixed addresses are also what made commercial cheat devices possible. The Game Genie sat between the cartridge and the console, and whenever the console read a particular cartridge address, it substituted a different byte, patching the game’s code or data as it was read. Action Replay and GameShark codes worked on R A M instead, writing a chosen value to a chosen address once every frame. A cheat code of that second kind is just an address and a value.
 
 Such a code can lose a race with the game: a game that has already copied the value into a register, or that recomputes it from other data, later stores its own number over the cheat’s. Lesson 13.10 shows the race cycle by cycle.
 
-All of this is for single-player games played alone. An emulator that plays online with other people, or that submits scores to a shared leaderboard, is part of a multiplayer service, and the same limits apply as everywhere else in this book.
+All of this applies to single-player games. An emulator that plays online with other people, or that submits scores to a shared leaderboard, is part of a multiplayer service, and the same limits apply as everywhere else in this book.
 
 Section: The legal line.
 

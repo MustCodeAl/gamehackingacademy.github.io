@@ -22,11 +22,11 @@ Check clock 1: TDO receives b0, which is 1. Then b0 takes b1’s 0, b1 takes b2�
 
 The same four clocks did two jobs. They read the pins out in order, pin 0 to pin 3, and they loaded a new pattern. The first bit sent travelled furthest and ended in b0; the last bit sent stopped in b3:
 
-Look at the register after clock 2: 1 1 1 1, a pattern nobody asked for. While bits ripple through, the register passes through meaningless in-between values. If the pins followed the register directly, they would flicker through every one of them. So each cell has a second one-bit store, called a latch, that actually drives the pin, and the latch copies the shifted value only once the whole pattern is in place. That copy is the Update step of Lesson 13.7.
+Look at the register after clock 2: 1 1 1 1, a pattern nobody asked for. While bits ripple through, the register passes through meaningless in-between values. If the pins followed the register directly, they would flicker through every one of them. So each cell has a second one-bit store, called a latch, that actually drives the pin, and the latch copies the shifted value only once the whole pattern is in place. That copy is the Update step of Lesson 15.8.
 
 Section: The TAP controller: all 16 states.
 
-Lesson 13.7 followed the main path through the TAP controller: Capture, Shift, and Update. Here is the whole machine. At every rising edge of TCK it moves to one of two next states, chosen by whether TMS is 0 or 1. The diagram writes the 16 state names without hyphens; the standard spells them Test-Logic-Reset, Run-Test/Idle, Select-DR-Scan, Capture-DR, and so on.
+Lesson 15.8 followed the main path through the TAP controller: Capture, Shift, and Update. Here is the whole machine. At every rising edge of TCK it moves to one of two next states, chosen by whether TMS is 0 or 1. The diagram writes the 16 state names without hyphens; the standard spells them Test-Logic-Reset, Run-Test/Idle, Select-DR-Scan, Capture-DR, and so on.
 
 The machine has two matching columns. States ending in DR work on a data register, such as the boundary-scan register; states ending in IR work on the instruction register. Down each column:
 
@@ -44,7 +44,7 @@ Test-Logic-Reset is the state in which the chip ignores the test logic and works
 
 Each state does its work on the rising edge that leaves it. The capture happens on the clock that moves from Capture-DR to Shift-DR, and the last bit of a scan is shifted by the same clock that raises TMS to leave Shift-DR for Exit1-DR. To shift 64 bits, the debugger sends 63 clocks with TMS at 0 and then the 64th with TMS at 1. Getting from a fresh reset to the first shift takes four clocks:
 
-Lesson 13.7 said that five clocks with TMS at 1 reach Test-Logic-Reset from any state. Follow the arrows labelled TMS 1 from Shift-DR, one of the states furthest away: Exit1-DR, Update-DR, Select-DR-Scan, Select-IR-Scan, and Test-Logic-Reset, which is five clocks. The reset reference below checks every other state the same way. Extra clocks do no harm, because Test-Logic-Reset stays put while TMS is 1, so a debugger that is unsure of the state sends five 1s on TMS and starts from a known place. And because an undriven TMS reads as 1, a chip whose test port is not connected to anything sits in Test-Logic-Reset permanently and works normally.
+Lesson 15.8 said that five clocks with TMS at 1 reach Test-Logic-Reset from any state. Follow the arrows labelled TMS 1 from Shift-DR, one of the states furthest away: Exit1-DR, Update-DR, Select-DR-Scan, Select-IR-Scan, and Test-Logic-Reset, which is five clocks. The reset reference below checks every other state the same way. Extra clocks do no harm, because Test-Logic-Reset stays put while TMS is 1, so a debugger that is unsure of the state sends five 1s on TMS and starts from a known place. And because an undriven TMS reads as 1, a chip whose test port is not connected to anything sits in Test-Logic-Reset permanently and works normally.
 
 Additional detail: Optional reference: every state's path to Test-Logic-Reset.
 
@@ -108,11 +108,11 @@ resume: this value + 1 equals this value.
 
 The write travels through that memory access port. The port has an address register and a data register, called TAR and DRW in Arm’s documentation: write an address to the first, then read or write the second, and the port performs that bus access.
 
-The second read fetches the first word of the chip’s R A M, which starts at this value on Cortex-M. Core registers come through two more memory-mapped registers, one to choose a register by number and one to carry its value.
+The final read fetches the first word of the chip’s R A M, which starts at this value on Cortex-M. Core registers come through two more memory-mapped registers, one to choose a register by number and one to carry its value.
 
 Section: Inside an SWD request.
 
-Lesson 13.7 showed the shape of an SWD read: an 8-bit request, a turnaround, a 3-bit acknowledgement, 32 data bits, and a parity bit. The request’s eight bits, in the order they are sent, are:
+Lesson 15.8 showed the shape of an SWD read: an 8-bit request, a turnaround, a 3-bit acknowledgement, 32 data bits, and a parity bit. The request’s eight bits, in the order they are sent, are:
 
 Start: always 1.
 
@@ -136,7 +136,7 @@ Section: Simulate a TAP controller.
 
 The portable lab jtag_tap_lab.rs simulates the board from this lesson: chip A with Arm’s J T A G debug port, which answers this value, and a made-up sensor as chip B. No hardware is involved. The four wires are function arguments, and the board is a Vec of chips. Every chip sees the same TCK and TMS, so their controllers move in lockstep and one TapState describes them all.
 
-The controller is a match with one row per state, giving the next state for TMS at 0 and at 1, exactly like the diagram. The shift register is five lines:
+The controller is a match with one row per state, giving the next state for TMS at 0 and at 1, exactly like the diagram. The shift register step is short:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

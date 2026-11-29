@@ -20,7 +20,7 @@ The Primer’s Runner record supplies the receiver’s fields:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-This is record context for the method below, not a second record definition to paste into the complete Mira/Sol program. Replace the Primer’s brief forwarding method with this direct-check alternative; keep one try_dash definition.
+This is the Primer’s Runner record again, shown so the method below has its fields in view; it is not a second definition to paste into the complete Mira/Sol program. The method below replaces the Primer’s try_dash, which only passes the work on to dash; keep just one try_dash definition.
 
 An impl block attaches behavior to Runner. This alternative method performs the same guarded subtraction as the Primer’s dash function:
 
@@ -30,7 +30,7 @@ self means the runner receiving the method call. &mut self gives the method temp
 
 Section: Give numbers different types when they mean different things.
 
-An R V A, relative virtual address, is an offset within a loaded module. A virtual address identifies a location in a process. Both can be represented with integers, but interchanging them produces a different question. A newtype wraps an existing value in a distinct type:
+An R V A (relative virtual address) is an offset within a loaded module. A virtual address identifies a location in a process. Both can be represented with integers, but swapping one for the other gives a wrong answer. A newtype wraps an existing value in a distinct type:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -46,7 +46,7 @@ For Rva, copying its plain integer is harmless. For String, an explicit clone al
 
 Section: Convert with From and Into; format with Display.
 
-From describes an infallible conversion into your type. Implementing From<u32> for Rva also makes u32 implement Into<Rva>.
+From describes a conversion into your type that cannot fail. Implementing From<u32> for Rva also makes u32 implement Into<Rva>.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -56,11 +56,11 @@ Display controls user-facing {} formatting and .to_string(). Debug answers a dif
 
 Section: A trait describes a capability.
 
-A trait names behavior that several types can provide. A fixture can supply invented gold values; another implementation can obtain a checked snapshot. A caller that only needs the gold does not need to know which storage system provided it.
+A trait names behavior that several types can provide. A test fixture (a stand-in used for testing) can supply invented gold values; another implementation could read the value from a running game. A caller that only needs the gold does not need to know which storage system provided it.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The &self method borrows its implementation for reading. In this argument position, impl GoldReader means “one concrete type that implements this trait.” Each call can use a different concrete type; the function’s body uses the promised method. A longer spelling uses a generic parameter: fn affordable<R: GoldReader>(reader: &R, price: u32). Both express the same capability requirement here.
+The &self method borrows the value it is called on, for reading only. In this argument position, impl GoldReader means “one concrete type that implements this trait.” Each call can use a different concrete type; the function’s body uses the promised method. A longer spelling uses a generic parameter: fn affordable<R: GoldReader>(reader: &R, price: u32). Both express the same capability requirement here.
 
 For Fixture(20) and price 12, the answer is true. For Missing, is_some_and returns false without calling its closure. A trait makes the interface reusable; it does not ensure that every implementation returns accurate data or has permission to read a process.
 

@@ -2,7 +2,7 @@ Crash Dumps as Process Snapshots
 
 Section: A dump is a saved debugging snapshot.
 
-The live tools in this chapter reported different parts of one process: modules, page regions, threads, and A P I, application programming interface, results. The kernel lessons explained why those observations pass through controlled services. A dump brings selected process data together at one capture moment, so a later investigation can ask which module and thread were involved even after the process is gone.
+The live tools in Chapter 6 reported different parts of one process: modules, page regions, threads, and A P I, application programming interface, results. Lesson 12.8 explained why those observations pass through controlled services. A dump brings selected process data together at one capture moment, so a later investigation can ask which module and thread were involved even after the process is gone.
 
 A live debugger reads a running process. A dump file saves selected process state so it can be inspected later. A minidump may include:
 
@@ -114,7 +114,7 @@ A module path and timestamp help, but a trusted hash is stronger build identity.
 
 Start small. Capture more data only when a specific debugging question requires it, and keep diagnostic files with the exact build record and test logs they describe.
 
-Chapter 12 uses that same build and module evidence to ask which D L L actually loaded, which A P I contract was resolved, and where a process-level view ends. It then follows requests into device drivers and distinguishes process virtual addresses from the physical-memory mappings underneath them.
+Chapter 12 uses that same build and module evidence to ask which D L L actually loaded, which A P I contract was resolved, and where a process-level view ends. It then follows requests into device drivers. Chapter 13 distinguishes process virtual addresses from the physical-memory mappings underneath them.
 
 References: MiniDumpWriteDump, Minidump files, and WinDbg overview.
 

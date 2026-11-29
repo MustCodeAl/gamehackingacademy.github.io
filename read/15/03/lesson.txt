@@ -28,9 +28,9 @@ At a game-reported jump event, Macrodox records the counted presses and horizont
 
 Other measurements use a weighted average, which gives older and newer observations different influence. The source updates these averages with (old times 9 + sample) divided by 10. Dividing each term by ten shows the weights: 0.9 times old + 0.1 times sample.
 
-For an illustrative old value of 0.5 and a new sample of 1, the result is (0.5 times 9 + 1) divided by 10 equals 5.5 divided by 10 equals 0.55. The older value still contributes. This is not a ratio computed over exactly the last fifteen jumps.
+For an illustrative old value of 0.5 and a new sample of 1, the result is (0.5 times 9 + 1) divided by 10 equals (4.5 + 1) divided by 10 equals 5.5 divided by 10 equals 0.55. The older value still contributes. This is not a ratio over a fixed number of recent jumps: each update shrinks every older sample’s weight by a factor of 0.9.
 
-The perfect-jump measurement samples fresh presses using the previous and current ground state. A press on the transition to grounded contributes one; a press after remaining grounded contributes zero. Other command states do not automatically contribute another sample. The circular log and this weighted measurement therefore have different meanings.
+The perfect-jump measurement (a jump pressed at the moment of landing) samples fresh presses using the previous and current ground state. A press on the transition to grounded contributes one; a press after remaining grounded contributes zero. Other command states do not automatically contribute another sample. The circular log and this weighted measurement therefore have different meanings.
 
 In brief: A recent-history array, a weighted score, and a consecutive counter are different measurements. Define which one a rule uses.
 

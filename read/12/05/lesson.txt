@@ -20,7 +20,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 That model separates policy from mechanism. The state machine chooses whether a request is appropriate. The host decides how to deliver it, whether the current target still permits it, and how to report success or failure.
 
-Do not put every game fact into the state name. WAITING_FOR_SELECTION describes the bot’s control phase; the selected entity ID, request sequence, and remaining timeout are data owned by that phase.
+Do not put every game fact into the state name. A name such as WAIT describes the bot’s control phase, while a name like WAIT_FOR_ENTITY_7 would bury a game fact in it. The selected entity ID, request sequence, and remaining timeout are data owned by that phase.
 
 Section: Represent states as strings carefully.
 
@@ -46,7 +46,7 @@ Bounded work makes scheduling visible. One call performs at most one transition 
 
 Section: Separate choosing from acting.
 
-choose_nearest_living should be a pure function:
+choose_nearest_living should be a pure function, one whose result depends only on its inputs and which changes nothing else:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

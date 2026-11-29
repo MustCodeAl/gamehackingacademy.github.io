@@ -1,6 +1,6 @@
 Game Engines: Input, Simulation, and Rendering
 
-The previous chapters followed values into instructions and turned remote bytes into typed objects and collections. The next question is larger: which system moves them, resolves collisions, applies damage, and advances timers? A health update might be native code, a cooldown calculation a script, and a unit’s starting health loaded from a data file. Finding the relevant function or definition starts with separating game-specific behavior from the engine services that execute it.
+The previous chapters followed values into instructions and turned remote bytes into typed objects and collections. The next question is larger: which system moves those objects, resolves collisions, applies damage, and advances timers? A health update might be native code, a cooldown calculation a script, and a unit’s starting health loaded from a data file. Finding the relevant function or definition starts with separating game-specific behavior from the engine services that execute it.
 
 The game loop reads input, checks whether actions are allowed, updates positions and health, and draws the result. Games need other machinery too: something loads the level, stores objects, and calls the renderer. A game engine supplies much of this reusable machinery. Knowing where it stops and the game begins tells you which technique in this book will work on a given problem.
 
@@ -22,17 +22,17 @@ sound, input, menus, and sometimes networking and scripting.
 
 Not every game needs every item: a text adventure may have no renderer or collision system. For games that do need these pieces, reusing them can save substantial work. A game about tanks and a game about farming can share the window, input, loading, and rendering machinery while supplying different behavior: armor damage for tanks, crop growth for farming.
 
-A game engine is that reusable machinery: the software that runs the loop, draws the frames, loads the files, and manages the objects, on which a particular game’s content and behavior—such as what a hit does or what a unit costs—are built.
+A game engine is that reusable machinery: the software that runs the loop, draws the frames, loads the files, and manages the objects. A particular game’s content and behavior, such as what a hit does or what a unit costs, are built on top of it.
 
-A renderer’s basic shape is a triangle joined from three corner points called vertices. Rasterization finds the pixels the triangle covers, and a pixel stage then gives each of those pixels its colour:
+A renderer builds the picture from triangles, each joined from three corner points called vertices. Rasterization finds the pixels a triangle covers, and a pixel stage then gives each of those pixels its colour:
 
-A spreadsheet program is a useful comparison, because it holds up when you push on it. The program supplies the grid, the formulas, and the recalculation; each spreadsheet file supplies its own numbers and formulas. A bug in how the program recalculates breaks every spreadsheet you open. A wrong formula in one file breaks only that file. And two files made in the same program share the same structure, so once you understand one, the next is easier to read. All three statements hold for engines and games too, which is exactly what makes the split worth learning.
+A spreadsheet program is a useful comparison, because it splits into a program and its files just as an engine and a game do. The program supplies the grid, the formulas, and the recalculation; each spreadsheet file supplies its own numbers and formulas. A bug in how the program recalculates breaks every spreadsheet you open. A wrong formula in one file breaks only that file. And two files made in the same program share the same structure, so once you understand one, the next is easier to read. All three statements hold for engines and games too, which is exactly what makes the split worth learning.
 
 Section: Who calls whom.
 
 Games also use libraries. A useful first distinction is who controls the main loop and calls whose code.
 
-Your code calls a library. SDL, for example, is a library that Wesnoth’s engine uses to open a window, read the keyboard, and play sound. It has no idea what a unit or a map is; it waits to be asked.
+Your code calls a library, a bundle of ready-made functions. SDL, for example, is a library that Wesnoth’s engine uses to open a window, read the keyboard, and play sound. It has no idea what a unit or a map is; it waits to be asked.
 
 An engine often calls your code. It may own the loop and call the game’s update and draw functions at the moments it chooses. The game is a guest in a loop the engine runs. Those update and draw functions are callbacks: the game hands them to the engine, and the engine decides when to run them.
 
@@ -42,11 +42,11 @@ Outside games, software that works this way is called a framework. A web framewo
 
 Alternative: A library is a toolbox you reach into when you need it. An engine is more like a stage manager who calls your cue when it is your turn.
 
-This matters later in a practical way. A repeated call near frame presentation can be a useful meeting point when you verify that the game actually reaches it. That is why Lesson 7.10 hooks Present: this game’s rendering path calls it to show finished frames, making it a good place to observe them.
+This matters later in a practical way. A function the engine calls once every frame, as a picture is finished, is a reliable place to attach your own code, and each call to it shows the game is drawing frames. That is why Lesson 7.10 hooks Present (redirects its calls through your own code): this game’s rendering path calls it to show finished frames, making it a good place to observe them.
 
 Section: Starting up: plugins and settings.
 
-Before the first frame, the application starts up. It reads its settings from a file, such as the resolution, the volume, and the key bindings. It creates the window, and it sets up each part of the engine. Engines package those parts as plugins. A plugin is a module that registers what it needs, such as its systems and the event types it uses, with the application when it is added, and a plugin group adds several together, such as the window, the input, the renderer, and the audio. The game itself is then a small plugin of its own, and swapping one plugin, say for a different renderer, changes one part without touching the rest. Changed settings are written back to the file, so they persist the way a save does (Chapter 10).
+Before the first frame, the application starts up. It reads its settings from a file, such as the resolution, the volume, and the key bindings. It creates the window, and it sets up each part of the engine. Engines package those parts as plugins. A plugin is a module that registers what it needs, such as its systems (the update code the engine runs each frame) and the event types it uses, with the application when it is added, and a plugin group adds several together, such as the window, the input, the renderer, and the audio. The game itself is then a small plugin of its own, and swapping one plugin, say for a different renderer, changes one part without touching the rest. Changed settings are written back to the file, so they persist the way a save does (Chapter 10).
 
 Section: One frame, step by step.
 
@@ -66,7 +66,7 @@ A display that refreshes 60 times each second takes a new picture every 1 divide
 
 Section: Time inside the update.
 
-Lesson 1.3 showed that movement needs elapsed time: distance equals speed times time. An engine measures the delta time, the seconds since the previous frame, and hands it to every update. Physics prefers steady steps, though. If one frame moves a fast ball 3 pixels and the next moves it 30, a contact test that looks only at positions can jump the ball clean over a wall 10 pixels thick. So many engines run physics in a fixed timestep, such as 1/60 second, and carry the leftover real time into the next frame:
+Lesson 1.3 showed that movement needs elapsed time: distance equals speed times time. An engine measures the delta time, the seconds since the previous frame, and hands it to every update. Physics prefers steady steps, though. If one frame moves a fast ball 3 pixels and the next moves it 30, a contact test that looks only at positions can find the ball on one side of a wall 10 pixels thick, then on the far side, and never see it touch the wall. So many engines run physics in a fixed timestep, such as 1/60 second, and carry the leftover real time into the next frame:
 
 ExampleThree frames of fixed steps
 
@@ -88,13 +88,13 @@ ExampleOne 16.67 milliseconds frame at four time scales
 
 The limit bounds the simulation time added after a stalled frame. A laptop that sleeps, or a window held still by the mouse for 3 seconds, would otherwise hand the next update a delta of 3.0 s. A ball moving 150 pixels a second would jump 150 times 3.0 equals 450 pixels at once, straight through any wall, and a fixed-step loop would owe 3.0 divided by (1/60) equals 180 steps. Bevy’s default limit is 250 milliseconds, so the longest delta any frame can add is 0.25 s, and at 60 steps a second the loop owes at most 0.25 divided by (1/60) equals 15 steps.
 
-The limit also ends a failure called the spiral of death. Suppose each fixed step takes 20 milliseconds of real time to compute but advances game time by only 16.67 milliseconds. While the engine computes one step, the real clock moves 20 milliseconds, so the next frame owes 20 milliseconds of game time, which is 20 divided by 16.67 equals 1.2 times as much as the step paid off. The frame after that owes 1.2 times as much again. Each step leaves the game 20 minus 16.67 equals 3.33 milliseconds further behind real time, so after 60 steps it is 60 times 3.33 equals 200 milliseconds behind, and running more steps to catch up only adds more debt. The clamp throws the excess away, so the game falls behind real time and runs in slow motion instead of freezing.
+The limit also ends a failure called the spiral of death. Suppose each fixed step takes 20 milliseconds of real time to compute but advances game time by only 16.67 milliseconds. While the engine computes one step, the real clock moves 20 milliseconds, so the next frame owes 20 milliseconds of game time, which is 20 divided by 16.67 equals 1.2 steps, more than the one step just finished. The frame after that owes 1.2 times as much again. Each step leaves the game 20 minus 16.67 equals 3.33 milliseconds further behind real time, so after 60 steps it is 60 times 3.33 equals 200 milliseconds behind, and running more steps to catch up only adds more debt. The clamp throws the excess away, so the game falls behind real time and runs in slow motion instead of freezing.
 
 Scanning memory is easier with this in mind. A game’s elapsed time may exist twice: one value that always rises, and one that stops during a pause. A cooldown that compares itself with the second pauses with the game, and one that compares itself with the first keeps running behind the pause menu.
 
 Section: Slow work leaves the frame.
 
-Reading a 3 MB file can take 30 milliseconds. If the update waited for it, the game would miss 30 divided by 16.67 equals 1.8, so two, refreshes. Engines give slow jobs, such as loading files, decoding sound, or planning a path across a big map, to worker threads (Lesson 6.6) as tasks. The main loop starts a task and keeps running frames. When the task finishes, it sends its result through a channel, a queue that one thread fills and another empties, and the main loop checks the channel once per frame.
+Reading a 3 MB file can take 30 milliseconds. If the update waited for it, one frame would take 30 milliseconds, which is 30 divided by 16.67 equals 1.8 times the frame budget, and the display would show the old picture again. Engines give slow jobs, such as loading files, decoding sound, or planning a path across a big map, to worker threads (Lesson 6.6) as tasks. The main loop starts a task and keeps running frames. When the task finishes, it sends its result through a channel, a queue that one thread fills and another empties, and the main loop checks the channel once per frame.
 
 The result arrives on a frame nobody can predict, so the game has to handle “not ready yet” with a loading screen or a stand-in. Lesson 6.11 uses the same channel to move records from a game to a recorder without stalling it.
 
@@ -152,7 +152,7 @@ Section: Find the source of a behavior or value.
 
 A spending calculation is implemented in code; a price or starting health value may come from a data file or script. Identify that source before changing a live value. It tells you which technique applies and when the game might replace your edit with a newly calculated or loaded value.
 
-Wesnoth shows two of them side by side:
+Wesnoth shows two of these sources side by side:
 
 Gold during a match
 
@@ -162,7 +162,7 @@ A unit's hit points
 
 They come from a unit definition in a W M L data file. Change one unit’s hit points in memory and that single unit changes. Recruit another of the same type and it arrives with the file’s value, because every new unit is built from the definition on disk. Change the definition file instead, and units created after the game reloads that edited definition use the new value.
 
-Choose according to whether you want to change one live unit or the definition that future units will load. That distinction explains why a memory edit can be overwritten while a reloaded definition produces the change again.
+Choose according to whether you want to change one live unit or the definition that future units will load. That distinction explains why a memory edit to one unit is not carried to the next recruit, while an edited definition is.
 
 In brief: Changing one live unit affects that instance. Changing its type definition affects units created from it after the edited definition is loaded.
 
@@ -222,7 +222,7 @@ Godot — an open-source engine whose games are scripted in its own GDScript lan
 
 Games built on the same engine may share code, naming patterns, and file formats. Object layouts also depend on the game’s code and engine version, so use a familiar pattern as a clue and verify it in the next game.
 
-Lesson 6.2 shows how to tell which engine a game uses from the files beside its executable. Do that first. It takes a minute, and it tells you which of the rows in the table above you are dealing with.
+Lesson 6.2 shows how to tell which engine a game uses from the files beside its executable. Do that first. It takes a minute, and it tells you which row of the source-layer table (data file, script, native code, or managed code) applies.
 
 Section: Where the change belongs.
 

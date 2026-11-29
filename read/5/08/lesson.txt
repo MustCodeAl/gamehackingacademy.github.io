@@ -88,7 +88,7 @@ Its columns are the rotated basis directions. Rotation preserves length because 
 
 Section: Map scale and range are one contract.
 
-If pixels_per_world_unit equals s, then a relative displacement (x, y) becomes (sx, sy). A radar with radius R pixels displays an unclamped world radius of R / s. Doubling s zooms in and halves the visible world range.
+If pixels_per_world_unit equals s, then a relative displacement (x, y) becomes (sx, sy). A radar with radius R pixels displays an unclamped world radius of R / s. Doubling s zooms in and halves the visible world range. For example, with R equals 100 pixels and s equals 2, the radar shows 100 divided by 2 equals 50 world units; at s equals 4 it shows 100 divided by 4 equals 25.
 
 Alternative: Radar scale works like map zoom: enlarging each world unit uses more pixels, leaving room for a smaller stretch of the world.
 
@@ -118,11 +118,11 @@ Instead of patching the game’s team condition, use your copied snapshots to pr
 
 Section: Patch the actual AssaultCube radar branch.
 
-The radar pipeline and pure team filter above explain what the branch controls. The following automated branch patch applies the verified patch ownership from Lesson 8.3 to one pinned build.
+The radar pipeline and pure team filter above explain what the branch controls. The following automated branch patch applies the verified patch ownership from Lesson 8.3 to one exact game build.
 
 This is the exercise the original course called the radar hack.
 
-In AssaultCube 1.2.0.2, breaking on the team field while the radar draws leads through this value and eventually to the six-byte team comparison at this value. NOPing that comparison lets the existing radar draw path handle every player:
+In AssaultCube 1.2.0.2, breaking on the team field while the radar draws leads through this value and eventually to the six-byte conditional jump that follows the team comparison, at this value. NOPing that jump (overwriting it with hexadecimal 9 0, the do-nothing instruction) lets the existing radar draw path handle every player:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -164,7 +164,7 @@ Section: Diagnose radar failures.
 
 Radar failures
 
-As with fog of war, the concrete patch is tied to AssaultCube’s offline local state. A server-owned visibility model would require a different explanation of where the authoritative state lives.
+As with the fog-of-war experiment in Lesson 4.5, the concrete patch is tied to AssaultCube’s offline local state. A server-owned visibility model would require a different explanation of where the authoritative state lives.
 
 The compiled implementation is enable_assaultcube_show_all_radar. After injection, F3 toggles it.
 

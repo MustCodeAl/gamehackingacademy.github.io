@@ -38,7 +38,7 @@ extern "system" names a different calling convention on each of the two targets 
 
 On x86-64, Windows passes the first four integer or pointer arguments in registers, in order, and returns an integer result in e a x, the low 32 bits of r a x:
 
-That is why a “close enough” signature fails in ways that have nothing to do with pointer size. Declare three parameters instead of four, and a 32-bit caller pushes 12 bytes while the function still removes 16 with ret hexadecimal 1 0, leaving the stack pointer 4 bytes away from where the caller expects it. On x86-64 the function reads a fourth argument from r 9 anyway, whatever that register happens to hold, and writes the result length through it as if it were a pointer.
+That is why a “close enough” signature fails in ways that have nothing to do with pointer size. Declare three parameters instead of four, and a 32-bit caller pushes 12 bytes while the function still removes 16 with ret hexadecimal 1 0, leaving the stack pointer 4 bytes higher than the caller expects it to be. On x86-64 the function reads a fourth argument from r 9 anyway, whatever that register happens to hold, and writes the result length through it as if it were a pointer.
 
 Section: Resolve from an already loaded system module.
 
@@ -58,7 +58,7 @@ Code example. The code’s comments explain: SAFETY: the buffer is writable for 
 
 length means two different things on the two sides of the call. Suppose the process is Wesnoth at C:\Games\Wesnoth 1.14.9\wesnoth.exe, a 35-character path:
 
-Use an RAII-owned process handle from the earlier Windows chapters. The dynamic call does not change ownership rules.
+Use an RAII-owned process handle (Lesson 6.4), a wrapper that closes the handle automatically when it goes out of scope. The dynamic call does not change ownership rules.
 
 Section: Design the fallback before lookup.
 
@@ -94,6 +94,6 @@ Section: Why this belongs in reversing.
 
 When you inspect a game or tool, dynamic resolution explains a common pattern: a string names an A P I, GetProcAddress returns a pointer, and a later indirect call uses it. Reconstructing that chain turns anonymous control flow into a documented contract.
 
-The responsible end state is clear: one typed resolver, one fallback, visible errors, and no hidden capability. That completes the D L L and A P I path. The next lesson follows a device request through the driver stack: which kernel component receives it, which device owns the work, and where the result returns.
+The responsible end state is clear: one typed resolver, one fallback, visible errors, and no hidden capability. That completes the D L L and A P I path. The next lesson, 12.4, steps below it to the operating system kernel, which every one of these A P I calls eventually reaches: how the processor separates user code from kernel code, and what the kernel does for a running game.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/11/03/

@@ -78,7 +78,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 This contract prevents a small experiment from quietly turning into an unbounded tool.
 
-The steps also have dependencies: a successful write needs a successful read of the intended field in the intended build. A failed read does not mean the player has zero gold. Stop at that failed step and preserve its error, rather than letting later code act on an invented value. The purchase itself depends on the current gold and price; the display depends on an update of its copy. Following those relationships tells you which earlier assumption to check when a later result is wrong.
+The steps also have dependencies: a successful write needs a successful read of the intended field in the intended build. A failed read does not mean the player has zero gold. Stop at that failed step and preserve its error, rather than letting later code act on an invented value. The purchase itself depends on the current gold and price; the display depends on an update of its copy. Following those dependencies tells you which earlier assumption to check when a later result is wrong.
 
 A later tool may replace the temporary address with a module-relative pointer path: a sequence of lookups anchored to one exact game build. Lesson 1.8 first explains a pointer, Lesson 2.7 explains why the absolute address moves, and Lesson 2.8 builds the path. For this experiment, the useful limit is simpler: verify the game build and current value before changing anything.
 
@@ -110,11 +110,11 @@ Each controlled change throws away the candidates that did not change the same w
 
 An address found once is only a candidate for that run; its object can even disappear before the run ends. Restarting the game shows whether it is repeatable; the module-relative path described above is what can carry over to a new run of the same build.
 
-Each kind of check rules out a different mistake. A second scan with a different amount rules out an unrelated value that happened to match once. A write breakpoint pauses the game when an instruction writes to a chosen address. Chapter 2 teaches how to use one. It shows which instruction changed the candidate; a restart shows whether the path survives a new process.
+Each kind of check rules out a different mistake. A second scan with a different amount rules out an unrelated value that happened to match once. A write breakpoint pauses the game when an instruction writes to a chosen address. Chapter 2 teaches how to use one. A write breakpoint shows which instruction changed the candidate; a restart shows whether the path survives a new process.
 
 Section: Find the step that actually takes time.
 
-If a scanner is slow, ask where its time goes. A bottleneck is the step that limits the overall work. It might be reading another process, comparing many values locally, sorting the remaining candidates, or writing a large log. Finding a number and accessing its bytes are different operations, and neither requires sorting the results unless the tool needs that order.
+If a scanner is slow, ask where its time goes. A bottleneck is the step that limits the overall work. It might be reading another process, comparing many values locally, sorting the remaining candidates, or writing a large log. Searching for a value, reading its bytes, and sorting the results are separate steps, and sorting is needed only if the tool needs that order.
 
 Measure a repeatable scan before changing its design. Record how many reads it made, how many bytes it compared, how many matches it kept, and the time spent in the expensive stages. Improving comparisons will do little if most time is spent waiting for reads. Keep the first working experiment small enough to understand; Sampling Game State Under Load later handles repeated observations and slow log writes. Larger collections and more workers are choices to evaluate against a measured need.
 
@@ -160,7 +160,7 @@ Code example. The code’s comments explain: Both the expected-value check and t
 
 The first test passes because 74 is different from the expected 75, so should_write returns false. ! reverses that boolean, making the assertion true. The #[test] marker tells Rust’s test runner to call the function, and assert! fails when its expression is false. The other tests exercise a permitted write and both sides of the 10,000 limit. The Rust test guide explains these test features. The compiler checks types, tests check examples, and the debugger checks the running game. Each one catches mistakes the other two cannot. This function checks the supplied sample; the game may change again after that sample was read. Lesson 4.3 rechecks the value immediately before a write and reads it back afterward.
 
-Keep the smallest implementation to the contract above, with the decision separate from process access so you can test it with ordinary values. Reuse an existing tool or library when it supports your target and you can check its behavior, version, error handling, and maintenance. Writing every dependency yourself does not make the experiment more reliable.
+Build the smallest tool that meets the contract above, with the decision separate from process access so you can test it with ordinary values. Reuse an existing tool or library when it supports your target and you can check its behavior, version, error handling, and maintenance. Writing every dependency yourself does not make the experiment more reliable.
 
 As repeated code or new use cases appear, give each responsibility a small interface. Refactoring changes the organization while preserving the intended behavior; keep the existing examples and tests working as you do it. Tool Architecture, Commands, and Cleanup develops this separation when several features share observations and must coordinate changes.
 
@@ -180,7 +180,7 @@ Evidence: candidate values, relevant instructions or logs, failed checks, and wh
 
 Decisions: why you chose this candidate, data type, limit, or dependency; include the observation that would make you reconsider it.
 
-For a tool you build, document one complete supported path from a fresh source checkout to a runnable artifact, including the compiler, target, dependency versions, required options, and tests. Keep that path consistent with the instructions you actually verify. Reproducible steps let another person repeat the experiment; they do not automatically guarantee an identical executable byte for byte. How Source Becomes a Running Process explains the build stages, and the next lab fixes the environment for this book’s first scan.
+For a tool you build, document one complete supported path from a fresh copy of the source code to a runnable program, including the compiler, target, dependency versions, required options, and tests. Keep that path consistent with the instructions you actually verify. Reproducible steps let another person repeat the experiment; they do not automatically guarantee an identical executable byte for byte. How Source Becomes a Running Process explains the build stages, and the next lab fixes the environment for this book’s first scan.
 
 Read the record from a newcomer’s position. If an instruction says “use the usual settings,” supply the settings. If a screenshot is the only record of a result, write down the important value and condition too. Update the record when the tool or target changes so an old address or command is not mistaken for a current promise.
 
@@ -198,7 +198,7 @@ Which line belongs in the record?
 
 Answer: No readable region held 75 as a four-byte whole number when the scan ran. That is exactly what the scan checked, and nothing more. Every other way the game could store gold stays open until a search that looks for it runs.
 
-The scan compared memory with the bytes 4B 00 00 00: 75 is hexadecimal 4 B (4 times 16 + 11), stored lowest byte first. Gold kept as a 32-bit floating-point number (Rust’s f32) would be the bytes 00 00 96 42 instead, which How Bytes Become Numbers and Pointers works out, so a whole-number scan can never match it. A scan that checks only every fourth position also misses a value that starts between them. Each of those possibilities stays open until its own search runs: a scan for the f32 value 75.0, or one that checks every position.
+The scan compared memory with the bytes 4B 00 00 00: 75 is hexadecimal 4 B (4 times 16 + 11, since B is the hex digit for 11), stored lowest byte first. Gold kept as a 32-bit floating-point number (a format for fractions; Rust’s f32) would be the bytes 00 00 96 42 instead, which How Bytes Become Numbers and Pointers works out, so a whole-number scan can never match it. A scan that checks only every fourth position also misses a value that starts between them. Each of those possibilities stays open until its own search runs: a scan for the f32 value 75.0, or one that checks every position.
 
 Section: What a candidate address tells you.
 

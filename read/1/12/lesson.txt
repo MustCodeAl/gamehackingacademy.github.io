@@ -34,7 +34,7 @@ Line the parts up with the computer you are using now:
 
 These are analogies, not identical parts. Two differences matter:
 
-A real C P U, central processing unit, can jump straight to an address, while the head walks one cell at a time. In the idealized model, that changes speed rather than the set of computations: the head could eventually walk to a reachable cell.
+A real C P U, central processing unit, can jump straight to an address, while the head walks one cell at a time. In the idealized model, that changes speed rather than the set of computations: the head can still reach any cell, only more slowly.
 
 In brief: A small computing model separates the essential steps of calculation from the hardware used to perform them.
 
@@ -90,13 +90,13 @@ A decompiler rebuilds loops, variables, and types that the compiler threw away. 
 
 A signature scanner, whether antivirus or anti-cheat, cannot decide what arbitrary code does. It looks for known byte patterns and known behavior instead, so it can miss what it has never seen and occasionally flag something harmless.
 
-A step budget exists because a host cannot know in advance whether a script will ever finish. All it can decide is how long it is willing to wait: the budget guarantees that the host stops waiting, not that the script would never have finished. Lesson 11.7 sets such a budget for Lua scripts, and the virtual machine in Lesson 11.9 checks one in its loop.
+A step budget exists because a host cannot know in advance whether a script will ever finish. All it can decide is how long it is willing to wait: the budget guarantees that the host stops waiting. It does not prove that the script would never have finished. Lesson 11.7 sets such a budget for Lua scripts, and the virtual machine in Lesson 11.9 checks one in its loop.
 
 The practical distinction follows directly. Reading code tells you what might happen. Running it under control, on a specific input, tells you what did happen on that input. That is why the lessons pair reading code with running it.
 
 Section: Run the machine yourself.
 
-The portable lab turing_machine_lab.rs is a short Turing machine simulator. Its transition tables are plain text that the simulator reads when it starts. One fixed program can therefore run different machines described by its input, within the lab’s finite memory and step budget. In the Rust source, machine.rules names the map of transition-table rows. That demonstrates the universal-machine idea without claiming that the lab itself has an unbounded tape.
+The portable lab turing_machine_lab.rs is a short Turing machine simulator. Its transition tables are plain text that the simulator reads when it starts. One fixed program can therefore run different machines described by its input, within the lab’s finite memory and step budget. In the Rust source, machine.rules holds the map of transition-table rows. That demonstrates the universal-machine idea without claiming that the lab itself has an unbounded tape.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

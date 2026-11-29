@@ -6,11 +6,11 @@ A C++ programmer may write a class named EnemyFactory, a State interface, and an
 
 That sounds discouraging, but design patterns still leave shapes in memory and code. A vtable is a row of function pointers. A factory allocates an object and initializes it. An observer loop walks a collection and calls similar functions. One shape alone is common in unrelated code, but several that fit together usually point to one pattern. 🧩
 
-When debug symbols exist for a build, they give the real names and layouts, so they can check a layout recovered from the version-pinned executable.
+When debug symbols exist for a build, they give the real names and layouts, so they can check a layout recovered from the executable of that exact version.
 
 Section: A pattern name communicates intent.
 
-A design pattern names recurring roles and expected changes, not just dependency removal. Similar machine-code shapes can have different intent.
+A design pattern names a recurring role in a program and the kind of change it makes easy. Similar machine-code shapes can have different intent.
 
 For example, both State and Strategy may delegate through a function table. State usually represents behavior that changes as an object moves through a lifecycle. Strategy usually selects one replaceable calculation or action, such as how a weapon chooses its aim point. Observed transitions and call sites matter more than the table shape.
 
@@ -146,7 +146,7 @@ tightly packed arrays of positions or health values;
 
 systems that loop over one component type at a time.
 
-If position records are contiguous while unrelated entity fields live elsewhere, do not force them into one giant Player structure. The game may be data-oriented.
+If position records are contiguous while unrelated entity fields live elsewhere, do not force them into one giant Player structure. The game may be data-oriented (organized around arrays of one kind of data instead of around whole objects).
 
 Section: Constructors are layout witnesses.
 
@@ -154,7 +154,7 @@ A constructor often writes the vptr and then initializes fields:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The last store starts at +hexadecimal 1 0 and writes a qword—eight bytes—so it touches offsets +hexadecimal 1 0 through +hexadecimal 1 7; +hexadecimal 1 8 is the first byte after the store. That gives a minimum object size of at least hexadecimal 1 8 bytes, but alignment may make the allocation larger. Compare the allocator’s requested size, constructor stores, destructor reads, and ordinary methods. No single function tells the whole story.
+The last store starts at +hexadecimal 1 0 and writes a qword (eight bytes; a dword is four bytes), so it touches offsets +hexadecimal 1 0 through +hexadecimal 1 7; +hexadecimal 1 8 is the first byte after the store. That gives an object size of at least hexadecimal 1 8 (24) bytes, but alignment may make the allocation larger. Compare the allocator’s requested size, constructor stores, destructor reads, and ordinary methods. No single function tells the whole story.
 
 Narration: Bytes a constructor never writes are unknown, not zero. After an allocator reuses memory, they may still hold leftovers from an earlier object.
 
@@ -172,7 +172,7 @@ Subobject view: which base-class-shaped part does this particular pointer addres
 
 Dynamic type: which most-derived implementation will virtual dispatch choose at this moment?
 
-These answers can differ. A pointer passed to a base-class method may point a few bytes into the complete allocation. A thunk — a tiny compiler-generated stub that fixes something up and then jumps to the real function — may adjust this before jumping to the real method. Subtracting every observed field from that adjusted pointer can produce negative offsets and a broken layout even though the pointer is valid for its particular base view.
+These answers can differ. A pointer passed to a base-class method may point a few bytes into the complete allocation. A thunk — a tiny compiler-generated stub that runs just before the real function — may adjust this before jumping to the real method. Measuring every observed field from that adjusted pointer can produce negative offsets and a broken layout even though the pointer is valid for its particular base view.
 
 When two candidate bases always differ by the same small constant, they are usually two views of one object. The thunk or call site that adds the constant shows where the adjustment happens, and the constructor, which writes both vptrs, shows how the two views sit inside one allocation.
 

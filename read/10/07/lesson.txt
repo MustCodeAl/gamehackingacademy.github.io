@@ -10,7 +10,7 @@ Alternative: Follow the call like a routed request: the public entry passes thro
 
 Use three separate ideas: contract, implementation path, and privilege transition. Win32 documents the contract application code may rely on. User-mode DLLs implement or forward that contract. A system-call instruction performs the controlled C P U, central processing unit, transition for work that requires kernel privilege.
 
-The boxes are software layers, not necessarily four separate processes. kernel32.dll and ntdll.dll are mapped into the same user-mode process as our program. Microsoft may change the implementation path while preserving the Win32 contract, which is why “calling a deeper layer” is usually less stable rather than more capable.
+The boxes are software layers, not separate processes. kernel32.dll and ntdll.dll are mapped into the same user-mode process as our program. Microsoft may change the implementation path while preserving the Win32 contract, which is why “calling a deeper layer” is usually less stable rather than more capable.
 
 Section: User mode and kernel mode are permission levels.
 
@@ -40,7 +40,7 @@ Microsoft can change how a supported function is implemented while keeping its d
 
 In brief: A documented Windows function can keep its contract while the DLLs and internal layers implementing it change.
 
-A forwarded export is not a jump instruction the loader inserts. The export table entry itself can hold a string such as KERNELBASE.CreateFileW in place of a code address. When GetProcAddress resolves that entry, it reads the string, locates the named D L L, and looks up the function there instead — following another forward if that entry also happens to be one. Whoever asked for kernel32!CreateFileW never sees this redirection; they get back a usable address in KernelBase.dll either way, which is exactly why Microsoft can move an implementation between DLLs across Windows versions without breaking the caller’s import:
+A forwarded export is not a jump instruction the loader inserts. The export table entry itself can hold a string such as KERNELBASE.CreateFileW in place of a code address. When GetProcAddress resolves that entry, it reads the string, locates the named D L L, and looks up the function there instead — following another forward if that entry also happens to be one. Whoever asked for kernel32!CreateFileW never sees this redirection; they get back a usable address in KernelBase.dll either way. That is why Microsoft can move an implementation between DLLs across Windows versions without breaking the caller’s import:
 
 Section: Native APIs sit closer to the system call.
 
@@ -56,7 +56,7 @@ Section: D L L exports are names offered to other code.
 
 A D L L can publish an export table. Each exported name maps to an entry that the loader can resolve. GetProcAddress asks a loaded module for one of those exports.
 
-The returned address is a virtual address in the current process. Address Space Layout Randomization, or A S L R, address space layout randomization,, means the same D L L can be mapped at a different base address in another process or after a reboot. Store the name or an R V A, relative virtual address, when that is the stable identity; do not paste a displayed absolute address into tomorrow’s program.
+The returned address is a virtual address in the current process. Address Space Layout Randomization, or A S L R, address space layout randomization,, means the same D L L can be mapped at a different base address after a reboot or on another computer. Store the name or an R V A, relative virtual address, when that is the stable identity; do not paste a displayed absolute address into tomorrow’s program.
 
 Narration: A printed export address belongs to this process and mapping. Reusing its name or verified relative location avoids assuming tomorrow’s mapping uses the same base.
 
@@ -76,7 +76,7 @@ Section: Why does GetProcAddress use an A S C I I name?.
 
 P E, portable executable, export names are byte strings. The s! macro creates a terminated static PCSTR. D L L file names use Windows wide strings, so GetModuleHandleW receives values from the w! macro instead.
 
-This original attempt mixes byte strings and wide strings. It is intentionally a non-compiling example: the Windows bindings reject the wrong parameter types before any call runs.
+The “Before” code below mixes byte strings and wide strings. It is intentionally a non-compiling example: the Windows bindings reject the wrong parameter types before any call runs.
 
 Before: rejected string widths
 
@@ -132,7 +132,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Run it again after restarting the virtual machine and compare the addresses. A difference is expected. The names and behavior are the meaningful pieces.
 
-Then use module_inventory against wesnoth.exe, ac_client.exe, or Quake3-UrT.exe. You are looking at two sides of the same loader idea:
+Then use module_inventory (Lesson 12.1) against wesnoth.exe, ac_client.exe, or Quake3-UrT.exe. You are looking at two sides of the same loader idea:
 
 module_inventory shows which D L L images the game loaded;
 

@@ -2,7 +2,7 @@ Mod Archives and Safe Extraction
 
 Section: An archive contains names, not trusted paths.
 
-The texture and unit mods in Lessons 10.4 and 10.5 are easy to inspect when they remain small. To share or install many such files, we may put them in an archive. An installer must decide where each archived name will land before copying any bytes into the game folder.
+The texture and unit mods in Lessons 11.5 and 11.6 are easy to inspect when they remain small. To share or install many such files, we may put them in an archive. An installer must decide where each archived name will land before copying any bytes into the game folder.
 
 A .zip can claim that an entry is named:
 
@@ -32,7 +32,7 @@ The safe rule is therefore simple: every extracted file must remain beneath one 
 
 Containment is stronger than removing suspicious text. Paths can use repeated separators, mixed slash styles, drive prefixes, device names, case differences, links, or components that normalize away. Parse the path into components and accept only an explicitly safe relative form.
 
-Also distinguish the planned path from the filesystem object reached at write time. A directory inside the destination can be replaced by a link or reparse point after validation. For a local mod installer, extract into a newly created private staging directory, reject links, avoid following reparse points, and perform final moves only after the whole staged tree passes inspection.
+Also distinguish the planned path from the filesystem object reached at write time. A directory inside the destination can be replaced by a link or reparse point (a Windows folder entry that redirects to another place) after validation. For a local mod installer, extract into a newly created private staging directory, reject links, avoid following reparse points, and perform final moves only after the whole staged tree passes inspection.
 
 A safe installer treats extraction as a pipeline with a decision point before anything reaches the live game folder:
 
@@ -44,7 +44,7 @@ The zip crate exposes enclosed_name, which rejects names that would escape the e
 
 Code example. The code’s comments explain: The caller supplies a fresh name under its private staging parent. ZIP names use `/`. Reject `\` so the same name cannot later be interpreted as a Windows separator during installation. `create_new` rejects a duplicate output name or an existing link. Read one byte past the limit so an oversized entry is detected, not silently truncated into an apparently valid staged file.
 
-The per-entry limit, 64 times 1,024 times 1,024 equals the large number shown bytes (64 MiB), bounds one decompressed file; Urban Terror’s .pk3 asset archives are ZIP files under another extension. take(MAX_ENTRY + 1) allows one extra byte solely to detect an oversized entry. A simple take(MAX_ENTRY) would silently write a truncated file and could make the archive appear to have been extracted. The declared size is checked before copying and compared with the actual byte count afterward. The total cap and entry-count cap address different problems: many individually small entries can still exhaust disk space or time.
+The per-entry limit, 64 times 1,024 times 1,024 equals the large number shown bytes (64 MiB), bounds one decompressed file. This function would also open Urban Terror’s .pk3 asset archives, which are ZIP files under another extension. take(MAX_ENTRY + 1) allows one extra byte solely to detect an oversized entry. A simple take(MAX_ENTRY) would silently write a truncated file and could make the archive appear to have been extracted. The declared size is checked before copying and compared with the actual byte count afterward. The total cap and entry-count cap address different problems: many individually small entries can still exhaust disk space or time.
 
 Narration: A reader capped at the exact limit can hide excess bytes. Reading one extra byte lets the installer reject oversize output instead of accepting truncation.
 
@@ -110,7 +110,7 @@ Renaming an executable to grass.png does not make it an image. For formats you u
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The escaped string in that code is eight bytes, and each one is there to catch a particular kind of damage:
+The escaped string in that code is eight bytes, and each has a purpose, mostly to catch a particular kind of damage:
 
 hexadecimal 8 9 is 8 times 16 + 9 equals 137. A S C I I, the standard table of character codes, stops at 127, so no plain text file starts with this byte, and a transfer that strips the top bit (worth 128) from every byte turns it into 137 minus 128 equals 9, hexadecimal 0 9, which no longer matches. Bytes 1 to 3 are the A S C I I codes for P, N, and G, so the format’s name is readable in a hex editor. 0D 0A is a Windows line ending (carriage return, line feed) and the final 0A is a Unix one: a transfer that converts line endings in either direction inserts or deletes a byte, so the damage is caught before any pixels are decoded. hexadecimal 1 A is the character old DOS tools treated as the end of a text file, which stopped them printing the binary data after it.
 

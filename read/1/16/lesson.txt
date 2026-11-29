@@ -6,7 +6,7 @@ Section: Let an owner pair acquisition with cleanup.
 
 Suppose a function temporarily changes a byte in its own buffer. Before it returns, it must put back the old value. Writing the restore statement at every return is easy to get wrong when another failure path is added.
 
-Rust’s RAII pattern puts cleanup in the owner of a resource. The name comes from “Resource Acquisition Is Initialization”: creating an owner establishes its responsibility; leaving its scope ends that responsibility. Owned files and lock guards already use this pattern. A custom guard can use Drop to perform a small cleanup action when the guard leaves scope.
+Rust’s RAII pattern puts cleanup in the owner of a resource. The name comes from “Resource Acquisition Is Initialization”: creating an owner acquires the resource; when the owner leaves its scope, Rust runs its cleanup. Owned files and lock guards already use this pattern. A custom guard can use Drop to perform a small cleanup action when the guard leaves scope.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -40,15 +40,15 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 For "oops", parsing produces ParseIntError; #[from] supplies the conversion that ? needs to return AmountError::Parse. For "80" with a maximum of 60, parsing succeeds but the range check returns TooLarge. For "40", the caller receives Ok(40). u16 first limits representable values; maximum then limits the amounts this application accepts.
 
-thiserror is an external dependency. Add it to the small example project’s manifest with cargo add thiserror; a library exposing this error type keeps the enum in its public interface. The derive requires Debug, and #[from] also identifies the underlying error as a source.
+thiserror is an external dependency. Add it to the small example project’s manifest (Cargo.toml) with cargo add thiserror; a library exposing this error type keeps the enum in its public interface. The derive requires Debug, and #[from] also identifies the underlying error as a source.
 
 Section: Write the error traits by hand.
 
-The derive writes code you can also write yourself. A parser shared by several tools, such as a packet, P E (Portable Executable, the header-and-sections layout Windows uses for .exe and .dll files), or byte-pattern parser, can implement the two traits directly:
+The derive writes code you can also write yourself. A parser shared by several tools, such as a packet, P E (Portable Executable, the header-and-sections layout Windows uses for .exe and .dll files), or byte-pattern parser, can implement the two traits (Display and Error) directly:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Debug shows the exact failure variant while you debug a parser. Display gives the learner a useful sentence such as “the input ended too soon.” Implementing Error lets the scanner, proxy, or P E inspector keep that parser failure underneath its own context instead of flattening it into a string. The portable rust-labs implementation follows this pattern and tests the message produced for an oversized field.
+Debug shows the exact failure variant while you debug a parser. Display gives a person reading the message a plain sentence such as “the input ended too soon.” Implementing Error lets the scanner, proxy, or P E inspector keep that parser failure underneath its own context instead of flattening it into a string. The portable rust-labs implementation follows this pattern and tests the message produced for an oversized field.
 
 Section: An application adds the operation that failed.
 
@@ -56,7 +56,7 @@ A command-line program usually cares about presenting a useful chain of causes. 
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-This main uses parse_amount from the preceding listing. Add anyhow with cargo add anyhow. When parse_amount fails, the context describes the attempted operation and preserves the original error underneath it. The Option returned by .nth(1) also accepts .context(...): an absent argument becomes a useful failure instead of an unchecked unwrap().
+This main uses parse_amount from the thiserror listing above. Add anyhow with cargo add anyhow. When parse_amount fails, the context describes the attempted operation and preserves the original error underneath it. The Option returned by .nth(1) also accepts .context(...): an absent argument becomes a useful failure instead of an unchecked unwrap().
 
 Context should add information. “Could not read the requested amount” tells the user which operation failed; repeating “error happened” at every layer does not. Keep thiserror enums when callers need to match cases. Use anyhow or a similar context wrapper at an application boundary when a reportable cause chain is the main need.
 

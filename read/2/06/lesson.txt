@@ -6,7 +6,7 @@ The pointer path gives us a repeatable way to find data, but it cannot add behav
 
 A code cave is a spare executable area used for extra code. A detour redirects execution there and then returns.
 
-The road-diversion image behind the name is worth taking literally, because every part of it maps onto something you have to get right. You put a sign at one junction sending traffic down a side road that rejoins the main road further along. You have not demolished the main road, so traffic can be restored by removing the sign. The side road must rejoin — a diversion that just stops leaves everyone stranded, which is what a detour with no return jump does. And the sign has to replace a whole junction, not half of one, which is the instruction-boundary problem below.
+The name comes from a road diversion, and each part maps to something real. At the hook site (the junction) you overwrite the original instructions with a jump (the sign) that sends the C P U, central processing unit, into the cave (the side road). The cave ends with a jump back to the first untouched instruction, so the game rejoins the main road. The original code is not destroyed, because you saved its bytes, so writing them back removes the diversion. A cave that just stops, with no return jump, leaves the game stranded. And the jump must overwrite whole instructions, not half of one, which is the instruction-boundary problem below.
 
 Section: A detour needs five parts.
 
@@ -30,7 +30,7 @@ Section: Instructions are not all the same size.
 
 On x86, one instruction may be 1 byte and another may be 7 bytes. A typical near jump needs 5 bytes. You must replace whole instructions until you have enough room.
 
-The reason is that the C P U, central processing unit, keeps no map of where instructions begin. It starts decoding at whatever address it is handed and reads forward, letting each opcode announce how many bytes it consumes. Start it one byte late and every instruction from that point on is decoded from the wrong position.
+The reason is that the C P U keeps no map of where instructions begin. It starts decoding at whatever address it is handed and reads forward, letting each opcode announce how many bytes it consumes. Start it one byte late and every instruction from that point on is decoded from the wrong position.
 
 Take the six-byte span this lesson hooks:
 
@@ -90,6 +90,6 @@ make repeated enable/disable operations safe.
 
 This habit will shape the wrappers we build later.
 
-The key distinction is lifecycle code versus boundary code. The manager owns the patch, validates the target, reports failures, and restores state. Assembly describes the few C P U instructions that must run at the exact hijacked boundary.
+The key distinction is lifecycle code versus boundary code. The Rust patch manager owns the patch, validates the target, reports failures, and restores state. Assembly describes the few C P U instructions that must run at the hook site itself.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/2/06/

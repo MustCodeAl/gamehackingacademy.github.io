@@ -2,7 +2,7 @@ Values, Tables, Strings, and Garbage Collection
 
 Section: Dynamic values still need a representation.
 
-The host often knows a value’s type at compile time. Lua decides many operations at run time. An interpreter therefore carries a tag with each value:
+The host often knows a value’s type at compile time. Lua decides many operations at run time. An interpreter therefore carries a tag (a label naming the value’s type) with each value.
 
 Optional: practise the named operations and their inputs with a few whole-token blanks.
 
@@ -42,7 +42,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Both counts settle at one, each held up solely by the other. Nothing in the running program can reach either table any more, yet neither will ever be freed. That is the shape of every reference-counting leak: the objects have become unreachable without becoming unreferenced, and counting alone cannot tell those two conditions apart.
 
-A tracing garbage collector can start from roots—globals, active stacks, and live closures—mark reachable objects, then reclaim unmarked cycles.
+A tracing garbage collector can start from roots (globals, active stacks, and live closures), mark reachable objects, then reclaim every unmarked object, including unreachable cycles.
 
 Do not assume Rc by itself is a complete Lua garbage collector. A small non-cyclic interpreter can use it while learning, but a general implementation needs a cycle strategy.
 
@@ -74,7 +74,7 @@ In our embedded host, the game table contains only selected callbacks. This is m
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-If game.open_process, game.read_any_address, or os.execute never enters the environment, ordinary scripts cannot call it. Table construction becomes part of the security boundary.
+If functions such as game.open_process, game.read_any_address, or os.execute never enter the environment, ordinary scripts cannot call them. Table construction becomes part of the security boundary.
 
 Section: Questions to ask while reversing an embedded V M.
 

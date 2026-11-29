@@ -4,7 +4,7 @@ Coordinates can tell a bot where an enemy is, but not how to reach it. If a wall
 
 Section: Represent walkable tiles as a graph.
 
-A strategy game may store terrain as a flat row-major array. Pathfinding becomes easier to understand when you rename the pieces:
+A strategy game may store terrain as a flat array, one row after another (row-major order). Pathfinding becomes easier to understand when you rename the pieces:
 
 each walkable tile is a node;
 
@@ -16,9 +16,9 @@ a wall simply means no edge crosses that tile.
 
 For a map with width w, tile (x, y) is stored at y * w + x. Always bounds-check before performing that multiplication.
 
-BFS and A-Star use the same search loop. The important difference is how the frontier chooses which tile comes out next:
+BFS (breadth-first search) and A-Star use the same search loop. The important difference is how the frontier, the list of discovered tiles waiting to be explored, chooses which tile comes out next:
 
-BFS chooses in first-in-first-out order; A-Star chooses the tile with the best known cost plus its estimate. Both must reject invalid tiles before searching.
+BFS chooses in first-in-first-out order (the tile that has waited longest comes out first); A-Star chooses the tile with the best known cost plus its estimate. Both must reject invalid tiles before searching.
 
 Section: Breadth-first search first.
 
@@ -28,7 +28,7 @@ The queue is what makes that guarantee work. Because tiles leave the queue in th
 
 Notice what that guarantee rests on — every move costing the same. As soon as some tiles cost more to enter, such as deep water, rough ground, or a slope, “fewest steps” and “cheapest route” stop being the same question, and BFS confidently answers the wrong one. Closing that gap is what A-Star is for.
 
-Here is the smallest case where the two questions disagree. S is the start, G is the goal, and entering M costs 9 instead of the ground cost of 1:
+Here is a small case where the two questions disagree. S is the start, G is the goal, and entering M (mud) costs 9 instead of the ground cost of 1:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -42,9 +42,9 @@ came_from does two jobs: it marks visited tiles and remembers how to reconstruct
 
 Section: Turn coordinates into an array index safely.
 
-A Vec<T> stores its elements in one contiguous row of memory. A game can use that row to represent a two-dimensional map by placing row 1 after row 0, row 2 after row 1, and so on. That is why (x, y) becomes y * width + x.
+A Vec<T> stores its elements side by side in one unbroken block of memory. A game can use that row to represent a two-dimensional map by placing row 1 after row 0, row 2 after row 1, and so on. That is why (x, y) becomes y * width + x.
 
-Do not perform that formula until negative and out-of-range coordinates have been rejected. Also use checked arithmetic, because a corrupted width from a bad reverse-engineered layout must not wrap into a believable index:
+Do not perform that formula until negative and out-of-range coordinates have been rejected. Also use checked arithmetic, because a corrupted width from a bad reverse-engineered layout must not wrap into a believable index.
 
 Code example. The code’s comments explain: 🧭 Conversion fails for negative coordinates. 🧮 Checked math refuses impossible dimensions instead of wrapping.
 
@@ -54,7 +54,7 @@ Keep facts about one tile in one record such as TileInfo. Three separate vectors
 
 Section: A-Star adds a useful guess.
 
-A-Star uses the known route cost plus a heuristic, an estimate of the remaining cost. On a four-direction grid where every legal move costs at least 1, Manhattan distance counts the minimum number of horizontal and vertical moves and cannot overestimate that cost:
+A-Star uses the known route cost plus a heuristic, an estimate of the remaining cost. On a four-direction grid, Manhattan distance is the horizontal gap plus the vertical gap between two tiles. If every legal move costs at least 1, it is the minimum number of moves, so it cannot overestimate the remaining cost:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -78,13 +78,13 @@ the heuristic estimates only the cost that remains.
 
 A tile entering the frontier does not mean its best path is final. If a cheaper route reaches it later, update its cost and parent. This distinction is why an implementation that merely marks every discovered tile “done” can return the wrong route on weighted terrain.
 
-Setting the heuristic to zero turns A-Star into Dijkstra’s algorithm. That is a useful debugging switch: if the zero-heuristic version works but the normal one does not, inspect the heuristic and movement-cost assumptions before blaming the recovered map.
+Setting the heuristic to zero turns A-Star into Dijkstra’s algorithm, which orders tiles by the cost paid so far alone. That is a useful debugging switch: if the zero-heuristic version works but the normal one does not, inspect the heuristic and movement-cost assumptions before blaming the recovered map.
 
 Alternative: Think of a hiker with a compass: the cost paid so far is the distance already walked, and the heuristic is a straight-line guess pointing toward the goal.
 
 Section: Keep three layers separate.
 
-The search function should never call ReadProcessMemory or press keys. It accepts an ordinary copied grid and returns ordinary coordinates. This makes it testable on any computer.
+The three layers are observation (the snapshot and validated grid), search, and input (the adapter). The search function should never call ReadProcessMemory or press keys. It accepts an ordinary copied grid and returns ordinary coordinates. This makes it testable on any computer.
 
 The input adapter is the only part allowed to translate one confirmed route step into a supported action in your offline lab.
 
@@ -92,7 +92,7 @@ Narration: Because the search never touches the game, a wrong route can be repro
 
 Section: Tests that catch real mistakes.
 
-For example, here is the exact 3 times 2 grid this test builds, with the wall forcing a detour through row 1:
+Here is the exact 3 times 2 grid this test builds, with the wall forcing a detour through row 1:
 
 The test below gives BFS the start and goal from the diagram and rejects the wall tile (1, 0). A valid result begins at (0, 0), ends at (2, 0), and never includes the wall. The intermediate route follows the open second row.
 

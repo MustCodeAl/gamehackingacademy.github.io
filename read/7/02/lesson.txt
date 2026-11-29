@@ -58,19 +58,19 @@ A S L R makes fixed absolute addresses less predictable. Windows can relocate an
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The useful invariant is algebraic: for one exact module build, an internal location’s displacement from the module base can remain stable even when the base changes. A S L R changes the first term, not the meaning of the second:
+What stays fixed is the R V A: for one exact module build, an internal location’s distance from the module base can remain stable even when the base changes. A S L R changes the base, not the R V A:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
 The R V A is stable only relative to that image layout. Recompiling or updating the game can move the instruction inside the module, so the build identity must travel with the R V A.
 
-Small wrapper types can stop coordinate-space mistakes before runtime:
+Small wrapper types can stop coordinate-space mistakes before runtime.
 
 Optional: practise keeping the R V A inside its image before forming a live address.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Both values are integers internally, but the type names preserve their units. The function also states two proof obligations: the R V A belongs to this image, and addition cannot overflow the address type.
+Both values are integers internally, but the type names preserve their units. The function also checks two conditions: the R V A must belong to this image, and the addition must not overflow the address type.
 
 Narration: Mixing up an R V A and a live address is an easy slip because both are plain numbers. A small wrapper type turns that slip into a compile error.
 

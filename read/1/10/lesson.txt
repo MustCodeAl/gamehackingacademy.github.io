@@ -12,7 +12,7 @@ Rust application: source becomes native code before the program runs.
 
 Lua script: source becomes instructions for the Lua virtual machine when a game loads the script.
 
-Compilation translates code from one representation to another. The Rust route above compiles ahead of time to native instructions for a particular target. A virtual machine is a program that understands its own instruction set. Its bytecode is instructions for that virtual machine, not the x86 instructions a debugger shows for the C P U. Lua also compiles when it loads a source chunk; its virtual machine then interprets the resulting bytecode by carrying out those instructions. This is why “compiled” and “interpreted” are not mutually exclusive labels. The Lua reference manual describes this load-and-execute sequence. Lesson 11.2 shows what changes when a game embeds a Lua interpreter.
+Compilation translates code from one representation to another. The Rust route above compiles ahead of time to native instructions for a particular target. A virtual machine is a program that understands its own instruction set. Its bytecode is instructions for that virtual machine, not the x86 instructions a debugger shows for the C P U. Lua also compiles when it loads a piece of source code; its virtual machine then interprets the resulting bytecode by carrying out those instructions. This is why “compiled” and “interpreted” are not mutually exclusive labels. The Lua reference manual describes this load-and-execute sequence. Lesson 11.2 shows what changes when a game embeds a Lua interpreter.
 
 A R E P L, read eval print loop, is a way to interact with a language tool: read a line, evaluate it, print the answer, then loop for another line. For instance, an interactive Lua session can evaluate 2 + 3 and show 5 immediately. A file can contain the same calculation and be run later. R E P L describes the interaction, not whether the tool uses bytecode, native compilation, or dynamic typing. The Lua interpreter manual describes both interactive and file-based use.
 
@@ -44,7 +44,7 @@ Each stage keeps what the next stage needs. A release build may omit information
 
 Section: The compiler decides layout, and stops needing your names.
 
-The compiler translates source into object code, often stored in .obj files by the Microsoft toolchain used for these Windows C++ examples. Two of its decisions matter throughout this book.
+The compiler translates source into object code (machine instructions for one source file, not yet joined into a program), often stored in .obj files by the Microsoft toolchain used for these Windows C++ examples. Two of its decisions matter throughout this book.
 
 First, it chooses field order, padding, and alignment under the language’s layout requirements. For an example player structure, it may leave unused bytes between fields so each field starts at an address suited to its type. Those gaps are padding, explored in the later object-layout lesson.
 
@@ -56,7 +56,7 @@ Function names survive slightly longer, because the linker still has work to do 
 
 Section: The linker resolves names, then it does not need them either.
 
-Your game is many object files plus libraries, and one file’s call to a function defined in another may still be an unresolved reference. The linker matches references to definitions it has, lays the sections out into the final image, and records the references that a loader must finish later. A call to an internal game function can be resolved here; a call into a D L L still needs the D L L’s address at run time.
+A game is built from many object files plus libraries. When one file calls a function defined in another, that call is still an unresolved reference: the compiler knew the function name but not where it will end up. The linker matches references to definitions it has, lays the sections (blocks of code or data) out into the final image, and records the references that a loader must finish later. A call to an internal game function can be resolved here; a call into a D L L still needs the D L L’s address at run time.
 
 After that, many internal names have served their purpose. Debug information can be kept — the Microsoft toolchain often puts it in a separate .pdb file — but the EXE does not need it to run. Imports and exports can still carry names in the executable; the next section shows why an imported function name may remain.
 
@@ -66,7 +66,7 @@ Section: Two things the linker deliberately leaves unfinished.
 
 Not everything can be decided at build time, and the two exceptions are exactly the ones later chapters spend time on.
 
-Where the module will be. The linker does not know which address Windows will choose, so it records a preferred base and includes a table of every location that would need adjusting if a different base is used. An offset measures a distance from the beginning of that module. The later address-movement lesson uses the distinction: for the same build, that distance can stay fixed while the loader chooses a different starting address.
+Where the module will be. The linker does not know which address Windows will choose, so it records a preferred base (the address it hopes to be loaded at) and includes a table of every location that would need adjusting if a different base is used. Those entries are called relocations. An offset measures a distance from the beginning of that module. The later address-movement lesson uses the distinction: for the same build, that distance can stay fixed while the loader chooses a different starting address.
 
 Alternative: Picture a street and a house number: the street can be built at a different place each day, but the house stays the same number along it.
 
@@ -100,7 +100,7 @@ Section: How updates affect locations.
 
 The practical payoff is knowing which kinds of location survive a new game version.
 
-That last row is the one Lesson 14.1 turns into a migration procedure. In this fixed-order example, inserting a field moves the later fields and leaves the earlier ones in place. A different field-order or alignment requirement can change more, so measure the new build rather than assuming the same shift everywhere:
+That last row is the one Lesson 14.1 turns into a migration procedure. In this fixed-order example, inserting a field moves the later fields and leaves the earlier ones in place. A different field-order or alignment requirement can change more, so measure the new build rather than assuming the same shift everywhere. The two strips below show a different, smaller player structure than the one with health at +hexadecimal 3 0, so their offsets differ:
 
 Narration: That is why an old offset note can break after a game patch: one added field is enough to shift every field that follows it.
 

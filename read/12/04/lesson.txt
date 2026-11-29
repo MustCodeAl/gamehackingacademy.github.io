@@ -110,7 +110,7 @@ coordinates remain within known map bounds;
 
 the per-script action budget is not exhausted.
 
-This is a time-of-check/time-of-use issue. Validation during snapshot creation does not guarantee future state.
+This is a time-of-check/time-of-use issue: the state was valid when checked, but it can change before the request acts on it. Validation during snapshot creation does not guarantee future state.
 
 Narration: A unit can disappear after the snapshot was copied. Rechecking its identity when processing a request prevents acting on an outdated observation.
 

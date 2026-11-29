@@ -22,6 +22,8 @@ Our target is QEMU’s model of the LM3S6965EVB evaluation board. QEMU is an emu
 
 These are addresses in the emulated device, not addresses in the PC process running QEMU. The model can load an image into its flash region, but that does not reproduce the electrical procedure for programming a physical flash chip.
 
+The range ends follow from the sizes. 256 KiB is 256 times 1,024 equals 262,144 equals hexadecimal 4 0 0 0 0 bytes, so flash ends at hexadecimal 4 0 0 0 0 minus 1 equals hexadecimal 3 F F F F. 64 KiB is 64 times 1,024 equals 65,536 equals hexadecimal 1 0 0 0 0 bytes, so SRAM ends at this value, and the first address past it, this value, is where this image’s stack starts.
+
 For the lamp controller, the instructions survive a power cycle in flash. The current lamp state is working state: the program starts it again at each boot. Retaining the last setting across power loss would require an explicit storage design. Writing flash every time the main loop runs would be a poor substitute: flash has erase/program constraints and finite endurance that R A M does not.
 
 Section: Reset comes before the Rust entry point.
@@ -84,13 +86,13 @@ Semihosting asks a supporting debugger or emulator to perform host-side operatio
 
 Code example. The code’s comments explain: These are logical input samples, not GPIO reads.
 
-fmt::Write supplies output. run_trace uses Result and ? for failed opens/writes; entry reports the outcome. Formatting needs no growing string.
+fmt::Write supplies writeln!. run_trace returns a Result and uses ?, so a failed open or write ends the run with an error; the entry function turns that result into a QEMU exit status. Formatting needs no growing string.
 
 The panic_handler reports failure too. Both exits serve QEMU; a physical device needs safe outputs and its own halt or restart policy.
 
 Section: Build and run the image.
 
-The build reference contains the exact installation and run commands. Linking produces an ELF image with sections and addresses, at target/thumbv7m-none-eabi/debug/lamp-firmware. Debug metadata can enlarge that file without occupying flash. Its output is:
+The build reference contains the exact installation and run commands. Linking produces an ELF image with sections and addresses, at target/thumbv7m-none-eabi/debug/lamp-firmware. Debug metadata can enlarge that file without occupying flash. Running that image prints:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

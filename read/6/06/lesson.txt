@@ -18,11 +18,11 @@ This course proxy is intentionally not a general remote interception tool.
 
 Section: Relay one direction.
 
-The standard library can copy a stream until EOF:
+The standard library can copy a stream until EOF, the end of the stream, which happens when the sender closes its side:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-T C P is full duplex, so run two relays:
+T C P is full duplex, meaning data flows in both directions at the same time, so run two relays:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -62,13 +62,13 @@ Do not bypass certificate validation. For encrypted protocols, create a developm
 
 Section: Parse without changing.
 
-The safest next step is a tee:
+The safest next step is a tee, which sends a copy of the bytes to a side channel while the originals continue unchanged:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
 Keep parsing off the relay’s critical path. If the parser cannot keep up, drop log entries rather than blocking the connection. This tee is for observation. It cannot decide where to insert a new message, because a T C P read does not identify a frame boundary. The insertion path therefore waits for a complete bounded frame and handles parse errors explicitly.
 
-Bound the parser’s queue as well as each frame. What a full queue may discard depends on the message meaning: a newer position snapshot may replace an older one under a documented policy, but discarding an unprocessed item grant loses the item. The tee can drop its log copies only because the relay still forwards every original frame; the forwarding path itself never drops game bytes to keep up.
+Bound the parser’s queue as well as each frame. What a full queue may discard depends on the message meaning: a newer position snapshot may replace an older one under a documented policy, but discarding an unprocessed message that grants an item loses that item. The tee can drop its log copies only because the relay still forwards every original frame; the forwarding path itself never drops game bytes to keep up.
 
 Narration: Observing first provides a baseline: later edits can be compared against traffic that the relay already handled correctly.
 
@@ -82,7 +82,7 @@ Code example. The code’s comments explain: 📦 `read_frame` returns one compl
 
 Keep the server-to-client direction as an ordinary transparent relay. The handshake needs one small state flag because its first four zero bytes are not a gzip frame; forward those four bytes directly before switching the upstream parser into framed mode.
 
-The contains check is enough only for this controlled one-command fixture. It could match that text inside an unrelated W M L field. A general proxy should parse the W M L tree from Lesson 9.4 and inspect the actual chat-message field and session state before inserting a response. The complete lab below uses the same narrow shortcut, so do not treat it as a general message router.
+The contains check is enough only for this controlled one-command fixture. It could match that text inside an unrelated W M L field. A general proxy should parse the W M L tree from Lesson 10.4 and inspect the actual chat-message field and session state before inserting a response. The complete lab below uses the same narrow shortcut, so do not treat it as a general message router.
 
 Now send \wave from the real Wesnoth client. The server receives both the original command and the injected Hello! message on the already authenticated connection. This is the practical advantage of the proxy: the official client performs its own login while the proxy observes and modifies the loopback traffic.
 
@@ -120,6 +120,6 @@ Code example. The code’s comments explain: ⚠️ The negotiation request is t
 
 Only the upstream task writes to the server. That single-writer rule prevents the original frame and injected frame from being interleaved. The downstream task stays byte-for-byte transparent, so one experimental hook cannot accidentally rewrite both directions.
 
-The proxy needs T C P because its two endpoints are network clients. When two cooperating programs run on the same computer, they can exchange the same kind of bounded message through shared memory or a named pipe instead. Lessons 9.8 and 9.9 compare those local transports.
+The proxy needs T C P because its two endpoints are network clients. When two cooperating programs run on the same computer, they can exchange the same kind of bounded message through shared memory or a named pipe instead. Lessons 10.8 and 10.10 compare those local transports.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/6/06/

@@ -122,7 +122,7 @@ Section: Resolve addresses after capture.
 
 Keep time-sensitive handling short:
 
-Symbols can be slow or unavailable. A module-relative address is still useful:
+Symbols can be slow or unavailable. A module-relative address (the live address minus that run’s module base) is still useful, because it stays the same from run to run:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -134,7 +134,7 @@ The paused thread supplied the addresses; the background writer now records them
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The version header says how to parse the columns, and the target hash binds the log to one binary so later analysis does not mix runs from different builds. Hexadecimal addresses keep the debugger’s notation. Lesson 14.6 extends the same versioned schema with sequence numbers and correlation IDs that join the events of one action.
+The version header says how to parse the columns, and the target hash binds the log to one binary so later analysis does not mix runs from different builds. Hexadecimal addresses keep the debugger’s notation. The sample’s nine-digit addresses are illustrative; the 32-bit Wesnoth tool would print eight-digit ones such as this value. Lesson 14.6 extends the same versioned schema with sequence numbers and correlation IDs that join the events of one action.
 
 Section: Protect the target.
 
@@ -170,7 +170,7 @@ WaitForDebugEvent returns one pending event. Until the debugger calls ContinueDe
 
 Some event variants transfer handles to the debugger. The logger closes process, thread, and image-file handles after reading the active union member selected by dwDebugEventCode. It does not guess which union field is valid.
 
-The AttachGuard is the last line of cleanup. If ordinary error propagation leaves the event loop, Drop attempts to detach. Breakpoint restoration still happens explicitly first because detaching a process whose code still contains course hexadecimal C C bytes would be unsafe.
+The AttachGuard is the last line of cleanup. If ordinary error propagation leaves the event loop, Drop attempts to detach. Breakpoint restoration still happens explicitly first because detaching a process whose code still contains the logger’s hexadecimal C C bytes would be unsafe.
 
 Section: The capstone project.
 

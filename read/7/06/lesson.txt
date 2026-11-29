@@ -4,7 +4,7 @@ For an unfamiliar operation, use the instruction reference: it explains operand 
 
 Section: What a disassembler is for.
 
-Lesson 5.8 followed changing gold through data addresses. The next question is which machine instruction reads or writes that field. We can copy a bounded code range, but raw bytes alone do not show where one instruction ends or what operation it performs.
+Lesson 14.2 followed changing gold through data addresses. The next question is which machine instruction reads or writes that field. We can copy a bounded code range, but raw bytes alone do not show where one instruction ends or what operation it performs.
 
 The C P U, central processing unit, executes machine-code bytes. Humans prefer names such as mov, call, and jne. A disassembler decodes bytes into instruction records and then formats those records as assembly text.
 
@@ -74,7 +74,7 @@ In brief: The opcode is only part of an instruction. Read its operand form and C
 
 For complete forms and flag effects, consult Intel’s instruction manuals. Bytecode is a separate instruction format designed for a software interpreter; its numeric opcodes need not match x86. The toy C P U’s encoding table shows that distinction with seven deliberately simple operations.
 
-For our tool, use iced-x86.
+For our tool, use iced-x86, a Rust library that decodes and formats x86 instructions.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -158,7 +158,7 @@ Add tests for truncated instructions, invalid bitness, a relative branch, 32-bit
 
 Section: What a disassembler can and cannot prove.
 
-Use a mature decoder for instruction truth. Spend your effort on the tool around it: safe process reads, section selection, navigation, symbols, and clear error messages.
+A disassembler can prove what a byte range decodes to for the mode and start address you gave it. It cannot prove what the programmer meant or which game behavior an instruction implements. Use a mature decoder for instruction truth. Spend your effort on the tool around it: safe process reads, section selection, navigation, symbols, and clear error messages.
 
 Section: Start from a string and follow what refers to it.
 

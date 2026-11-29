@@ -4,7 +4,7 @@ Lesson 13.1 left us with a concrete mismatch: a debugger reports a game’s virt
 
 Section: Give address spaces different types.
 
-A physical address and a virtual address are both u64 values, but mixing them is a serious logic error. Newtypes make the compiler help:
+A physical address and a virtual address are both u64 values, but mixing them is a serious logic error. Newtypes (one-field wrapper types) make the compiler help:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -20,7 +20,7 @@ Three checks handle three different failures: the address may not fit usize, add
 
 Section: Read one table entry.
 
-Each table entry is eight little-endian bytes. Its low present bit must be set before the address bits are trusted:
+Each table entry is eight bytes in little-endian order (lowest byte first). Its low present bit must be set before the address bits are trusted.
 
 Optional: practise locating one eight-byte table entry and refusing an absent mapping.
 
@@ -132,6 +132,6 @@ Section: Why a translation may fail.
 
 Never “fix” an error by masking more bits until output appears. Compare the entry format with the architecture manual, confirm the capture layout, and keep the failure visible.
 
-The next lesson asks a harder question than “did translation return bytes?”: do those bytes belong to the intended process, object, build, and capture moment? That requires provenance and independent checks, not another mask.
+Lesson 14.4 asks a harder question than “did translation return bytes?”: do those bytes belong to the intended process, object, build, and capture moment? That requires provenance and independent checks, not another mask.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/11/07/

@@ -1,6 +1,6 @@
 From Lua Source to a Tiny Virtual Machine
 
-The earlier Lua lessons used scripts from the outside and defined what the game host would let them do. The computability lesson then showed how one program can execute another—and why no perfect termination checker can replace a work budget. Now look inside the interpreter. The same small expression has to become operations a virtual machine can execute, and those operations still need limits and useful errors.
+The earlier Lua lessons used scripts from the outside and defined what the game host would let them do. The computability lesson (Lesson 11.8) then showed how one program can execute another—and why no perfect termination checker can replace a work budget. Now look inside the interpreter. The same small expression has to become operations a virtual machine can execute, and those operations still need limits and useful errors.
 
 Section: An interpreter is a pipeline.
 
@@ -12,7 +12,7 @@ a parser checks that the token order follows the language grammar;
 
 a compiler turns the meaning into compact bytecode instructions;
 
-a virtual machine executes those bytecodes using values, a stack, and an instruction pointer.
+a virtual machine executes those bytecodes using values, a stack, and an instruction pointer (the position of the next bytecode to run).
 
 Real Lua is carefully optimized. Our tiny V M, virtual machine, is intentionally smaller so every moving part fits on one page.
 
@@ -22,7 +22,7 @@ That gives us an important abstraction boundary:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Do not explain Lua semantics by accident from one current bytecode layout. The source rule is the contract; tokens, syntax trees, bytecodes, stacks, and native instructions are replaceable representations used to carry it out.
+Do not infer the language’s rules from one implementation’s current bytecode layout. The source rule is the contract; tokens, syntax trees, bytecodes, stacks, and native instructions are replaceable representations used to carry it out.
 
 The same pipeline can be viewed from the host’s side. Lua 5.4 typically recognizes names and numbers with a lexer, checks expressions and statements with a parser, compiles them to bytecode, and executes those instructions in its V M. The V M maintains Lua values, call frames, and its own program counter; the host supplies functions that may be called during execution:
 
@@ -78,7 +78,7 @@ Lua values can have several types. Our tiny subset has two:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-pop_integer checks the variant. Adding a Boolean produces a useful V M error rather than reinterpreting its bytes as a number. Dynamic typing means the check happens at run time; it does not mean “types do not exist.”
+The V M’s pop_integer helper checks the variant of each value it pops. Adding a Boolean produces a useful V M error rather than reinterpreting its bytes as a number. Dynamic typing means the check happens at run time; it does not mean “types do not exist.”
 
 A larger Lua V M also needs an environment that maps names to values. Functions capture environments through closures, tables hold references to other values, and garbage collection decides when unreachable heap objects can be reclaimed. Those features enlarge the state, but they do not change the basic model: each operation checks its inputs and moves the machine from one valid state to the next.
 

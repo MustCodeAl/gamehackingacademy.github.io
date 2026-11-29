@@ -42,7 +42,7 @@ Each part of the contract follows from something the machine code does. A callee
 
 Section: Begin with the caller.
 
-On 64-bit Windows, the first four integer or pointer arguments normally arrive in r c x, r d x, r 8, and r 9. A return value normally leaves in r a x. On 32-bit Windows, several calling conventions exist, so also inspect stack cleanup and decorated export names.
+On 64-bit Windows, the first four integer or pointer arguments normally arrive in r c x, r d x, r 8, and r 9. A return value normally leaves in r a x. On 32-bit Windows, several calling conventions exist, so also inspect stack cleanup and decorated export names (names with extra characters, such as _Func@8, that record how many bytes of arguments the function takes).
 
 Suppose a call site looks like this:
 
@@ -64,7 +64,7 @@ That supports a tentative contract:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-extern "system" selects the platform’s Windows A B I, application binary interface,—application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level A P I, application programming interface. unsafe is honest: the compiler cannot prove that a raw address really points to a function with this exact contract.
+extern "system" selects the platform’s Windows A B I, application binary interface,—application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level A P I, application programming interface. unsafe is required here: the compiler cannot prove that a raw address really points to a function with this exact contract.
 
 Section: Where each part of the contract shows up.
 
@@ -78,7 +78,7 @@ Narration: One successful call can hide a special case. A second caller may reve
 
 Section: Separate lookup from calling.
 
-GetProcAddress returns an untyped address. Keep the dangerous conversion in one function:
+GetProcAddress returns an untyped address. Keep the dangerous conversion (transmute, which reinterprets one type as another with no checks) in one function:
 
 The resolver below takes the loaded module handle, asks for the exact gha_start export, and converts the returned address to one typed function pointer. A missing export must return an error; a found address is still safe to call only if the contract inferred above is correct for this D L L build.
 
@@ -108,9 +108,9 @@ A source-level A P I can say that a function accepts one address and returns a n
 
 Alternative: Picture the A B I as labelled delivery slots: agreeing on the parcel means little if each side uses a different slot.
 
-A wrong A B I can appear to work in one small test and still corrupt registers or the stack. The call itself may return without crashing; the damage shows up later, when an unrelated function reads garbage from a register it expected the callee to preserve, or when a mismatched stack-cleanup convention leaves e s p off by a few bytes and a later ret lands somewhere nonsensical. Check:
+A wrong A B I can appear to work in one small test and still corrupt registers or the stack. The call itself may return without crashing. The damage shows up later in one of two ways: an unrelated function reads garbage from a register it expected the callee to preserve, or a mismatched stack-cleanup convention leaves e s p (the stack pointer) off by a few bytes and a later ret lands somewhere nonsensical. Check:
 
-Which architecture is the caller and D L L?
+Which architecture (32-bit or 64-bit) are the caller and the D L L?
 
 Who removes stack arguments on 32-bit builds?
 

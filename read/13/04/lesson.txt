@@ -1,6 +1,6 @@
 Obfuscated Values and Reversible Transforms
 
-A value that looks random in a scan may be a familiar number after a few reversible operations. Here we follow hexadecimal values through XOR, bit rotation, and wrapping arithmetic, using breakpoints and an instruction trace to check each step instead of guessing from one memory snapshot.
+A value that looks random in a scan may be a familiar number after a few reversible operations. Here we follow hexadecimal values through XOR, bit rotation, and wrapping arithmetic by hand, then check each step against a recorded run of the code instead of guessing from one memory snapshot.
 
 Section: Why a stored value can look like noise.
 
@@ -44,9 +44,9 @@ Section: One value through the transform, bit by bit.
 
 In brief: The order matters. Undo the rotation first, then XOR with the same key. That restores the original bits.
 
-Take value equals 100 and key equals this value. The whole round trip, before each arrow is worked out below:
+Take value equals 100 and key equals this value. Here is the whole round trip; each arrow is worked out below:
 
-In hexadecimal, 100 is hexadecimal 6 4, because 6 times 16 + 4 equals 96 + 4 equals 100; as a 32-bit number it is this value. Each hexadecimal digit stands for exactly four bits: 6 is 4 + 2 equals 0110, 4 is 0100, A (10) is 8 + 2 equals 1010, and E (14) is 8 + 4 + 2 equals 1110. That lets both numbers be written out bit by bit.
+In hexadecimal, 100 is hexadecimal 6 4, because 6 times 16 + 4 equals 96 + 4 equals 100; as a 32-bit number it is this value. Each hexadecimal digit stands for exactly four bits: 6 is 4 + 2 equals 0110, 4 is 0100, 5 is 4 + 1 equals 0101, 3 is 2 + 1 equals 0011, 1 is 0001, 9 is 8 + 1 equals 1001, A (10) is 8 + 2 equals 1010, C (12) is 8 + 4 equals 1100, and E (14) is 8 + 4 + 2 equals 1110. That lets both numbers be written out bit by bit.
 
 Step 1, XOR with the key. XOR outputs 1 in each bit position where its two inputs differ and 0 where they match:
 
@@ -66,7 +66,7 @@ Section: Compare encodings of values that differ in one known way.
 
 Encoding a few chosen values with the same key exposes the transform’s parts one at a time. With the key from the example:
 
-The comparisons work because the key cancels. Rotation only moves bits, and XOR works on each bit position separately, so rotating two numbers and then XORing them gives the same result as XORing them first and rotating afterward. For any two plain values a and b, the key drops out of encode(a) ^ encode(b):
+The comparisons work because the key cancels. Rotation only moves bits, and XOR works on each bit position separately, so rotating two numbers and then XORing them gives the same result as XORing them first and rotating afterward. For any two plain values a and b (writing rotl for rotate left), the key drops out of encode(a) ^ encode(b):
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -90,17 +90,17 @@ conversion to float or clamping immediately after decoding.
 
 Section: Preserve operation width and wrapping behavior.
 
-Machine arithmetic is performed at a width. u32::wrapping_add is not the same as arbitrary-precision arithmetic, and an 8-bit rotate is not a 32-bit rotate. A decoder has to reproduce operand widths, truncations, sign extensions, and byte order exactly. The worked example above comes out right only because the rotation is a 32-bit rotation and the four bytes are read lowest first.
+Machine arithmetic is performed at a width. u32::wrapping_add is not the same as arbitrary-precision arithmetic, and an 8-bit rotate is not a 32-bit rotate. A decoder has to reproduce operand widths, truncations (dropping high bits), sign extensions (widening a signed number by copying its sign bit), and byte order exactly. The worked example above comes out right only because the rotation is a 32-bit rotation and the four bytes are read lowest first.
 
-For multiplication modulo 2^32, only an odd multiplier has a multiplicative inverse. That mathematical fact lets a reversible transform undo the multiply; an even multiplier loses information.
+For multiplication that keeps only the low 32 bits (modulo 2^32), only an odd multiplier has a multiplicative inverse, a second number that multiplies the result back to the original. That fact lets a reversible transform undo the multiply; an even multiplier loses information.
 
 Section: A tag verifies a defined relation, not every field.
 
-A small record can store a toy tag beside the encoded value and verify it before decoding. That can detect accidental changes in the example, but the relation is still reproducible by anyone who knows the algorithm and key. Name the claim accurately: it is a toy integrity relation, not cryptographic authentication.
+A small record can store a toy tag (a small check value computed from the data) beside the encoded value and verify it before decoding. That can detect accidental changes in the example, but the relation is still reproducible by anyone who knows the algorithm and key. Name the claim accurately: it is a toy integrity relation, not cryptographic authentication.
 
 Section: Verify the recovered model.
 
-The verification should prove:
+The verification should check:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

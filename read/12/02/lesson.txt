@@ -102,7 +102,7 @@ When scout has no set_state key, its metatable’s __index points to Bot, so Lua
 
 Read the expression scout:set_state("plan") in two stages. Colon syntax first supplies scout as the hidden first argument. Normal table lookup then searches scout for set_state and follows the __index reference to Bot when the key is absent. Keeping argument passing separate from lookup makes metatable behavior much less mysterious.
 
-The left side of the process chooses the first argument. The right side finds the function value. They cooperate, but they are separate steps.
+The first step in the diagram chooses the first argument. The remaining steps find the function value. They cooperate, but they are separate steps.
 
 Section: Validate host-shaped tables.
 
@@ -116,7 +116,7 @@ In brief: Check tables again when they cross back into the host, because a scrip
 
 Section: Avoid clever metatable surprises.
 
-Metamethods such as __index, __newindex, __add, and __call can make expressive APIs. They can also hide control flow.
+Metamethods, the specially named metatable keys such as __index, __newindex, __add, and __call, can make expressive APIs. They can also hide control flow.
 
 For beginner-friendly game scripts:
 

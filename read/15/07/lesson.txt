@@ -12,7 +12,7 @@ Do not assume that a project having publicly visible source settles every licens
 
 Section: Privilege is one boundary, information is another.
 
-Kernel-assisted abuse uses privileged operating-system code. It expands the local access problem described in Lesson 15.3. Defenders can combine driver policy, integrity protections, updates, and server validation. These controls cover different parts of the problem.
+Kernel-assisted abuse uses privileged operating-system code. It expands the local access problem described in Lesson 15.2. Defenders can combine driver policy, integrity protections, updates, and server validation. These controls cover different parts of the problem.
 
 Direct memory access, or D M A, direct memory access,, lets hardware devices transfer memory without having the C P U, central processing unit, copy every byte. Lesson 13.1 explains why device access needs isolation. An IOMMU, an input-output memory management unit, restricts which memory regions a device can access under the configured policy. Firmware and operating-system configuration affect whether that protection is actually in place.
 

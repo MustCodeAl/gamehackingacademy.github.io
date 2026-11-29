@@ -58,7 +58,7 @@ Games for x86 PCs usually write numbers to disk exactly as they sit in memory, w
 
 The version works the same way with two bytes: 01 00 is 1 times 1 + 0 times 256 equals 1. The level at offset 10 is a single byte, 03, so there is no order to get wrong: it is 3.
 
-Reading in the wrong order gives a number that is obviously off, which makes a useful check: read biggest byte first, FA 00 00 00 is this value, which is 250 times the large number shown equals the large number shown gold. When one byte order gives a plausible value and the other gives billions, the plausible one is almost always the right one.
+Reading in the wrong order gives a number that is obviously off, which makes a useful check: read with the biggest byte first, FA 00 00 00 becomes this value, which is 250 times the large number shown (that is, 256 times 256 times 256) equals the large number shown gold. When one byte order gives a plausible value and the other gives billions, the plausible one is almost always the right one.
 
 Section: A length-prefixed string.
 
@@ -108,11 +108,11 @@ Section: When a hex editor cannot help.
 
 Everything above depends on each field being stored as plain bytes at a known place. Two common designs break that assumption:
 
-A compressed save stores an encoded form of the data. gzip, a common compression format, starts its files with 1F 8B, the same bytes Lesson 9.3 found at the start of Wesnoth’s network payloads. The gold field is not anywhere in the file as plain bytes, and changing one compressed byte changes how everything after it decompresses; gzip’s own CRC-32 at the end of the stream then fails. The file has to be decompressed, edited, and compressed again with a tool that understands the format.
+A compressed save stores an encoded form of the data. gzip, a common compression format, starts its files with 1F 8B, the same bytes Lesson 10.3 found at the start of Wesnoth’s network payloads. The gold field is not anywhere in the file as plain bytes, and changing one compressed byte changes how everything after it decompresses; gzip’s own CRC-32 checksum at the end of the stream then fails. The file has to be decompressed, edited, and compressed again with a tool that understands the format.
 
 An encrypted save looks like random bytes: no readable text in the character column, and every value from 00 to FF appearing about equally often. Changing the encrypted bytes, the ciphertext, changes what they decrypt to in ways nobody can choose, and authenticated encryption, covered in Lesson 10.10, refuses the altered file outright. Without the key there is nothing to edit.
 
-The two-save comparison tells these cases apart quickly. A plain format changes a handful of bytes, as it did above; a compressed file, or one encrypted afresh on every save, changes almost everything from the first difference onward. If the save turns out to be text after all, Lesson 10.2’s key/value editing is simpler than any hex edit.
+The two-save comparison tells these cases apart quickly. A plain format changes a handful of bytes, as it did above; a compressed file, or one encrypted afresh on every save, changes almost everything from the first difference onward. If the save turns out to be text after all, Lesson 11.3’s key/value editing is simpler than any hex edit.
 
 Section: The lab.
 

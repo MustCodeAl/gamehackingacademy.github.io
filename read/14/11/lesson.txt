@@ -8,7 +8,7 @@ In brief: The opcode chooses the operation. The operand supplies a number or an 
 
 The C P U is made up, but it is built like the 8-bit processors in 1980s consoles. It has four registers:
 
-PC, 8 bits, the program counter, so the whole machine has the 256 addresses, hexadecimal 0 0 to hexadecimal F F, of Lesson 13.9 ’s memory map.
+PC, 8 bits, the program counter, so the whole machine has the 256 addresses, hexadecimal 0 0 to hexadecimal F F, of Lesson 13.9’s memory map.
 
 A, 8 bits, the accumulator, where arithmetic happens.
 
@@ -20,7 +20,7 @@ It understands seven instructions. Each begins with its opcode, and some carry a
 
 The toy C P U’s instructions
 
-A # marks an immediate: #5 means the number 5 itself, while an operand without # is an address, and the instruction uses the byte stored there. STA and J N Z leave Z alone. Every other byte value is not an instruction, and the lab reports it as an error instead of guessing.
+A # marks an immediate: #5 means the number 5 itself, while an operand without # is an address, and the instruction uses the byte stored there. STA, J N Z, and H L T leave Z alone. Every other byte value is not an instruction, and the lab reports it as an error instead of guessing.
 
 Every number in the last column comes from one rule: the C P U spends one cycle on each memory access, meaning each instruction byte it fetches and each data byte it reads or writes, plus one extra cycle when a jump is taken, to load the new address into PC. So L D X #n and ADD #n each fetch 2 bytes, 2 cycles; L D A a fetches 2 and reads 1, 3 cycles; STA a fetches 2 and writes 1, 3 cycles; D E X and H L T each fetch 1, 1 cycle; and J N Z a fetches 2, plus 1 if it jumps. Real 8-bit CPUs, such as the 6502 inside the NES, have similar costs for similar reasons.
 

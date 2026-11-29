@@ -24,7 +24,7 @@ Start with three values, each with a distinct job. The statements run from top t
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-let binds a name. mut permits a later assignment to stamina. The : u32 is an explicit type; the _u32 on 4 gives the literal that type too. Rust can infer that cost is a u32 and can_dash is a bool, because greater than or equal to produces true or false. A semicolon ends each statement. To update state, assign a new value to the same name:
+let binds a name. mut permits a later assignment to stamina. The : u32 is an explicit type; the _u32 on 4 gives the literal that type too. Rust can infer (work out without being told) that cost is a u32 and can_dash is a bool, because greater than or equal to produces true or false. A semicolon ends each statement. To update state, assign a new value to the same name:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -46,7 +46,7 @@ Code example. The code’s comments explain: stamina is 6: use 4, skip 10, use 2
 
 stamina -= cost is short for stamina equals stamina - cost. The trace is 12 to 8; 10 needs more stamina than remains, so stamina stays 8; using 2 leaves 6. The code shows repetition without writing the dash check three times.
 
-The watched amount belongs to one runner throughout the loop. Change its starting value to 16: all three costs now fit and the final amount is zero.
+The watched amount belongs to one runner throughout the loop. Change its starting value to 16: all three costs now fit (16 minus 4 equals 12, 12 minus 10 equals 2, 2 minus 2 equals 0) and the final amount is zero.
 
 Use for when there is a collection to visit. Use while when the condition determines whether another pass is needed:
 
@@ -78,9 +78,9 @@ let mut mira creates a mutable runner value inside main. main owns that value fo
 
 show_stamina(&mira) lends the function a read-only reference to Mira. The &Runner parameter says it may inspect a runner without taking over ownership. dash(&mut mira, 4) lends a temporary editable reference; &mut Runner says the function may change that runner. When the call returns, main can use Mira again. Neither function needs to copy the whole record just to read or update its fields.
 
-Think of Mira’s record as one notebook. show_stamina may read it; dash needs permission to write in it. The analogy stops at Rust’s borrowing checks: references are checked by the compiler, and Rust will reject conflicting access to the same value during an editable borrow. Lesson 3.1 develops ownership, borrowing, and error handling when we build an external memory tool.
+Think of Mira’s record as one notebook. show_stamina may read it; dash needs permission to write in it. Unlike a real notebook, this is enforced by the compiler: while an editable borrow such as &mut mira is in use, Rust rejects any other use of mira, before the program runs. Lesson 3.1 develops ownership, borrowing, and error handling when we build an external memory tool.
 
-Remove mut from let mut mira and run cargo check: the editable &mut mira call is rejected before the program runs. Put mut back to make the intended change explicit. Compiler messages are useful clues about which part of the code’s promise does not match.
+Remove mut from let mut mira and run cargo check: the editable &mut mira call is rejected before the program runs. Put mut back to make the intended change explicit. Compiler messages are useful clues: they point to the line where what you declared (mira is not editable) and what you do (edit it) disagree.
 
 Section: Copy a number, move an owned string.
 
@@ -88,7 +88,7 @@ Ownership becomes clearer when we compare two assignments. A u32 number is a sma
 
 Code example. The code’s comments explain: println!("{name}"); // rejected: name no longer owns it
 
-This does not make a second independent copy of the text. If both names claimed to own the same growable allocation, each might try to release it later. Rust makes the transfer visible to the compiler instead. A borrow such as &mira is different: it lets a function use the value temporarily while Mira remains owned by main.
+This does not make a second independent copy of the text. If both names owned the same growable block of memory, each might try to free it later. Rust makes the transfer visible to the compiler instead. A borrow such as &mira is different: it lets a function use the value temporarily while Mira remains owned by main.
 
 Alternative: Photocopying a note leaves two usable notes. Moving a String is like handing over the only house key: the old holder can no longer open the door.
 
@@ -126,7 +126,7 @@ The bool from dash says whether the dash succeeded, but it does not say why it f
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-This prints Need 2 more stamina. The if chooses which outcome to construct. match then selects the arm for that outcome and names its stored value. The last expression in each branch has no semicolon, so it becomes the function’s answer. If you later add a third kind of dash outcome, Rust requires the match to handle it too. This is how the logic of alternatives appears in a type, instead of being hidden in a special number such as -1.
+This prints Need 2 more stamina. The if chooses which outcome to construct. match then selects the arm for that outcome and names its stored value. The last expression in each branch has no semicolon, so it becomes the function’s answer. If you later add a third kind of dash outcome, Rust requires the match to handle it too. The type lists every possible outcome (the logic of alternatives) instead of hiding one in a special number such as -1.
 
 Section: Try the growable collections in Rust.
 
@@ -138,7 +138,7 @@ The vector now holds 12, 8, and 6. A hash map finds a value by key; a queue take
 
 Section: Express a repeated query with an iterator.
 
-An iterator repeatedly yields items. For stamina values 8, 3, and 6, a query keeping values at least 4 counts two ready runners. The loop forms above show how such repetition works. The full iterator/loop comparison and original practice follow the collection examples when we examine bounded sequences.
+An iterator repeatedly yields items, handing them out one at a time. For stamina values 8, 3, and 6, a query keeping values at least 4 counts two ready runners. The loop forms above show how such repetition works. The full iterator/loop comparison and original practice follow the collection examples when we examine bounded sequences.
 
 Section: When a result might be missing.
 
@@ -146,7 +146,7 @@ Section: When a result might be missing.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-This prints 10. .get(5) would give None and skip the print, while direct out-of-bounds indexing would fail at runtime. A missing answer differs from a valid zero: 4_u32.checked_sub(4) gives Some(0), whereas 2_u32.checked_sub(4) gives None. No negative unsigned value is invented. These calculations return an answer; they do not change a runner’s fields.
+This prints 10. .get(5) would give None and skip the print, while direct out-of-bounds indexing would fail at runtime. A missing answer differs from a valid zero: 4_u32.checked_sub(4) (subtract, but answer None if the result would go below zero) gives Some(0), whereas 2_u32.checked_sub(4) gives None. No negative unsigned value is invented. These calculations return an answer; they do not change a runner’s fields.
 
 Lesson 3.2 keeps the complete remaining-stamina function, its original practice, and the zero-versus-missing trace.
 
@@ -182,7 +182,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Section: Change one value and inspect the branch.
 
-In the two-runner program, change dash(runner, 4) to dash(runner, 20). Neither runner has 20 stamina. The function returns false before subtraction, so the final lines show 12 and 7 stamina. The 4-point cost restores the original run.
+In the two-runner program, change dash(runner, 4) to dash(runner, 20). Neither runner has 20 stamina. The function returns false before subtraction, so the final lines show 12 and 7 stamina. Change it back to 4 to get the original output, 8 and 3, again.
 
 You can now read the Rust code in the next lessons as a set of explicit promises: a value has a type, a reference says what access a function gets, and a return value says what came back. Hacking Fundamentals applies the same programming concepts to a different game’s observed behavior.
 

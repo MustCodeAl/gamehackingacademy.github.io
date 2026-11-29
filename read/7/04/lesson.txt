@@ -14,13 +14,13 @@ Section: What a signature actually describes.
 
 The C P U, central processing unit, sees one continuous byte stream. The disassembler groups that stream into instructions, and each instruction may contain several kinds of information:
 
-Suppose two supported builds both subtract a value and then load a nearby field. The instruction shape may stay recognizable while the relative call target between those instructions moves. A useful signature keeps the stable shape and places wildcards over the changing target bytes.
+Suppose two supported builds both subtract a value and then call a nearby function. The instruction shape may stay recognizable while the relative call target between those instructions moves. A useful signature keeps the stable shape and places wildcards over the changing target bytes.
 
 Written out, that comparison looks like this. The same two instructions, taken from two builds of one game:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The first three bytes are sub dword ptr [e d i+4], e a x: the operation, the registers, and the field offset, none of which the compiler had any reason to change. E8 is a call, and the four bytes after it hold a relative distance to the target, measured from the end of the call instruction. That distance shifts whenever either the calling code or the called function moves, even by a single byte, even though it still calls exactly the same function.
+The first three bytes are sub dword ptr [e d i+4], e a x: the operation, the registers, and the field offset, none of which the compiler had any reason to change. E8 is a call, and the four bytes after it hold a relative distance to the target, measured from the end of the call instruction. That distance shifts whenever either the calling code or the called function moves, even by a single byte, even though it still calls exactly the same function. Only three of the four bytes differ in this example: both calls jump backward a short way, so the top byte is FF in both builds. A longer move could change it, so the signature wildcards all four.
 
 So the signature keeps the first four bytes and wildcards the last four:
 
@@ -58,7 +58,7 @@ A written signature such as 29 47 04 E8 ?? ?? ?? ?? contains two different kinds
 
 Code example. The code’s comments explain: 📏 Ask for the whole candidate window at once. Near the buffer end, an incomplete window is simply “not a match” instead of an indexing panic. 🔍 `Any` consumes exactly one byte too; it relaxes equality, not length.
 
-The safe matcher makes wildcard meaning and range failure explicit:
+The safe matcher makes wildcard meaning and range failure explicit.
 
 The original matcher accepts an exact byte pattern and compares each byte by direct indexing. A candidate near the buffer end can panic, and the byte list has no separate way to express a wildcard.
 
@@ -94,7 +94,7 @@ The early return handles two important edge cases. An empty pattern would otherw
 
 Section: Parse a friendly pattern.
 
-The scanner’s type is precise, but writing PatternByte::Exact eight times for every trial is awkward. A small parser turns the familiar spaced hex form into that type. A mistyped token becomes an error before any memory is scanned:
+The scanner’s type is precise, but writing eight PatternByte values for every trial is awkward. A small parser turns the familiar spaced hex form into that type. A mistyped token becomes an error before any memory is scanned:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

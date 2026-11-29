@@ -24,7 +24,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 You cannot safely treat every R V A as a file offset. Sections can have different virtual and raw positions, and some virtual bytes have no stored file bytes at all.
 
-The parser accepts an R V A only when it falls inside a section and its distance is smaller than SizeOfRawData. That last check prevents the parser from pretending zero-filled virtual padding exists in the file.
+The parser accepts an R V A only when it falls inside the headers or inside a section, and in a section its distance must be smaller than SizeOfRawData. That last check prevents the parser from pretending zero-filled virtual padding exists in the file.
 
 Treat every address-like number as belonging to a named coordinate system:
 
@@ -38,7 +38,7 @@ table indexes select entries, not bytes.
 
 Do not pass all four around as plain usize values. Small wrapper types such as FileOffset(u32) and Rva(u32) make accidental mixing visible and force conversions through one checked function.
 
-The conversion is a partial function: some valid mapped RVAs have no file bytes, and malformed files may describe overlapping sections. Returning Option or Result is more accurate than inventing an offset.
+The conversion is a partial function (it has no answer for some inputs): some valid mapped RVAs have no file bytes, and malformed files may describe overlapping sections. Returning Option or Result is more accurate than inventing an offset.
 
 Section: PE32 and PE32+ move the data directories.
 
@@ -48,7 +48,7 @@ hexadecimal 1 0 b: PE32, data directories begin 96 bytes into the optional heade
 
 hexadecimal 2 0 b: PE32+, data directories begin 112 bytes into the optional header.
 
-Hard-coding one screenshot’s “export table is hexadecimal 7 8 after the P E, portable executable, signature” is brittle because that shortcut mixes header landmarks and assumes one layout.
+Hard-coding one screenshot’s “export table is hexadecimal 7 8 after the P E, portable executable, signature” is brittle. The number hexadecimal 7 8 is 120 equals 4 + 20 + 96: the four-byte signature, the 20-byte COFF header, then 96 bytes into the optional header, so it holds only for PE32.
 
 The original helper assumes the export directory starts 96 bytes into every optional header. That matches PE32, but PE32+ puts it at 112. u32_at is the bounded four-byte reader used by the parser; magic identifies the header format.
 
@@ -124,7 +124,7 @@ Terminal window
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-An EXE may have no export table, and that is a valid result. DLLs are usually more interesting. Try a Windows D L L such as C:\Windows\System32\kernel32.dll to find forwarded exports, then compare that result with lesson 11.1.
+An EXE may have no export table, and that is a valid result. DLLs are usually more interesting. Try a Windows D L L such as C:\Windows\System32\kernel32.dll to find forwarded exports, then compare that result with Lesson 12.8, which explains why kernel32 forwards names to other DLLs.
 
 Section: Questions to answer from the output.
 

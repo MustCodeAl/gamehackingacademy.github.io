@@ -48,7 +48,7 @@ Legacy form: mulss xmm, xmm/m32. Effects: write the low binary32 result using m 
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Takeaway: changing a multiplier changes the computed speed; it does not change the encoding into an integer operation.
+Takeaway: changing the multiplier changes the computed speed, but mulss is still a floating-point multiply, never an integer one.
 
 Section: Numeric conversion.
 
@@ -56,7 +56,7 @@ Section: cvtsi2ss.
 
 Meaning: convert a signed integer into one single-precision floating-point value.
 
-Legacy 32-bit form: cvtsi2ss xmm, r32/m32. Effects: write the low binary32 value, preserve the upper 96 X M M bits and integer flags, and leave the integer source unchanged. m x c s r rounding applies when the integer cannot be represented exactly. For example, nearest, ties-to-even rounding converts the large number shown to the large number shown.
+Legacy 32-bit form: cvtsi2ss xmm, r32/m32. Effects: write the low binary32 value, preserve the upper 96 X M M bits and integer flags, and leave the integer source unchanged. m x c s r rounding applies when the integer cannot be represented exactly. For example, a binary32 float holds whole numbers exactly only up to the large number shown (2^24); beyond that it skips every other integer. So the large number shown sits exactly halfway between the large number shown and the large number shown, and nearest, ties-to-even rounding picks the large number shown.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

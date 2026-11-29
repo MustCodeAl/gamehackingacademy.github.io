@@ -2,7 +2,7 @@ Tool Architecture, Commands, and Cleanup
 
 Several small labs can work on their own and still fail when combined. The input thread changes settings while a worker is reading them. Two features install a patch at the same address. Closing a menu leaves a worker running inside a D L L, dynamic link library, that is about to unload. These failures come from the connections between components, even when each component’s main calculation is correct.
 
-The D L L, hook, input, and menu lessons have supplied the pieces. This lesson gives each piece an owner and a place in the tool’s control flow. We will use a small monitor of a local player’s health and gold to express the design; the same separation of ownership, observations, and commands later supports camera snapshots and rendering features.
+The D L L, hook, input, and menu lessons have supplied the pieces. This lesson gives each piece an owner and a place in the tool’s control flow. We will use a small monitor of a local player’s health and gold to express the design; the same separation of ownership, observations, and commands also supports the camera snapshots and rendering features of Lesson 9.9.
 
 Section: Combining code exposes hidden problems.
 
@@ -60,7 +60,7 @@ Alternative: A display enum is like a radio-button group: exactly one mode is se
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-One DisplayMode value cannot hold two variants at once. The independent watch_health and log_changes switches may both be enabled because those activities can run together. The enum permits only one display mode at a time, while separate switches permit both activities. Each handler receives a state the types can represent without contradictory display modes.
+One DisplayMode value cannot hold two variants at once. The independent watch_health and log_changes switches may both be enabled because those activities can run together. The enum permits only one display mode at a time, while separate switches permit both activities. No handler can ever see two display modes selected at once.
 
 Section: Route input as commands.
 
@@ -148,6 +148,6 @@ one feature error does not corrupt the rest;
 
 the offline target behaves normally after exit.
 
-The next hook lesson examines the live control-flow changes that this owner must verify and restore. Chapter 7 then applies the same architecture to rendering: the camera, player positions, and viewport must belong to the same captured update, and every draw must leave the game’s graphics state intact.
+The next hook lesson examines the live control-flow changes that this owner must verify and restore. Lesson 9.9 applies the same architecture to rendering: the camera, player positions, and viewport must belong to the same captured update, and every draw must leave the game’s graphics state intact.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/8/10/

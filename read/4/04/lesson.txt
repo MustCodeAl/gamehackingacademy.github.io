@@ -38,7 +38,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 These stages have different jobs:
 
-The sleep between ticks only limits the rate. It does not prove success. Menus, animation locks, pauses, missed input, and object replacement can all make an action request produce no outcome. Keep “requested recruit” separate from “worker count increased,” and never treat the first as proof of the second.
+The sleep between ticks (one tick is one pass through the loop) only limits the rate. It does not prove success. Menus, animation locks, pauses, missed input, and object replacement can all make an action request produce no outcome. Keep “requested recruit” separate from “worker count increased,” and never treat the first as proof of the second.
 
 In brief: A reliable bot closes the loop: sense, act once, then check the result before acting again. A sleep only limits the rate.
 
@@ -46,7 +46,7 @@ For testing, record snapshots and feed them through the decision function. The s
 
 Section: Model states with an enum.
 
-The bot needs a state for each distinct obligation. Acting remembers that a recruitment was requested, Cooldown stores how long to wait after a confirmed action, and Recovering carries a reason for a failed one. A single enum value means the bot occupies only one of these states at a time.
+The bot needs a state for each distinct obligation. Acting remembers that a recruitment was requested, Cooldown stores how long to wait after a confirmed action, and Recovering carries a reason for a failed one. A single enum value is exactly one named choice from the list below, so the bot occupies only one of these states at a time.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -56,15 +56,15 @@ Alternative: Think of a traffic light: it is red, amber or green, never two at o
 
 Section: Keep observations separate.
 
-The game snapshot below is a copy of facts the bot has validated, not the bot’s intention. next_state receives that copy, the current macro state, and a stop request. It chooses one next state without pressing a key or writing to the game. For example, Ready with at least 100 resources becomes Acting; it does not become Cooldown until a later snapshot confirms the action.
+The game snapshot below is a copy of facts the bot has validated, not the bot’s intention. The next_state function below receives that copy, the current macro state, and a stop request. It chooses one next state without pressing a key or writing to the game. For example, Ready with at least 100 resources becomes Acting; it does not become Cooldown until a later snapshot confirms the action.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-This transition function is safe, deterministic, and easy to test without a game.
+This transition function is deterministic (the same inputs always give the same next state) and never touches the game, so it is easy to test without one.
 
 Section: Test the decision logic.
 
-Feed the transition function a ready, active snapshot with enough resources, then set stop to true. The expected result is Stopped, because a user stop must outrank a possible recruit action. The test pins that priority without launching Wyrmsun.
+Feed the transition function a ready, active snapshot with enough resources, then set stop to true. The expected result is Stopped, because a user stop must outrank a possible recruit action. The test checks that priority without launching Wyrmsun.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -82,7 +82,7 @@ Progress: what changes so the loop does not repeat the same work forever?
 
 Stop: which event ends it, even if the game is paused or closes?
 
-For this macro, the start is Waiting, each snapshot allows one transition, cooldown ticks count toward zero, and the shared stop request moves the machine to Stopped. A fixed sleep controls how often observations occur; it is not the thing that makes the logic correct.
+For this macro, the start is Waiting, the loop continues until the state is Stopped, progress comes from each snapshot allowing one transition and from cooldown ticks counting toward zero, and the shared stop request moves the machine to Stopped. A fixed sleep controls how often observations occur; it is not the thing that makes the logic correct.
 
 Trace a few ticks before connecting the action adapter:
 
@@ -90,7 +90,7 @@ If a row has two unrelated actions, the state probably owns too much work. If a 
 
 Section: Rate limits and stop behavior.
 
-Use a bounded tick rate, not a busy loop:
+Use a bounded tick rate, not a busy loop (one that never waits and keeps a C P U, central processing unit, core fully busy):
 
 Code example. The code’s comments explain: 🛑 Make stopping a real state instead of merely falling out of a loop.
 
@@ -100,15 +100,15 @@ Narration: A worker thread still running when its library is unloaded would exec
 
 Section: Wire it to Wyrmsun 5.0.1 after the D L L, dynamic link library, lessons.
 
-You can complete the state-machine and recorded-snapshot tests above before loading code into a game. The pinned Wyrmsun port below is a deeper application to revisit after Lesson 8.3 teaches verified detours and Lesson 6.9 teaches the input worker. Its concrete addresses and hooks are retained here so the bot design can be compared with the original course’s running implementation.
+You can complete the state-machine and recorded-snapshot tests above before loading code into a game. The pinned Wyrmsun port below is a deeper application to revisit after Lesson 8.3 teaches verified detours and Lesson 6.9 teaches how Windows delivers input. Its concrete addresses and hooks are retained here so the bot design can be compared with the original course’s running implementation.
 
 This is the original course’s macro bot, rebuilt as an explicit state machine.
 
 The original lab found these module-relative facts:
 
-Wyrmsun relocates its module, so calculate module_base + offset every run. For one observed base of this value, the recruit target became this value and the hook became this value.
+Wyrmsun relocates its module, so calculate module_base + offset every run. For one observed base of this value, the recruit target became this value + hexadecimal 2 C F 7 equals this value and the hook became this value + hexadecimal 2 2 3 4 7 1 equals this value.
 
-The Cheat Engine gold path was:
+The Cheat Engine gold path was the chain below. Each read means: read the 4-byte pointer stored at the current address, then add the offset next to it; the address after the last step holds the gold:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -120,7 +120,7 @@ Build the D L L for the game’s 32-bit architecture, inject it into your offlin
 
 Section: How the two Wyrmsun caves complete the action.
 
-The complete implementation is in strategy_hooks.rs. It finds the relocated module, verifies both original call sequences, installs two detours, captures the legitimate hexadecimal 1 1 0-byte record, resolves the entire gold chain, calls the real recruit function with x86 thiscall, replays the removed game-loop call, and restores both hooks.
+The complete implementation is in strategy_hooks.rs. It finds the relocated module, verifies both original call sequences, installs two detours, captures the legitimate hexadecimal 1 1 0-byte record, resolves the entire gold chain, calls the real recruit function with x86 thiscall (the calling convention that passes the object pointer in e c x), replays the removed game-loop call, and restores both hooks.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

@@ -12,13 +12,13 @@ Check object ownership and current state when applying an action. A valid earlie
 
 Section: Make retries safe.
 
-Idempotence means repeating an operation has the same effect as applying it once. Network retries are common when a reply is lost. Reward operations need an identity and a committed result so the same request cannot earn another reward.
+Idempotence means repeating an operation has the same effect as applying it once. Network retries are common when a reply is lost. Reward operations need an identity (an ID unique to the request) and a committed result (the outcome, stored permanently once applied) so the same request cannot earn another reward.
 
 The toy server owns one coin, labelled C, and begins at score zero. The first permitted pickup consumes C and adds one point: 0 + 1 equals 1. A later delivery repeats that pickup. The server finds its committed result and returns it without adding another point.
 
-Commit the reward and consumption together. If another request can run between the availability check and consumption, both might observe an available coin. Use the appropriate transaction or synchronization for the owning system. Remember that a transaction’s scope must include all state needed to preserve the invariant.
+Commit the reward and consumption together. If another request can run between the availability check and consumption, both might observe an available coin. Use the appropriate transaction (a group of changes applied all together or not at all) or synchronization for the owning system. Remember that a transaction’s scope must include all state needed to preserve the invariant.
 
-Repeated delivery here explains a normal network condition. Handling it safely is better evidence of sound design than treating every retry as a reason to ban its sender.
+Repeated delivery here is a normal network condition, not evidence of cheating. Handling it safely is better evidence of sound design than treating every retry as a reason to ban its sender.
 
 Section: Keep observations small and relevant.
 

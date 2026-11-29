@@ -1,6 +1,6 @@
 How Device Drivers Work
 
-Lesson 12.4 showed why ordinary user programs go through operating-system interfaces to reach devices. Something has to turn a request into device work, though. When you press a key, bytes arrive from a keyboard; when a game loads a level, a disk controller delivers the file. The code that operates the device is its device driver: code that knows which registers to read or write and how to exchange commands with the device. The kernel-mode drivers studied here are .sys files in the same P E, portable executable, format as programs and DLLs (Chapter 5), loaded into privileged memory. Windows also supports some user-mode driver arrangements; this toy path follows the kernel-mode kind.
+Lesson 12.4 showed why ordinary user programs go through operating-system interfaces to reach devices. Something has to turn a request into device work, though. When you press a key, bytes arrive from a keyboard; when a game loads a level, a disk controller delivers the file. The code that operates the device is its device driver. It knows which registers to read or write and how to exchange commands with the device. The kernel-mode drivers studied here are .sys files in the same P E, portable executable, format as programs and DLLs (Chapter 5), loaded into privileged memory. Windows also supports some user-mode driver arrangements; this toy path follows the kernel-mode kind.
 
 This lesson follows one request from a program down to a device and back, looks at how a driver talks to hardware through registers and interrupts, traces a key press from a U S B keyboard to a game, and ends with why Windows is strict about which drivers it will load. Everything here stays conceptual. The next lesson decodes the same requests and registers bit by bit, and its lab runs a pretend device and driver as an ordinary user-mode program.
 
@@ -10,7 +10,7 @@ Suppose two programs could drive the same disk controller directly. One writes t
 
 Narration: Two uncoordinated callers can overwrite the device’s current command. The driver’s shared request path keeps one program’s transfer from becoming another program’s operation.
 
-Instead, Windows coordinates access through a driver stack. The I/O manager checks the caller’s handle and sends the request onward; the receiving driver must still validate the operation, lengths, and buffers it uses. This division matters: an access check on a handle does not prove that the request’s contents are safe for a device.
+Instead, Windows coordinates access through a driver stack, a chain of drivers described below. The kernel’s I/O manager checks the caller’s handle and sends the request onward; the receiving driver must still validate the operation, lengths, and buffers it uses. This division matters: an access check on a handle does not prove that the request’s contents are safe for a device.
 
 In brief: Permission to open a device and validation of one request’s contents are separate checks.
 
@@ -32,9 +32,9 @@ ReadFile and WriteFile move data from or to the device;
 
 DeviceIoControl sends a numbered command, a control code, for anything that is not simply reading or writing, along with an input buffer and an output buffer.
 
-Both travel the system-call path from Lesson 12.4, through kernelbase.dll, ntdll.dll, and syscall, and arrive at the kernel’s I/O manager, the part of the kernel that runs every device request. The I/O manager checks the handle and then describes the request in an I/O request packet, or IRP: a kernel data structure that serves as the request’s work order. It names the operation, carries the parameters and buffers, travels down the driver stack, and comes back up carrying the result.
+Both travel the system-call path from Lesson 12.7, through kernelbase.dll, ntdll.dll, and syscall, and arrive at the kernel’s I/O manager, the part of the kernel that runs every device request. The I/O manager checks the handle and then describes the request in an I/O request packet, or IRP: a kernel data structure that serves as the request’s work order. It names the operation, carries the parameters and buffers, travels down the driver stack, and comes back up carrying the result.
 
-Here is a read from this lesson’s toy keypad, a simple imaginary device that the lab in Lesson 12.8 simulates, made before any key has been pressed:
+Here is a read from this lesson’s toy keypad (a simple imaginary device that the lab in Lesson 13.2 simulates), made before any key has been pressed:
 
 The driver’s dispatch routine is the function the I/O manager calls with a new IRP. If the dispatch routine can finish at once, it completes the IRP, handing it back with a status and a byte count. If it has to wait for the hardware, it keeps the IRP, returns STATUS_PENDING, and completes the IRP later, from the code that runs when the device interrupts. Meanwhile the program’s thread waits inside ReadFile.
 
@@ -90,11 +90,11 @@ The game’s message loop then takes the event out with GetMessage or PeekMessag
 
 Section: Why Windows insists on signed drivers.
 
-Loading a driver puts new code into ring 0, where, as Lesson 12.4 showed, nothing sits beneath it to catch its mistakes and nothing can overrule it. So 64-bit Windows refuses kernel-mode code without a valid digital signature, the kind of signature Lesson 10.8 checked on game files.
+Loading a driver puts new code into ring 0, where, as Lesson 12.7 showed, nothing sits beneath it to catch its mistakes and nothing can overrule it. So 64-bit Windows refuses kernel-mode code without a valid digital signature, the kind of signature Lesson 10.8 checked on game files.
 
 A signature answers two questions: who published this driver, and has it changed since? It does not answer the question that matters most: is the code safe? A correctly signed driver can still offer a control code that reads or writes any memory for any caller. Attackers look for exactly those drivers, old and legitimately signed, and load one to borrow its bug. So Windows also keeps a vulnerable driver blocklist: a list of signed drivers known to be exploitable, which it refuses to load.
 
-The same reasoning shows why a cheat that ships as a driver endangers its own user. It runs with the kernel’s full authority and comes from an anonymous author. It often comes with instructions to switch off Secure Boot, the firmware check that lets only signed boot components start, or memory integrity, the Windows feature that refuses to run kernel code it has not checked, or the blocklist. Each of those protects the machine against all kernel malware, not only against cheats. Lesson 12.9 gives the signing rules in full and lists a cheat driver’s risks one by one, then builds a read-only inventory of the drivers your own machine has loaded.
+The same reasoning shows why a cheat that ships as a driver endangers its own user. It runs with the kernel’s full authority and comes from an anonymous author. It often comes with instructions to switch off Secure Boot (the firmware check that lets only signed boot components start), memory integrity (the Windows feature that refuses to run kernel code it has not checked), or the blocklist. Each of those protects the machine against all kernel malware, not only against cheats. Lesson 12.9 gives the signing rules in full and lists a cheat driver’s risks one by one, then builds a read-only inventory of the drivers your own machine has loaded.
 
 References: example I/O request, security issues for I/O control codes, keyboard and mouse H I D client drivers, driver signing policy, and Microsoft recommended driver block rules.
 

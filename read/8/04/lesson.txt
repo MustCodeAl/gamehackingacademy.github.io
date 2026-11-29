@@ -2,7 +2,7 @@ Import Table Hooks
 
 Section: What the Import Address Table does.
 
-The detours in Lesson 8.3 changed instruction bytes at a verified site. Sometimes a program already calls a function through a table of imported addresses. In that case, one verified table entry can change the destination while leaving the call instruction in place.
+The detours in Lesson 9.4 changed instruction bytes at a verified site. Sometimes a program already calls a function through a table of imported addresses. In that case, one verified table entry can change the destination while leaving the call instruction in place.
 
 Your program can call MessageBoxW without knowing where user32.dll will load. The P E, portable executable, import data says, “I need this named function.” The Windows loader finds its live address and writes that address into the Import Address Table, or IAT.
 
@@ -52,11 +52,11 @@ walk its lookup names and IAT slots together;
 
 find MessageBoxW by name.
 
-Step 7 is the one that surprises people: each imported D L L, dynamic link library, has two parallel arrays, not one. The compiler writes them as identical lists of equal length, and the loader overwrites only one of them.
+Step 7 is the one that surprises people: each imported D L L, dynamic link library, has two parallel arrays, not one. The linker writes them as identical lists of equal length, and the loader overwrites only one of them.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Before the module is loaded, both arrays hold the same name references. During loading, Windows resolves each name and writes the resulting live address into the matching IAT slot, leaving the lookup table alone. That is exactly why you walk the two together: the lookup table still records which function this entry is, while the IAT records where that function currently lives. Searching the IAT by itself gives you addresses with no names attached; searching the lookup table by itself gives you names with nothing to patch.
+The addresses in this sketch are illustrative 64-bit values; in the 32-bit lab every slot is four bytes and holds a 32-bit address. Before the module is loaded, both arrays hold the same name references. During loading, Windows resolves each name and writes the resulting live address into the matching IAT slot, leaving the lookup table alone. That is exactly why you walk the two together: the lookup table still records which function this entry is, while the IAT records where that function currently lives. Searching the IAT by itself gives you addresses with no names attached; searching the lookup table by itself gives you names with nothing to patch.
 
 Alternative: Read the import tables like paired columns: one identifies the requested name, while the other holds its resolved address.
 
@@ -66,7 +66,7 @@ The important matching loop is:
 
 Code example. The code’s comments explain: 📏 Bound the thunk walk even if a malformed image omits its zero terminator. 🔍 The high bit marks an ordinal import; there is no name pointer to read. 🧭 Names identify the function; FirstThunk identifies the live pointer slot that the loader filled and the hook must replace. ✅ The installer now owns this validated four-byte PE32 slot.
 
-The limits stop a malformed table from becoming an endless walk through memory.
+The limits stop a malformed table from becoming an endless walk through memory. A by-name entry starts with a two-byte hint (a number that helps the loader find the name faster) followed by the name text, which is why the code skips two bytes before comparing.
 
 Section: Change one pointer, then restore it.
 
@@ -116,7 +116,7 @@ keep the hook tiny and non-blocking;
 
 restore the original slot before unloading the D L L.
 
-The Urban Terror OpenGL chapter uses an instruction detour because its verified draw path is not expressed as a convenient main-executable IAT slot. Choose a hook based on the real call path, not because one technique sounds fashionable.
+The Urban Terror wallhack in Lesson 9.9 uses an instruction detour because its verified draw path is not available as a convenient main-executable IAT slot. Choose a hook based on the real call path, not on which technique you like best.
 
 References: Microsoft P E format, GetModuleHandleW, and importing functions using __declspec(dllimport).
 

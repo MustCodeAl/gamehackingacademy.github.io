@@ -4,7 +4,7 @@ Suppose a game shows 100 gold. You collect one coin, and the display changes to 
 
 Section: The parts work together.
 
-The game’s files stay on a storage drive when the game is closed. When you start it, the computer puts the code and the information needed soon into R A M, random access memory, (random-access memory). R A M is fast working storage; its contents are temporary. The C P U (central processing unit) runs the code and changes values such as your gold. A keyboard, mouse, or controller supplies input. The G P U (graphics processing unit) helps turn the game’s drawing work into the picture you see.
+The game’s files stay on a storage drive when the game is closed. When you start it, the computer puts the code and the information needed soon into R A M, random access memory, (random-access memory). R A M is fast working storage; its contents are lost when the power goes off. The C P U (central processing unit) runs the code and changes values such as your gold. A keyboard, mouse, or controller supplies input. The G P U (graphics processing unit) helps turn the game’s drawing work into the picture you see.
 
 These parts have different jobs in our coin example. The stored game file contains the instructions for collecting a coin. While the game runs, R A M holds the current gold value. The C P U updates that value from 100 to 101, and the game draws the new number on the screen. The parts communicate through the computer’s hardware; none of them is the whole game by itself.
 
@@ -24,9 +24,9 @@ In brief: The C P U only does tiny steps such as copy, add and compare. Everythi
 
 Section: Working values live at different distances from the C P U.
 
-A register holds a value named by an instruction. A cache holds memory lines the processor may reuse; it is not another set of variables the game names. Common CPUs have L1, L2, and L3 cache levels. A cache hit can serve a memory request nearby; a miss may require a farther cache level or R A M. Intel’s cache explanation describes why those extra fetches can make the C P U wait.
+A register holds the value an instruction is working on. A cache is a small, fast store on the C P U chip that holds copies of memory the processor used recently, so it can reuse them without waiting for R A M; it is not another set of variables the game names. Common CPUs have three cache levels, L1, L2, and L3, from smallest and closest to largest and farthest. A cache hit means the copy was found there, so it can serve a memory request quickly. A miss means the copy is not there, so the request goes to a farther cache level or to R A M. Intel’s cache explanation describes why those extra fetches can make the C P U wait.
 
-R A M holds the running program’s resident code and data. An SSD or HDD keeps persistent files; the operating system performs file I/O to bring their contents into working memory. Their capacities and access times depend on the machine, so this hierarchy gives roles rather than fixed speed numbers.
+R A M holds the code and data of the running program. An SSD (solid-state drive) or HDD (hard disk drive) keeps files even when the power is off; the operating system (the software that manages the computer, explained below) reads a file to bring its contents into R A M. Their capacities and access times depend on the machine, so this hierarchy gives roles rather than fixed speed numbers.
 
 In brief: Changing gold in a working register or memory does not save the game. Persistent output needs a separate save operation.
 
@@ -36,7 +36,7 @@ A program is a collection of instructions arranged to do a larger job. Our examp
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The input is the value supplied to this calculation. The output is its result. A running program can also remember values, cause effects, and keep working rather than stop after one output. In a game, the gold count is part of the game’s changing state: information describing what is happening now. The input might be the event “collect a coin,” and the new state has 101 gold.
+The input is the value supplied to this calculation. The output is its result. A running program can also remember values, have effects (such as drawing on the screen), and keep working rather than stop after one output. In a game, the gold count is part of the game’s changing state: information describing what is happening now. The input might be the event “collect a coin,” and the new state has 101 gold.
 
 Section: A function names work we want to reuse.
 
@@ -44,7 +44,7 @@ A larger program may need to add one in many places. We can give that small beha
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-This is explanatory pseudocode, not code you can run as written. The name number stands for the input supplied on each use; result is the value after adding one. A function can also do work without taking an input or returning a useful value. Naming behavior lets the program reuse and organize it.
+This is pseudocode, plain steps written to look like code, not code you can run as written. The name number stands for the input supplied on each use; result is the value after adding one. A function can also do work without taking an input or returning a useful value. Naming behavior lets the program reuse and organize it.
 
 Section: A branch chooses which work to do.
 
@@ -54,7 +54,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 For “collect,” the program follows the add path and ends at 101. For “spend,” it follows the subtract path and ends at 99. It must compare the action with the choices and then follow one path. This choice is a branch. A branch lets the same program respond differently to different input. It does not run both outcomes for one action.
 
-In a real game, spending may also need a rule such as “do not spend when gold is zero.” That is another comparison and branch. Lesson 1.4 will turn this small calculation into a program written in Rust.
+In a real game, spending may also need a rule such as “do not spend when gold is zero.” That is another comparison and branch. Lesson 1.4 will turn this small calculation into Rust code, including that rule.
 
 Alternative: Picture a branch as a fork in a road: the program reads a sign, then walks down exactly one path.
 
@@ -72,17 +72,17 @@ Writing eight bits for every byte gets tiring. Hexadecimal, or hex, uses sixteen
 
 Narration: Memory tools often show bytes in hex because two digits fit one byte exactly. That is why you may meet hexadecimal 6 4 where the game says 100.
 
-One byte can represent 0 through 255. Larger values use several bytes. The memory lesson just before the first scan will show where those bytes sit and how a program reads them together.
+One byte can represent 0 through 255 (all eight bits set: 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 equals 255). Larger values use several bytes. The memory lesson just before the first scan (Lesson 1.8) will show where those bytes sit and how a program reads them together.
 
 Section: Languages help people write programs.
 
 The C P U executes instructions represented by patterns of bits. Writing a whole game as bit patterns would be difficult. Assembly language gives human-readable names to operations such as moving and adding values. A higher-level language lets us express larger ideas, such as functions and branches, without spelling out every C P U operation.
 
-Our add-one function and collect-or-spend branch can be written in a language like Rust. A compiler translates source code into machine code for a chosen target. The translation is not necessarily one source line to one C P U instruction. Here is our same small function in Rust:
+Our add-one function and collect-or-spend branch can be written in a language like Rust. A compiler is a program that translates source code (the text a person writes) into machine code (the bit patterns the C P U executes) for a chosen target, meaning a kind of C P U and operating system. The translation is not necessarily one source line to one C P U instruction. Here is our same small function in Rust:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-fn names a function. number is its input; u32 means a non-negative whole number stored in 32 bits. The arrow says the function gives back a u32, and return sends back the sum. Calling add_one(100) therefore gives back 101, just as the earlier pseudocode did. This is a function fragment, not a whole program; Lesson 1.4 builds and runs the complete Rust example. Lesson 2.2 follows the later steps that turn source into a program file.
+fn names a function. number is its input; u32 means a non-negative whole number stored in 32 bits. The arrow says the function gives back a u32, and return sends back the sum. Calling add_one(100) therefore gives back 101, just as the earlier pseudocode did. This is a function fragment, not a whole program; Lesson 1.5 builds and runs a complete Rust example. Lesson 2.2 follows the later steps that turn source into a program file.
 
 Section: The operating system helps programs use the computer.
 
@@ -94,7 +94,7 @@ An application is a program made for a user to do something. A game is an applic
 
 Section: From a file to a running game.
 
-The Rust source a developer writes has already been translated into machine instructions and linked with other code before the native game file exists. Other games may load scripts that an interpreter runs while the game is open. Either way, the C P U eventually carries out instructions. Lesson 2.2 follows those routes in detail; here we start with the native game file.
+The Rust source a developer writes is translated into machine instructions and linked (joined) with other code before you ever run the game. The result is the native game file, which the C P U can run directly. Other games may load scripts instead; an interpreter, a program that reads a script and does what it says, runs them while the game is open. Either way, the C P U eventually carries out instructions. Lesson 2.2 follows those routes in detail; here we start with the native game file.
 
 The game file on storage contains code and other saved information. Starting it creates a process: one running instance of that program, with its own memory and resources. Windows loads the code and needed data into memory and starts a thread, a path that executes instructions in the process. A process may have more than one thread, but one is enough to picture this first example.
 
@@ -114,7 +114,7 @@ Section: The pieces together.
 
 The C P U carries out individual instructions. A program arranges many of them into useful behavior: receive a value, apply the add-one operation, and produce a changed value. A function names that reusable behavior; a branch chooses whether to collect or spend. Storage keeps the game file, R A M holds the running program’s state, and the operating system loads the file as a process the C P U can execute.
 
-The gold value changed while the game was running. The next question is what the game’s rules do with it and how several players can each have their own value. Game Fundamentals starts there. We will return to bytes and addresses just before the first memory scan in Lesson 1.8.
+The gold value changed while the game was running. The next question is what the game’s rules do with it and how several players can each have their own value. Game Fundamentals starts there. We will return to bytes and addresses, just before the first memory scan, in Lesson 1.8.
 
 Section: Where these pieces are explained next.
 

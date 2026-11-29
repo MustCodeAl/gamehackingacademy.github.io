@@ -30,6 +30,8 @@ These two Rust enums make the distinction visible in the type system. A Signal s
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
+In this fixture, ObserverFlag is a yes/no value the fixture sets to say an observer such as a debugger is attached, and SampleDelayMicros is how long a timed operation took, in microseconds.
+
 A signal is measured data. An assessment interprets one or more signals. A response is an action such as recording a diagnostic event or refusing a specific invalid command. Combining all three into one hidden boolean makes it hard to discover false positives and impossible to explain the decision.
 
 In brief: Keep the measurement, its interpretation, and the chosen response separate so each decision can be explained and tested.
@@ -38,23 +40,23 @@ Section: What a Windows program can actually measure.
 
 The state machine above is deliberately abstract, which risks leaving the impression that an “observer signal” is one vague thing. It is not. A Windows program can take the signal from several genuinely different sources, and they differ in what they prove, which is why a signal and the assessment drawn from it are kept apart.
 
-Things the loader wrote down. When Windows starts a process for a debugger, it records that fact inside the process itself. The Process Environment Block carries a BeingDebugged byte at offset hexadecimal 0 2, and IsDebuggerPresent is little more than a read of it. The same structure’s NtGlobalFlag field gains heap-checking bits, and the process heap ends up with different Flags and ForceFlags values than it otherwise would. Nothing here measured anything. The loader simply noted what it was asked to do, and the program is reading the note.
+Things the loader wrote down. When Windows starts a process for a debugger, it records that fact inside the process itself. The Process Environment Block (PEB, a data structure Windows keeps inside every process) carries a BeingDebugged byte at offset hexadecimal 0 2, and IsDebuggerPresent is little more than a read of it. The same structure’s NtGlobalFlag field gains heap-checking bits, and the process heap ends up with different Flags and ForceFlags values than it otherwise would. Nothing here measured anything. The loader simply noted what it was asked to do, and the program is reading the note.
 
 Bookkeeping the kernel keeps. A debugged process has a debug object associated with it, and NtQueryInformationProcess will report on that association when asked for ProcessDebugPort or ProcessDebugObjectHandle. Again a record, held somewhere else.
 
 Its own code. Lesson 2.4 showed that a software breakpoint replaces a byte with hexadecimal C C. A checksum over its own instructions notices that change.
 
-Thread context. A hardware breakpoint changes no code bytes, so a checksum misses it entirely. It lives in the C P U, central processing unit,’s debug registers — d r 0 through d r 3 holding addresses, d r 7 holding enable and condition bits — and those registers are part of a thread’s saved context. A debugger can inspect a suspended target thread with GetThreadContext. Windows explicitly says a call on the current running thread can return success with an invalid context; the return code alone is not evidence of its live debug-register values.
+Thread context. A hardware breakpoint changes no code bytes, so a checksum misses it entirely. It lives in the C P U, central processing unit,’s debug registers — d r 0 through d r 3 holding addresses, d r 7 holding enable and condition bits — and those registers are part of a thread’s saved context. GetThreadContext reads that saved context from a suspended target thread, which is how a debugger inspects a thread and how a program can inspect one of its own other threads. Windows explicitly says a call on the current running thread can return success with an invalid context; the return code alone is not evidence of its live debug-register values.
 
-That pair is worth sitting with. Neither kind of breakpoint is invisible, and neither is universally visible; they leave traces in different places. A program checking only its bytes never sees a hardware breakpoint, and one checking only its debug registers never sees a software breakpoint.
+That pair shows a general rule. Neither kind of breakpoint is invisible, and neither is universally visible; they leave traces in different places. A program checking only its bytes never sees a hardware breakpoint, and one checking only its debug registers never sees a software breakpoint.
 
 Narration: Checking instruction bytes and checking debug registers observe different places. A negative result from one does not settle what the other would show.
 
-Who handles an exception first. A program can raise an exception on purpose and see whether its own handler runs. If something else took it, something else is attached.
+Who handles an exception first. A program can raise an exception on purpose and see whether its own handler runs. A debugger is told about an exception before the program’s own handler is, so if something else took it, something else is attached.
 
-The surrounding machine. Parent process, window titles, the module list.
+The surrounding machine. The program can look at its parent process, the titles of open windows, and the list of modules (the executable and DLLs) loaded in it.
 
-Sort these by what they would establish and the picture changes. The first two are records the operating system keeps, and a determined observer can change what those records say. The middle two are the program noticing traces of your tools inside its own address space and thread state. The last one is about the machine, not about this process, and can be true with nothing attached at all.
+Sort these by what they would establish and the picture changes. The first two are records the operating system keeps, and a determined observer can change what those records say. The middle three are the program noticing traces of your tools inside its own address space, thread state and exception path. The last one is about the machine, not about this process, and can be true with nothing attached at all.
 
 None of them establishes that a game rule was broken. That is why environment signals stay separate from validating game state, and why the invariant at the top belongs at the effect boundary rather than anywhere in this list.
 
@@ -68,7 +70,7 @@ Numbers make the difficulty concrete. Time the same trivial operation ten thousa
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Now try to pick a threshold. Set it at 10 microseconds and ordinary background activity trips it several times a minute. Set it above 412 and you have written a rule that almost nothing will ever trigger, including the condition you meant to catch. The distribution of “ordinary but unlucky” overlaps the distribution of “actually paused,” so no single number separates them cleanly.
+Now try to pick a threshold. Set it at 10 microseconds, just above the 99th percentile, and the 412 microsecond sample trips it even though nothing unusual happened. Set it above 412 and that sample passes, but so does any real pause shorter than 412 microseconds. The distribution of “ordinary but unlucky” overlaps the distribution of “actually paused,” so no single number separates them cleanly.
 
 Repetition gives stronger evidence than one sample, but does not reveal intent. Twenty slow samples from the same code path could reflect a persistent load, power policy, or an attached debugger. That is why the state machine above asks for another sample and then a diagnosis rather than declaring a game-rule violation from a timing number.
 
@@ -96,7 +98,7 @@ across clean runs to estimate ordinary variation;
 
 across one controlled change, such as the same fixture run with a breakpoint set, to see which transitions differ;
 
-through failures to determine whether the response is fail-open, fail-closed, or merely diagnostic.
+through failures to determine whether the response is fail-open (uncertainty permits the effect), fail-closed (uncertainty refuses it), or merely diagnostic.
 
 Name the response precisely. “The game detects a debugger” is weaker than “after two samples above the recorded p99, the fixture enters Diagnosing and emits reason timing_outlier; no simulation state changes.”
 

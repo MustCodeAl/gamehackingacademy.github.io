@@ -56,6 +56,30 @@ Clarification: A signed less-than test needs both SF and OF. SF by itself can mi
 
 Takeaway: find the producer of the flags and the type intended by the branch before naming the condition.
 
+Section: setcc.
+
+Meaning: store 1 in a byte register when the selected flag condition is true and 0 when it is false. Where jcc chooses which instruction runs next, setcc turns the comparison into a value and both paths run the same instructions.
+
+setcc is a family name like jcc, and it uses the same conditions as the table above: sete, setne, setb, setae, setl, and so on. Common form: setae b l. Effects: write 0 or 1 to the one-byte destination and read the flags; no other register, flag, or game memory changes.
+
+Code example. The surrounding prose explains this example; the full lesson contains the exact code.
+
+This is how a compiler translates a line such as can_afford equals gold greater than or equal to 25;. The next instructions use e b x as a plain 0 or 1.
+
+Takeaway: when you see setcc, the code after it uses a 0 or 1 that stands for the comparison.
+
+Section: cmovcc.
+
+Meaning: copy a value into a register only when the selected flag condition is true. When the condition is false the register keeps the value it had.
+
+cmovcc is also a family name (cmove, cmovb, cmova, cmovg, and so on) and uses the conditions from the jcc table. Common form: cmova e a x, e c x. Effects: write the destination register only when the condition holds and read the flags; a memory source is read even when the condition is false.
+
+Code example. The surrounding prose explains this example; the full lesson contains the exact code.
+
+This computes gold equals min(gold, 100) with no jump: when e a x is 140 the copy happens and e a x becomes 100, and when e a x is 60 it stays 60.
+
+Takeaway: a cmovcc replaces a small if-statement with a conditional copy. Look at the flags set just before it to see the test.
+
 Section: Calls, returns, and saved values.
 
 The stack is a thread’s working storage for active calls and temporary data. In these ordinary 32-bit examples it grows toward lower addresses. Saving four bytes lowers e s p by four; removing them advances it by four. Real functions also follow a calling convention for arguments, saved registers, alignment, and cleanup.
@@ -68,7 +92,7 @@ Common near forms: call label or call reg32/memory32. Effects: push the address 
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Takeaway: a call saves a continuation; it does not guarantee what the helper will return or preserve.
+Takeaway: a call saves the place to resume; it does not guarantee what the helper will return or preserve.
 
 Section: ret.
 
@@ -78,7 +102,7 @@ Common near forms: ret; ret imm16 additionally removes a fixed argument-byte cou
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Takeaway: an unbalanced stack can make ret read data as an address; restoring one register is not enough.
+Takeaway: an unbalanced stack can make ret read data as an address, so every push needs its matching pop before the ret.
 
 Section: push.
 
@@ -196,7 +220,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Context: A debugger that temporarily replaces another instruction’s first byte has extra work: restore the byte, move execution back to the original instruction, step it, and re-arm safely. The deliberate int3 here is already part of our toy code.
 
-Takeaway: a breakpoint is an exception with a continuation decision, not an automatic no-op.
+Takeaway: a breakpoint is an exception, and the debugger or operating system decides how execution continues; it is not an automatic no-op.
 
 Section: Cheatsheet.
 

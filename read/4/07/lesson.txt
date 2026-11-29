@@ -16,7 +16,7 @@ The event says what changed, while a snapshot says what is true now. Keeping bot
 
 A responsive loop should turn noisy polls into one deliberate action in stages, rather than connecting every poll directly to a click:
 
-Validation protects the model, debouncing protects it from flicker, and the cooldown prevents a valid event from producing frantic repeated input.
+Validation protects the model, debouncing (accepting a new value only after it repeats) protects it from flicker, and the cooldown prevents a valid event from producing frantic repeated input.
 
 Section: Level facts and edge facts answer different questions.
 
@@ -54,11 +54,11 @@ Section: Debouncing asks for stability.
 
 Some values flicker while a game changes scenes. Debouncing waits for the same candidate value to appear several times before accepting it.
 
-It helps to know why a value flickers, because that tells you how long to wait. During a scene change the game is often rebuilding the very object you are reading. The pointer is briefly null, or it points at a freshly allocated record whose fields have not been filled in yet. Your read succeeds and hands back a real number that was never a real game state:
+It helps to know why a value flickers, because that tells you how many polls a glitch can last, and so how long to wait. During a scene change the game is often rebuilding the very object you are reading. The pointer may briefly lead to a freed object whose memory has not been reused, or to a freshly allocated record whose fields have not been filled in yet. Either way the read succeeds and hands back a real number that was never a real game state:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The strange value on poll 4 is the byte hexadecimal C D, which Microsoft’s debug heap writes into every fresh allocation, repeated four times. One hexadecimal C D is 12 times 16 + 13 equals 205, so the four bytes read as 205 times 256 to the power of 3 + 205 times 256 to the power of 2 + 205 times 256 + 205 equals the large number shown.
+The strange value on poll 4 is the byte hexadecimal C D, which Microsoft’s debug heap writes into every fresh allocation, repeated four times. One hexadecimal C D (hex digit C is 12 and D is 13) is 12 times 16 + 13 equals 205, so the four bytes read as 205 times 256 to the power of 3 + 205 times 256 to the power of 2 + 205 times 256 + 205 equals the large number shown.
 
 A debouncer keeps two things: the last accepted value, and a candidate value with a count. Each poll does one of three things. A poll equal to the accepted value clears the candidate. A poll equal to the candidate adds one to its count. Any other value becomes a new candidate with a count of 1. When the candidate’s count reaches the required number, it becomes the accepted value and the debouncer reports one change.
 
@@ -70,7 +70,7 @@ The code follows those three cases:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Debouncing buys correctness with latency, and the cost is easy to work out. At twenty polls per second, polls are 1000 divided by 20 equals 50 milliseconds apart. The change is accepted on the third poll that shows it, which comes two gaps, 2 times 50 equals 100 milliseconds, after the first. That first poll can itself arrive up to 50 milliseconds after the real change, so every genuine change reaches the bot 100 to 150 milliseconds late. “Three polls” means nothing without the polling rate: at 100 polls per second the gaps are 10 milliseconds, and the same three-poll debounce adds only 20 to 30 milliseconds.
+Debouncing buys correctness with latency (delay), and the cost is easy to work out. At twenty polls per second, polls are 1000 divided by 20 equals 50 milliseconds apart. The change is accepted on the third poll that shows it, which comes two gaps, 2 times 50 equals 100 milliseconds, after the first. That first poll can itself arrive up to 50 milliseconds after the real change, so every genuine change reaches the bot 100 to 150 milliseconds late. “Three polls” means nothing without the polling rate: at 100 polls per second the gaps are 10 milliseconds, and the same three-poll debounce adds only 20 to 30 milliseconds.
 
 That delay is cheap for “the match ended” and far too slow for “an enemy appeared.” Choose the requirement per value rather than once for the whole bot, and use debouncing for noisy or safety-critical transitions, not for every coordinate in a smooth animation.
 

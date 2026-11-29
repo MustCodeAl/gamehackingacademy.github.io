@@ -52,7 +52,7 @@ When a limit is crossed, stop that update, discard its uncommitted actions, and 
 
 Section: Limit memory.
 
-The lab host applies a four-mebibyte Lua allocation limit. The multiplication converts four mebibytes to bytes before the host sets the limit:
+The lab host applies a four-mebibyte Lua allocation limit. A mebibyte is 1,024 times 1,024 equals the large number shown bytes, so the multiplication 4 * 1024 * 1024 gives 4 times the large number shown equals the large number shown bytes before the host sets the limit:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -66,7 +66,7 @@ mlua can call a host hook after a chosen number of V M instructions. The hook ma
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Since the hook fires every 1,000 instructions and allows at most 100 calls, a script gets roughly 100,000 V M instructions per update before this particular budget stops it.
+Since the hook fires every 1,000 instructions and allows at most 100 calls, a script gets roughly 100 times 1,000 equals 100,000 V M instructions between resets of the counter before this particular budget stops it.
 
 The hook is not a stopwatch. Different instructions cost different amounts of real time, and host callbacks can do work between hooks. It is one defense against runaway Lua bytecode.
 
@@ -110,7 +110,7 @@ permissions for the current script;
 
 rate and action budgets.
 
-Never hold a poisoned mutex or important engine lock while running arbitrary script code. Copy inputs first, execute, then validate collected outputs.
+Never hold a mutex or important engine lock while running arbitrary script code. Copy inputs first, execute, then validate collected outputs.
 
 Section: Make errors useful but not secret-leaking.
 

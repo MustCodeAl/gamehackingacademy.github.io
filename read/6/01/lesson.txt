@@ -8,7 +8,7 @@ A server is a program that receives requests from clients and provides a service
 
 Imagine a match where the server calculates movement. It stores a player at (10, 15). The player’s client sends “move north.” The server checks whether the destination is inside the map and free of a wall. If the move is possible, it changes its stored position to (10, 14) and sends that position to the clients. Each client updates the character it draws. If a wall blocks the move, the server keeps (10, 15) and reports that position instead.
 
-Clarification: Client and server name the programs’ jobs. They do not require two computers: a local test can run both programs on one machine and connect them through loopback.
+Clarification: Client and server name the programs’ jobs. They do not require two computers: a local test can run both programs on one machine and connect them through loopback, the address that always leads back to the same computer.
 
 This is one common arrangement, called a server-authoritative simulation: the server’s accepted position is the one the clients eventually use. Other games give the server a smaller job, such as hosting a lobby or forwarding players’ inputs. A server does not necessarily simulate every part of a game, and the clients do not necessarily hold identical or complete copies of its data.
 
@@ -24,7 +24,7 @@ In a peer-to-peer arrangement, players’ programs can exchange messages directl
 
 A player who hosts a server on their own computer still runs a client/server arrangement if that server accepts movement and sends the final positions. The location of the program does not change its job.
 
-The last row describes one particular design, often called lockstep. Peer-to-peer does not automatically mean lockstep: another design can give one peer responsibility for an object or use different ways to resolve conflicts. Always ask two separate questions: where do messages go, and whose result is accepted? Direct communication alone does not prove which copy owns a gold value.
+The last row describes one particular design, often called lockstep. Peer-to-peer does not automatically mean lockstep: another design can give one peer responsibility for an object or use different ways to resolve conflicts. Always ask two separate questions: where do messages go, and whose result is accepted? Direct communication alone does not prove whose copy of a player’s position is the accepted one.
 
 Clarification: A server is a program with a job. A peer is another participant. Hosting on a player’s computer and exchanging directly between peers describe different choices.
 
@@ -50,7 +50,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Neither read lands on a message boundary. The receiver has to hold what it has in a buffer, remove complete messages when enough bytes have arrived, and keep the leftover for next time. A parser that assumes one read equals one message works flawlessly over a fast loopback connection while you are testing, then breaks the moment timing changes.
 
-This is why a protocol needs framing.
+This is why a protocol needs framing: a rule that marks where one message ends and the next begins. The example above uses a length field in front of each message, and the function below reads it.
 
 Code example. The code’s comments explain: Wait for the whole header, even if it arrives across several reads. Check an untrusted size before allocating its payload buffer. A successful result contains one complete payload, without the header.
 
@@ -60,7 +60,7 @@ T C P reliability ends at delivering an ordered byte stream to the receiving soc
 
 Section: Byte order is part of the protocol.
 
-The same integer has more than one possible byte order. Decimal 258 is 1 times 256 + 2, so as a four-byte number it has one byte worth 256 (01), one byte worth 1 (02), and two zero bytes. Wesnoth’s four-byte frame length is big endian, which puts the byte worth the most first:
+The same integer has more than one possible byte order. Decimal 258 is 1 times 256 + 2, so as a four-byte number it has one byte worth 256 (01), one byte worth 1 (02), and two zero bytes. Wesnoth, the open-source strategy game whose local server this chapter talks to, sends its four-byte frame length in big endian, which puts the byte worth the most first:
 
 On little-endian x86 memory, a native u32 with the same value would usually appear in the opposite order:
 
@@ -80,7 +80,7 @@ Which messages are allowed right now? A login reply makes no sense before a logi
 
 What happens when something is wrong? An unknown message type, a length that does not fit, a message arriving out of turn.
 
-None of that can be worked out by staring at the bytes, because none of it is written in them. Both programs have to know it in advance. That is precisely why reverse engineering a protocol means recovering those four answers — and why a byte layout on its own only ever answers the second one.
+Most of that cannot be worked out by staring at one message’s bytes, because it is not written in them. Both programs have to know it in advance. That is precisely why reverse engineering a protocol means recovering those four answers — and why a byte layout on its own only ever answers the second one.
 
 📦 Watch for: the same bytes can be perfectly valid at one point in a conversation and meaningless at another. A protocol model has to check when a message is legal, not only what it contains.
 
@@ -96,11 +96,11 @@ This enum is a declaration fragment, not a network reader. After framing and val
 
 Section: One message is wrapped in several layers.
 
-Several layers cooperate when the bot sends one chat message:
+Several layers cooperate when the chat client sends one chat message:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-W M L, Wesnoth Markup Language, is Wesnoth’s own tagged text format for structured data — chat messages, maps, units, and more all get written as bracketed tags such as [message] and [/message] wrapping quoted key="value" fields. It is the serialization format this chapter keeps reversing.
+W M L, Wesnoth Markup Language, is Wesnoth’s own tagged text format for structured data — chat messages, maps, units, and more all get written as bracketed tags such as [message] and [/message] wrapping quoted key="value" fields. It is the serialization format this chapter keeps reversing. The gzip format is a common way to compress data; here it shrinks the W M L text before the length prefix is added.
 
 When something fails, ask which layer broke. A correct T C P connection does not prove the W M L is valid. A valid gzip stream does not prove the length prefix used the right byte order.
 
@@ -130,7 +130,7 @@ Section: From login to the live world.
 
 Authentication establishes the player’s identity. A session lets later requests refer to that authenticated login; it can outlive one T C P connection. A matchmaker groups compatible players and arranges a match location. It does not calculate their movement. Microsoft’s PlayFab matchmaking overview illustrates that service role.
 
-An A P I, application programming interface, gateway routes requests to the appropriate service. Middleware performs shared checks along that route: validate the session, bound the request, enforce its permissions, and record its outcome. A load balancer can spread these entry requests across equivalent gateway instances. The authoritative match server owns match 42’s accepted positions and damage; route its commands to that owner instead of a randomly chosen empty worker. These are logical jobs, which a small project can combine in one program.
+An A P I, application programming interface, gateway routes requests to the appropriate service. Middleware performs shared checks along that route: validate the session, bound the request, enforce its permissions, and record its outcome. A load balancer can spread these entry requests across several identical copies (instances) of the gateway. The authoritative match server owns match 42’s accepted positions and damage; route its commands to that owner instead of a randomly chosen empty worker. These are logical jobs, which a small project can combine in one program.
 
 Login, match allocation and asset delivery have different owners. These are logical service roles, not a requirement to deploy every box separately. Choose a tab and step through it to see who answers each request:
 
@@ -158,11 +158,11 @@ Coordination records which worker owns match 42. On failure, a replacement needs
 
 Section: Spend the latency budget where it matters.
 
-A toy 60-tick-per-second server has about 16.7 milliseconds per simulation step. That budget is distinct from network round-trip delay. Keep slow replay uploads and leaderboard work outside the movement path. Measure queue depth, bytes per player, and slow-tail latency before optimizing. Spatial indexes can reduce repeated full-world searches; smaller state deltas reduce bandwidth, while compression spends C P U time. Extra workers cannot repair an undefined ownership rule or an overloaded shared database.
+A toy server that runs 60 ticks per second (one tick is one simulation step) has about 16.7 milliseconds per step (1,000 divided by 60). That budget is distinct from network round-trip delay. Keep slow replay uploads and leaderboard work outside the movement path. Measure queue depth, bytes per player, and slow-tail latency before optimizing. Spatial indexes can reduce repeated full-world searches; smaller state deltas reduce bandwidth, while compression spends C P U time. Extra workers cannot repair an undefined ownership rule or an overloaded shared database.
 
 Section: U D P, user datagram protocol, is made of datagrams.
 
-U D P preserves datagram boundaries but does not guarantee delivery, order, or uniqueness. Fast games often tolerate those tradeoffs for time-sensitive state.
+U D P, the other common transport, sends datagrams: separate packets whose boundaries it preserves. It does not guarantee delivery, order, or uniqueness (one packet can arrive twice). Fast games often tolerate those tradeoffs for time-sensitive state.
 
 A later position update can make an older one useless, so freshness may matter more than retransmission. In contrast, a one-time inventory change may need explicit ordering and acknowledgment. Choose behavior per message kind instead of labeling an entire game “reliable” or “unreliable.”
 
@@ -174,7 +174,7 @@ A socket represents a network endpoint. This complete helper opens a T C P conne
 
 Code example. The code’s comments explain: This bounds connection establishment, not later read/write operations.
 
-127.0.0.1 means the same computer; 15000 selects the server’s listening port. We use loopback and a local test server for this section. A successful result is a connected stream; framing and protocol checks still remain.
+127.0.0.1 means the same computer; 15000 is the port, a number that picks which program on that computer receives the connection (here, the server’s listening port). We use loopback and a local test server for this section. A successful result is a connected stream; framing and protocol checks still remain.
 
 Section: Encryption changes what you can see.
 
@@ -194,6 +194,6 @@ Section: Captures in this chapter stay local.
 
 The capture, replay, and proxy examples use loopback or a local test server. That keeps timing, state changes, and failures observable while you learn what each protocol layer contributes.
 
-Now that the message boundary and its byte order have a purpose, Lesson 9.3 records a real local exchange and asks which captured bytes correspond to one controlled action.
+Now that you know where a message ends and which byte order its length uses, Lesson 10.3 records a real local exchange and asks which captured bytes correspond to one controlled action.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/6/01/

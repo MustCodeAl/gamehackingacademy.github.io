@@ -8,7 +8,7 @@ User mode is the operating system’s restricted execution environment for ordin
 
 A handle grants access to an operating-system object, such as a process. An unexpected process with game-memory access can be relevant to an investigation. A handle’s existence alone does not establish a cheat. Debuggers, crash reporters, and permitted overlays can also interact with processes. Check the access rights, provenance, and game’s supported tools.
 
-Lesson 14.7 separates integrity checks from the trust in the checking code. If a local checker and its reference are both under an adversary’s control, its successful report cannot establish an independent truth. Lesson 14.8 makes the same distinction for debugger signals: an observation and an enforcement decision are different jobs.
+Lesson 14.7 shows that an integrity result describes only the bytes, time, and identity it covered. If a local checker and its reference are both under an adversary’s control, its successful report cannot establish an independent truth. Lesson 14.8 makes a related distinction for debugger signals: an observation and an enforcement decision are different jobs.
 
 Section: Kernel privilege adds visibility and responsibility.
 
@@ -24,7 +24,7 @@ Section: Why some anti-cheat runs a kernel component.
 
 If an anti-cheat and an interfering tool both run in user mode, both are subject to process handles, access rights, and the other Windows permission checks. Running at the same processor privilege does not itself grant either process access to the other. It does limit what either can establish about system-wide events and privileged components from inside its own process.
 
-A kernel component changes that balance. Running in ring 0 lets it use documented Windows facilities that user-mode code cannot reach:
+A kernel component changes that balance. Running in ring 0, the processor’s most privileged level, lets it use documented Windows facilities that user-mode code cannot reach:
 
 process and image-load notifications, so it learns about every new process and every D L L, dynamic link library, or driver as it loads, instead of scanning for them afterward;
 
@@ -32,7 +32,7 @@ handle-operation callbacks, which run while another process opens a handle to th
 
 a view of loaded drivers and system state that user-mode code cannot quietly alter.
 
-The costs described above fall on players. Anti-cheat code in the kernel has the same authority as the rest of the kernel, so its bugs become bug checks on players’ machines, and a vulnerability in it becomes a vulnerability in every machine it is installed on. It asks players to trust a game company with ring-0 code. Kernel placement also creates another boundary to protect: which drivers may load and what authority they expose. Windows uses signing rules, vulnerable driver block policies, and memory integrity to reduce that risk.
+The costs described above fall on players. Anti-cheat code in the kernel has the same authority as the rest of the kernel, so its bugs become bug checks (blue-screen crashes) on players’ machines, and a vulnerability in it becomes a vulnerability in every machine it is installed on. It asks players to trust a game company with ring-0 code. Kernel placement also creates another boundary to protect: which drivers may load and what authority they expose. Windows uses signing rules, vulnerable driver block policies, and memory integrity to reduce that risk.
 
 Section: Boot trust and attestation answer narrower questions.
 

@@ -14,7 +14,7 @@ An integrity signal compares observed state with an expected reference. Hardware
 
 Section: Count a rare event before trusting a flag.
 
-The base rate is how common a condition is in the population being tested. Use a hypothetical population of 100,000 players. Assume one in 1,000 cheats. Then 100,000 divided by 1,000 equals 100 cheat, and 100,000 minus 100 equals 99,900 are honest.
+The base rate is how common a condition is in the population being tested. Use a hypothetical population of 100,000 players. Assume one in 1,000 cheats. Then 100,000 divided by 1,000 equals 100 are cheating, and 100,000 minus 100 equals 99,900 are honest.
 
 Now assume the detector catches 99 percent of cheaters and wrongly flags 1 percent of honest players. These are chosen teaching assumptions, not claims about a real anti-cheat product.
 
@@ -32,7 +32,7 @@ Section: Match the response to the evidence.
 
 A hard rule violation, such as an impossible purchase against server-owned inventory, can be prevented immediately. A weak behavioral flag can send a trace for review without publicly naming the player.
 
-Rechecking with another observation can help, but its errors may be correlated with the first check. Two models trained on the same mislabeled examples are not two independent witnesses. Measure the combined decision on real legitimate cases instead of multiplying error rates by assumption.
+Rechecking with another observation can help, but its errors may be correlated with the first check, meaning it tends to be wrong about the same players. Two models trained on the same mislabeled examples are not two independent witnesses. Measure the combined decision on real legitimate cases instead of multiplying error rates by assumption.
 
 Delaying enforcement can allow further validation and group related cases. It also leaves time for harm, so prevention and mitigation must continue. Human reviewers need the trace and its context, clear decision criteria, and a way to correct mistakes. A human verdict is not automatically error-free either.
 

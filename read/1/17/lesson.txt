@@ -48,7 +48,7 @@ In brief: Set with OR, clear with AND and an inverted mask, toggle with XOR. NOT
 
 Section: Explore an operation before stepping through it.
 
-The starting example isolates the alarm bit: 5 AND 4 gives 4. Change the byte, mask, or operation below. Use “Show me the result” whenever you want the endpoint, then step back to inspect the selected positions. Mask and count controls remain visible for comparison; each explanation states which inputs the operation uses.
+The starting example isolates the alarm bit: 5 AND 4 gives 4. Change the byte, mask, or operation below. Use “Show me the result” whenever you want the endpoint, then step back to inspect the selected positions. A control the chosen operation does not use stays visible, and each explanation states which inputs it does use.
 
 Section: Shifts move positions and discard bits.
 
@@ -82,7 +82,7 @@ Suppose an invented byte stores an item kind in its upper four bits and a quanti
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The mask selects; the shift moves selected positions to weights starting at one. These operations explain a packed value only after evidence establishes its field boundaries. “A byte equals 163” alone does not prove this format. Bit order within the number and byte order across several memory addresses are separate questions; Lesson 1.8 develops byte order.
+The mask keeps the low four bits. The shift drops them and moves the high four down to positions 0 to 3, so the field reads as an ordinary number. A field in the middle of a byte needs both. These operations explain a packed value only after evidence establishes its field boundaries. “A byte equals 163” alone does not prove this format. Bit order within the number and byte order across several memory addresses are separate questions; Lesson 1.8 develops byte order.
 
 When Lesson 2.3 introduces assembly, recognize the same ideas in and, or, xor, shl, and shr. Track the operand width and the result, then investigate any flags or branches that use it.
 

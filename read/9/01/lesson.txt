@@ -34,7 +34,7 @@ A file on disk is not what the game draws. An asset is any file the game loads, 
 
 The game asks for the asset by path, and the engine hands back a handle at once, a small ID like the entity IDs of Lesson 4.1. The data has not arrived yet.
 
-A background task (Lesson 4.1) reads the file and decodes it. A PNG’s compressed bytes become raw pixels. A 256 times 256 image that takes 40 KB on disk becomes 256 times 256 times 4 bytes (red, green, blue, and alpha) equals 262,144 bytes. A mipmap chain adds half-size copies, 128 times 128 down to 1 times 1, for distant surfaces, and the copies add about a third more: 262,144 times 4 divided by 3 approximately 349,525 bytes.
+A background task (Lesson 4.1) reads the file and decodes it. A PNG’s compressed bytes become raw pixels. A 256 times 256 image that takes 40 KB on disk becomes 256 times 256 times 4 bytes (red, green, blue, and alpha) equals 262,144 bytes. A mipmap chain adds half-size copies, 128 times 128 down to 1 times 1, for distant surfaces, and the copies add about a third more. Each copy holds a quarter of the pixels of the one before it, so the copies add 1/4 + 1/16 + 1/64 + … of the base size, which approaches 1/3. The total is 262,144 times 4 divided by 3 approximately 349,525 bytes.
 
 The pixels are uploaded to the graphics card’s memory. Only then is the asset ready. Until then the handle says “loading,” and the engine draws a stand-in or nothing.
 
@@ -42,25 +42,25 @@ The engine keeps a cache, so a second request for the same path gets the same ha
 
 There are a few variations. An embedded asset is compiled into the executable, so a small icon needs no file. A generated asset is built while the game runs, such as a texture drawn by code. A web asset is downloaded. A loading screen waits for every handle it asked for and moves on when the count of unfinished ones reaches 0.
 
-This explains two things you will meet. A replacement file is found by its path, so a mod must keep the name, the folder, and the format (Lesson 10.4). And memory holds the decoded pixels, not the PNG, so a scan of the process finds raw image data and never the file’s own bytes.
+This explains two things you will meet. A replacement file is found by its path, so a mod must keep the name, the folder, and the format (Lesson 11.5). And memory holds the decoded pixels, not the PNG, so a scan of the process finds raw image data and never the file’s own bytes.
 
 Section: How long an asset lives.
 
 Loading is the first half of an asset’s life. The rest depends on who still holds its handle.
 
-In Bevy and engines like it, a handle comes in two kinds. A strong handle keeps the asset alive, and the engine counts them. A weak handle names the asset without keeping it alive, so a lookup can use it without delaying the moment the asset is freed. When the count of strong handles reaches 0, the engine frees the decoded data, and the copy on the graphics card goes with it.
+In Bevy, a Rust game engine, and engines like it, a handle comes in two kinds. A strong handle keeps the asset alive, and the engine counts them. A weak handle names the asset without keeping it alive, so a lookup can use it without delaying the moment the asset is freed. When the count of strong handles reaches 0, the engine frees the decoded data, and the copy on the graphics card goes with it.
 
 ExampleA 256 times 256 bullet texture with 40 bullets
 
 The level’s loader holds one strong handle, and every bullet that draws the texture holds another.
 
-So a scan for the decoded pixels finds them only between the first request and the moment the last handle is dropped. After the level changes, the same address can hold something else, as entity addresses do (Lesson 4.1).
+So a scan for the decoded pixels finds them only between the end of decoding and the moment the last handle is dropped. After the level changes, the same address can hold something else, as entity addresses do (Lesson 4.1).
 
 One file can hold several assets. A 3D model file typically holds meshes, materials, textures, animations, and scenes, and the engine gives each part its own handle, named by the file’s path and a label, such as ship.glb#Mesh0. A model with 3 meshes, 2 materials, 1 texture, 2 animations, and 1 scene gives 3 + 2 + 1 + 2 + 1 equals 9 assets from one path, and the cache described above keeps one copy of each.
 
 Section: Events and reloading.
 
-The engine announces changes to assets. When an asset is added, modified, or removed, it sends an asset event, and a system can react to the event instead of checking. A system that builds a collision shape when its mesh finishes loading then runs once, on the event. Checking every frame for the 5 seconds the mesh takes to load would run it 5 times 60 equals 300 times to learn the same thing.
+The engine announces changes to assets. When an asset is added, modified, or removed, it sends an asset event, and a system can react to the event instead of checking. A system that builds a collision shape when its mesh finishes loading then runs once, on the event. Checking every frame for the 5 seconds the mesh takes to load would run it 5 times 60 equals 300 times (at 60 frames per second) to learn the same thing.
 
 A game under development usually also supports hot reloading. It watches its asset folder, and when a file’s modification time changes, it decodes the file again, replaces the data behind the same handle, and sends a “modified” event. Everything holding the handle shows the new version on its next draw, with no restart. A shipped game usually turns the watcher off and reads each file once, when the level loads. What a replaced file does depends on which of these the game does:
 
@@ -82,7 +82,7 @@ close the game.
 
 Filter by the target process and operations such as CreateFile, ReadFile, and WriteFile.
 
-For this experiment, create a disposable character and choose Save & Exit once. A write to avatar.txt near that action is a candidate; Lesson 10.2 confirms the path and the build= field before changing it.
+For this experiment, create a disposable character and choose Save & Exit once. A write to avatar.txt near that action is a candidate; Lesson 11.3 confirms the path and the build= field before changing it.
 
 Section: Copy before parsing.
 
@@ -90,7 +90,7 @@ The candidate file is evidence as well as game data. Never experiment on the onl
 
 Code example. The code’s comments explain: Preserve an existing backup rather than overwriting the way back.
 
-This helper takes the path of an existing file. With avatar.txt, it writes avatar.txt.gha-backup and returns success only if the copy succeeds. It uses the anyhow dependency for an error that includes the failed path; an existing backup is an error rather than a reason to overwrite it. Keep the original bytes and record a hash.
+This helper takes the path of an existing file. With avatar.txt, it writes avatar.txt.gha-backup and returns success only if the copy succeeds. It uses the anyhow dependency for an error that includes the failed path; an existing backup is an error rather than a reason to overwrite it. Keep the original bytes and record a hash (a short fingerprint of the bytes that changes if any byte changes).
 
 Section: Identify the kind of file.
 

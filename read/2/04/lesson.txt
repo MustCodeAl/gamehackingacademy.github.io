@@ -50,7 +50,7 @@ Cheat Engine
 
 Right-click the gold entry in the address list and choose Find out what writes to this address. Cheat Engine lists each instruction that writes it, with a count.
 
-A hardware memory breakpoint does not replace the game’s instruction bytes. The debugger programs special C P U debug registers with an address, access type, and width. When an instruction writes across that watched range, the C P U raises a debug exception and Windows reports it to the debugger.
+A hardware memory breakpoint does not replace the game’s instruction bytes. The debugger programs special C P U debug registers with an address, access type, and width. When an instruction writes into that watched range, the C P U raises a debug exception and Windows reports it to the debugger.
 
 The width matters. Gold is believed to be a four-byte value, so watch all four bytes. Watching one byte can still trigger, but it hides whether the game wrote the complete integer or only part of it.
 
@@ -62,7 +62,7 @@ Resume the game and recruit one unit. The debugger should pause close to an inst
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Do not copy the exact register or offset from this page. Read the instruction in your own debugger. A hardware data breakpoint can report an access after the instruction has run, so the highlighted next instruction may not be the one that wrote gold. Use the breakpoint’s access information and nearby disassembly to identify the triggering write, then confirm that its calculated destination is your gold address. Builds and runs can differ.
+Do not copy the exact register or offset from this page. Read the instruction in your own debugger. A hardware data breakpoint can report an access after the instruction has run. The highlighted instruction is often the one after the write, so check the line above it. Use the breakpoint’s access information and nearby disassembly to identify the triggering write, then confirm that its calculated destination is your gold address. Builds and runs can differ.
 
 Section: Ask the five assembly questions.
 
@@ -112,7 +112,7 @@ add hexadecimal offset hexadecimal 3 0;
 
 treat the four bytes at that final address as the destination;
 
-subtract the lower 32 bits of e a x from that destination;
+subtract the 32-bit value in e a x from that destination;
 
 store the result back to the same four bytes;
 

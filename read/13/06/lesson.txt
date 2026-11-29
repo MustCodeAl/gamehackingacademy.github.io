@@ -2,7 +2,7 @@ Object Layouts Across Game Updates
 
 The build manifest identifies which executable is present. It does not tell us whether an old player layout still describes that executable. That second question needs evidence from the running objects and the code that uses them.
 
-An old field offset can still point into mapped memory after an update, which makes a broken tool look plausible. To recover the layout, compare C++ object shape, vtables, container headers, pointer chains, and x86-64 field accesses against the fingerprint of the exact build. Independent clues matter more than one address that happens to return a reasonable number.
+An old field offset can still point into mapped memory after an update, which makes a broken tool look plausible. To recover the layout, collect several kinds of evidence from the exact build, identified by its fingerprint: C++ object shape, vtables, container headers, pointer chains, and x86-64 field accesses. Independent clues matter more than one address that happens to return a reasonable number.
 
 Section: An offset belongs to one exact build.
 
@@ -58,7 +58,7 @@ Generated metadata stores the confidence level beside each numeric offset, toget
 
 Section: The guard’s structure, byte by byte.
 
-A recovered layout is easier to judge after reading one whose source is known. Lesson 4.10 numbered a toy guard’s states for a C++ layout. Here is the whole structure. The guard’s Rust lab, npc_brain_lab.rs, cannot show one itself, because its Rust types use Rust’s default layout, which lets the compiler order fields however it likes. In C++, the fields of a plain structure sit in memory in the order they are declared:
+A recovered layout is easier to judge after reading one whose source is known. Lesson 4.10 numbered a toy guard’s states for a C++ layout. Here is the whole structure. The guard’s Rust lab, npc_brain_lab.rs, cannot show this layout itself, because its Rust types use Rust’s default layout, which lets the compiler order fields however it likes. In C++, the fields of a plain structure sit in memory in the order they are declared:
 
 Code example. The code’s comments explain: hexadecimal 1 5 to hexadecimal 1 7: padding
 
@@ -72,9 +72,9 @@ Narration: An id survives its target being destroyed in a way a raw pointer does
 
 Section: A state value that means nothing.
 
-A byte’s 8 bits give 2 to the power of 8 equals 256 different values, 0 to 255, but only 0 to 4 mean anything to the guard’s code. Write 9 into the state byte of a toy program that uses the lab’s five-state guard, and the result depends on how the compiler built the switch statement that picks a branch for each state. Compilers often turn a switch over small numbers into a table of jump targets, one code address per value. If the compiled code checks the range first, 9 goes to a default branch. If it indexes the table without a check, it reads whatever bytes lie past the table’s end as an address, jumps there, and usually crashes.
+A byte’s 8 bits give 2 to the power of 8 equals 256 different values, 0 to 255, but only 0 to 4 mean anything to the guard’s code. Write 9 into the state byte of a toy program that uses the lab’s five-state guard. The result depends on how the compiler built the switch statement that picks a branch for each state. Compilers often turn a switch over small numbers into a table of jump targets, one code address per value. If the compiled code checks the range first, 9 goes to a default branch. If it indexes the table without a check, it reads whatever bytes lie past the table’s end as an address, jumps there, and usually crashes.
 
-The guard’s state is an enum, a type whose values come from a fixed list of names. In the Rust lab, safe code cannot store 9 in a GuardState at all. Rust treats an enum holding a value outside its list as undefined behavior: the language promises nothing about what the program then does, so safe code is never allowed to create one. A tool that reads this byte from another process therefore decodes it as a plain integer first and accepts it only when it is one of the five known values, the kind of check that rejecting impossible layouts applies to every field.
+The guard’s state is an enum, a type whose values come from a fixed list of names. In the Rust lab, safe code cannot store 9 in a GuardState at all. Rust treats an enum holding a value outside its list as undefined behavior: the language promises nothing about what the program then does, so safe code is never allowed to create one. A tool that reads this byte from another process therefore decodes it as a plain integer first and accepts it only when it is one of the five known values. That is the kind of check that rejecting impossible layouts applies to every field.
 
 Section: Which claims about the guard a run settles.
 
@@ -164,6 +164,6 @@ Build fingerprint: stable data used to identify one exact binary version.
 
 An old offset is a hypothesis about a new build, not a migrated layout. Recover the new object’s fields from its access patterns and relationships, check its shape and identity, and keep the evidence beside each confidence score. That record shows which uncertainty remains when the build changes again.
 
-Build identity and a recovered layout tell us what a read would mean. They do not grant permission to perform it. The next lesson follows the access rights on the Windows handle that lets a tool reach another process.
+Build identity and a recovered layout tell us what a read would mean. They do not tell us which function produced a value, or when. The next lesson, 14.2, records the calls a running game makes, in a log that stays bounded.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/13/06/

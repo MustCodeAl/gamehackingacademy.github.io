@@ -2,7 +2,7 @@ Telemetry as Evidence of Game Behavior
 
 An invariant names what a game must keep true. To know whether a control actually enforced it, we need evidence of the input, decision, and effect in the same run. A useful trace follows that path without recording more state than the question requires.
 
-Suppose the game rejects an action just before a health value changes. Those two events are close in time, but proximity does not prove the rejection caused the change. Structured events, a monotonic clock, thread IDs, and a bounded queue let us reconstruct the state-machine path without confusing correlation with causation.
+Suppose the game rejects an action just before a health value changes. Those two events are close in time, but proximity does not prove the rejection caused the change. Structured events, correlation IDs, a monotonic clock (one that never jumps backward), and a bounded queue (one with a fixed size limit) let us reconstruct the state-machine path without mistaking events that merely occur near each other for cause and effect.
 
 Section: Telemetry should explain a decision path.
 
@@ -32,17 +32,19 @@ Read that stream the obvious way — pair each effect with the decision just bef
 
 Now pair by correlation ID instead. The effect at 43 belongs to action 7, and action 7 was denied. Something changed state after a refusal, which is the exact contradiction this lesson exists to catch, and the naive reading walked straight past it.
 
-Nothing was missing from the log. The evidence was complete, and ordering alone was still enough to reach the wrong conclusion, because two actions interleaved and the reader assumed they had not. This is why the join in a detection rule is written on the correlation ID rather than on adjacency.
+Nothing was missing from the log. The evidence was complete, and reading it by order alone still led to the wrong conclusion, because two actions interleaved and the reader assumed they had not. This is why a detection rule matches a decision to its effect (a join) on the correlation ID rather than on adjacency.
 
 Section: Give each event a stable schema.
 
-The diagram becomes two Rust types below. GameEvent stores the fields common to every observation; EventKind carries the data specific to a snapshot, decision, effect, or dropped-event report. A consumer can order events by sequence and join one request’s path by correlation_id.
+The diagram, a schema (the fixed list of fields every event carries), becomes two Rust types below. GameEvent stores the fields common to every observation; EventKind carries the data specific to a snapshot, decision, effect, or dropped-event report. A consumer can order events by sequence and join one request’s path by correlation_id.
 
 Alternative: A correlation ID tracks one parcel through several stations; a sequence number orders all recorded arrivals. They answer different questions in the same trace.
 
-Optional: practise the named operations and their inputs with a few whole-token blanks.
+Optional: fill in a few whole-token blanks to practise recalling the identity fields and payload types of an event.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
+
+ReasonCode is a fixed list of reason names, such as ValueOutOfRange and Allowed in the trace above, so reasons can be counted and compared across runs.
 
 Use a monotonic clock for duration and ordering inside one run. Wall-clock time is useful for humans but can jump. sequence detects missing or reordered events. A schema version allows the reader to reject fields it cannot interpret.
 

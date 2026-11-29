@@ -18,7 +18,7 @@ Systems never call one another. Each is a separate function the engine runs, and
 
 Where shared data lives
 
-In memory the three look different. The 42 positions are one run of 42 records, which a scan finds together. A resource is one record at one address, so a scan for the score finds a single candidate instead of forty. An event is an entry in a queue that the engine empties again within a frame or two.
+In memory the three look different. The 42 positions are one run of 42 records, which a scan finds together. A resource is one record at one address, so a scan for the score finds a single candidate, where a scan for a position can find 42. An event is an entry in a queue that the engine empties again within a frame or two.
 
 In brief: Systems share data in three ways: components belong to entities, a resource exists once for the world, and an event is a short-lived message.
 
@@ -26,13 +26,13 @@ Section: Resources: one value for the whole world.
 
 A resource is a value that exists once for the whole world, whatever entities there are: the clock, the score, the settings read at startup, the state of the keyboard. Because there is exactly one of each kind, a system asks for it by kind and needs no entity.
 
-The choice between a resource and an entity is about how the data is used. If every system should treat the value like any other character or object, an entity is the better home. A single-player game’s player can be either. Keeping the player as an entity lets the same health-and-damage system serve the player and the enemies, and a resource would not. A score, a clock, or the current level belongs to the game as a whole, so a resource fits.
+The choice between a resource and an entity is about how the data is used. If the same systems should handle the value as they handle any other character or object, an entity is the better home. A single-player game’s player can be either. Keeping the player as an entity lets the same health-and-damage system serve the player and the enemies, and a resource would not. A score, a clock, or the current level belongs to the game as a whole, so a resource fits.
 
 Section: Events: messages with a short life.
 
 An event says what changed rather than what is true now, the distinction Lesson 4.9 draws for an outside observer. Inside an engine it carries one fact from the systems that notice it to the systems that care. The collision system does not know that a score or a sound exists; it sends BrickHit and moves on. Any number of systems can read it, and a new system, such as a particle burst, can be added later without touching the collision code.
 
-Mechanically an event queue is a list. A sender appends to it. Each reader keeps its own count of how many entries it has read, so two readers each see every event once. The engine empties old entries after a short time. Bevy keeps each event for at least two frames, and other engines choose differently, so a system that does not run during that window never sees the event. A paused game is the usual case: the systems that read events stop, the events expire, and the reaction is lost for good.
+Mechanically an event queue is a list. A sender appends to it. Each reader keeps its own count of how many entries it has read, so two readers each see every event once. The engine empties old entries after a short time. Bevy, an open-source game engine written in Rust, keeps each event for at least two frames, and other engines choose differently, so a system that does not run during that window never sees the event. A paused game is the usual case: the systems that read events stop, the events expire, and the reaction is lost for good.
 
 Alternative: Think of a noticeboard where each notice comes down after two days. A student who is away on both days never reads it.
 
@@ -96,7 +96,7 @@ Every system belongs to a schedule, a named phase of the frame, and the engine r
 
 Two things about this list explain a great deal of what you will measure.
 
-First, the fixed steps from Lesson 4.1 are a loop inside the frame. A fixed step is a slice of game time, not of real time, so the number of steps a frame runs depends on how long the frame took. With a 60 Hz step, a step is 1000 divided by 60 equals 16.67 milliseconds. At 30 frames a second every frame runs 2 steps, at 60 exactly 1, and at 240 one frame in 4 runs a step.
+First, the fixed steps from Lesson 4.1 are a loop inside the frame. A fixed step is a slice of game time, not of real time, so the number of steps a frame runs depends on how long the frame took. With a 60 Hz step (60 steps a second), a step is 1000 divided by 60 equals 16.67 milliseconds. At 30 frames a second every frame runs 2 steps, at 60 exactly 1, and at 240 one frame in 4 runs a step.
 
 Predict first
 
@@ -108,7 +108,7 @@ Answer: None on most frames, one on some: 5 of every 12. 12 frames last 12 times
 
 The step rate is a setting of the game, so a value your tool watches can change once per step in one game and once per frame in another.
 
-Second, the engine’s own work is made of ordinary systems that live in these same phases. Updating the world position of every object from its parents, and deciding which objects are visible, run in the bookkeeping phase near the end of the frame. Anything that reads those results earlier in the frame sees yesterday’s answer, which Lesson 7.1 shows for positions.
+Second, the engine’s own work is made of ordinary systems that live in these same phases. Updating the world position of every object from its parents, and deciding which objects are visible, run in the bookkeeping phase near the end of the frame. Anything that reads those results earlier in the frame sees last frame’s answer, which Lesson 7.1 shows for positions.
 
 Section: Order and parallel work: when a system may run.
 
@@ -120,7 +120,7 @@ every system that was ordered before it has finished or been skipped;
 
 its run conditions, covered next, are true.
 
-The first condition is what prevents the lost update of Lesson 6.6: two systems never write, or read and write, the same data at the same time. A ready system starts on any free thread of the engine’s worker pool, so systems that touch different data run at the same time. When the order of two systems is not stated, the engine may run them either way round, and the order can even change from one frame to the next.
+The first condition is what prevents the lost update of Lesson 6.6: two systems never write, or read and write, the same data at the same time. A ready system starts on any free thread of the engine’s worker pool (a fixed set of threads), so systems that touch different data run at the same time. When the order of two systems is not stated, the engine may run them either way round, and the order can even change from one frame to the next.
 
 Alternative: Think of cooks in a kitchen: those at different counters work at once, but two who need the same pan must take turns.
 
@@ -138,7 +138,7 @@ enemy_ai reads a copy of last frame’s positions, so nothing it touches conflic
 
 The longest chain, 1 + 1 + 2 + 1 equals 5 milliseconds, sets the frame’s systems at 5 milliseconds. The price is that the A I sees positions one frame old.
 
-An unstated order costs correctness as well as time. If move_player happens to run before read_input, a key pressed during frame N is not applied until frame N + 1. At 60 frames a second that adds 16.67 milliseconds of delay, and at 30 frames a second it adds 33.33 milliseconds. The same mistake in the other direction, a reader running before the writer it depends on, is the one-frame lag of the events example.
+An unstated order costs correctness as well as time. If move_player happens to run before read_input, a key pressed during frame N is not applied until frame N + 1. At 60 frames a second that adds 16.67 milliseconds of delay, and at 30 frames a second it adds 33.33 milliseconds. This is the same mistake as in the events example, a reader running before the writer it depends on, and it costs one frame of lag.
 
 Section: Run conditions and states.
 

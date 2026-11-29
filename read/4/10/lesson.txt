@@ -14,7 +14,7 @@ The first two checks read offset, the arrow from the guard to the target: the ta
 
 Section: Distance.
 
-The arrow’s length is the distance from Lesson 4.4 with two coordinates, square root of (x² + y²). For (4, 3), that is square root of (4 to the power of 2 + 3 to the power of 2) equals square root of (16 + 9) equals square root of 25 equals 5, within VIEW_DISTANCE equals 10, so the first check passes. A player at (15, 0) is square root of (15 to the power of 2 + 0 to the power of 2) equals 15 away and fails it.
+The arrow’s length is the distance formula from Lesson 4.4, with only the two coordinates x and y: square root of (x² + y²). For (4, 3), that is square root of (4 to the power of 2 + 3 to the power of 2) equals square root of (16 + 9) equals square root of 25 equals 5, within VIEW_DISTANCE equals 10, so the first check passes. A player at (15, 0) is square root of (15 to the power of 2 + 0 to the power of 2) equals 15 away and fails it.
 
 Section: The view cone and the dot product.
 
@@ -30,7 +30,7 @@ For any other facing, take the two unit vectors a and b and look at the arrow fr
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The first two groups are the vectors’ lengths squared, 1 each, and the last bracket is the dot product, so (tip gap)² equals 1 + 1 minus 2 times (a dot b), which rearranges to a dot b equals 1 minus (tip gap)² divided by 2. Turning the guard swings both arrows together like one rigid shape, which leaves the gap between their tips unchanged, so the dot product cannot change either: what holds facing east holds for every facing. As a check, the arrow between the tips of (1, 0) and (0.8, 0.6) is (1 minus 0.8, 0 minus 0.6) equals (0.2, minus 0.6), so the tip gap squared is 0.04 + 0.36 equals 0.4, and 1 minus 0.4 divided by 2 equals 0.8, the same as 1 times 0.8 + 0 times 0.6.
+The first two groups are the vectors’ lengths squared, 1 each, and the last bracket is the dot product, so (tip gap)² equals 1 + 1 minus 2 times (a dot b), which rearranges to a dot b equals 1 minus (tip gap)² divided by 2. Rotating both arrows by the same angle swings them together like one rigid shape, which leaves the gap between their tips unchanged, so the dot product cannot change either: what holds facing east holds for every facing. As a check, the arrow between the tips of (1, 0) and (0.8, 0.6) is (1 minus 0.8, 0 minus 0.6) equals (0.2, minus 0.6), so the tip gap squared is 0.04 + 0.36 equals 0.4, and 1 minus 0.4 divided by 2 equals 0.8, the same as 1 times 0.8 + 0 times 0.6.
 
 Why does 0.5 mean 60 degrees? A triangle whose three sides are all 1 long has three equal angles, and a triangle’s angles add up to 180 degrees, so each is 180 divided by 3 equals 60 degrees. Two of its sides, starting from the same corner, are unit vectors 60 degrees apart whose tips are 1 apart, so their dot product, the cosine of 60 degrees, is 1 minus 1 to the power of 2 divided by 2 equals 0.5.
 
@@ -76,7 +76,7 @@ The switch points come straight from the formulas. Attack and cover score the sa
 
 Alternative: Think of a talent show: every option gets a score for the current situation and the judge picks the highest. Change a score weight or formula and the winner changes.
 
-The lab’s choose function keeps only scores above 0 before it picks the highest. With nobody in view, every option scores 0, so it returns None: nothing on this list is worth doing, and another system, such as the patrol, keeps control.
+The lab’s choose function keeps only scores above 0 before it picks the highest. With nobody in view and full health, every option scores 0, so it returns None: nothing on this list is worth doing, and another system, such as the patrol, keeps control.
 
 Additional detail: Optional reference: the demo's five situations.
 
@@ -84,7 +84,7 @@ The demo also varies the situation, all at a health of 0.3 except where it says 
 
 Once in cover, taking cover scores 0, so the next best option wins. With no potions, healing scores 0 too, and attacking is all that is left.
 
-Utility scoring has its own weak spot. Near a switch point, a tiny change in health can flip the choice back and forth every tick. Games damp this by adding a small bonus to whatever the N P C is already doing, so a rival option has to beat it clearly before the N P C switches. The trade against a state machine is that a state machine lists every transition by hand, so each new state needs arrows to and from the old ones, while utility scoring adds one scoring function per option but hides its behavior in numbers that need tables like the one above to tune.
+Utility scoring has its own weak spot. Near a switch point, a tiny change in health can flip the choice back and forth every tick. Games damp this by adding a small bonus to whatever the N P C is already doing, so a rival option has to beat it clearly before the N P C switches. The trade against a state machine goes both ways. A state machine lists every transition by hand, so each new state needs arrows to and from the old ones. Utility scoring adds one scoring function per option, but its behavior hides in numbers that need tables like the one above to tune.
 
 Section: Behavior trees, briefly.
 
@@ -96,7 +96,7 @@ Walk through one tick. At 30 health, the first sequence fails its health check, 
 
 Compare it with the guard’s state diagram. The four arrows into Flee, one from each other state, became one child, placed first, because a behavior tree re-checks its priorities from the top every tick. The tree keeps no memory between ticks by itself, though. Values such as seen_for and last_known live beside it, in a shared store that engines call a blackboard. Real games mix all three techniques: a behavior tree for priorities, small state machines inside some of its nodes, and utility scores to choose between similar actions.
 
-Stored as a C++ structure, the guard’s fields add up to 33 bytes: four 4-byte floats, a 4-byte health, the 1-byte state at offset hexadecimal 1 4, and three more 4-byte values. Each 4-byte field must start at a multiple of 4, so three padding bytes follow the state and the structure takes 36 bytes. A state byte outside 0 to 4, such as 9, can make a compiled switch that indexes its jump table without a range check jump to an unrelated address and crash. These fields, offsets, and padding are worked through in Lesson 14.1, where recovering object layouts is the subject.
+Stored as a C++ structure, the guard’s fields add up to 33 bytes: four 4-byte floats, a 4-byte health, the 1-byte state at offset hexadecimal 1 4, and three more 4-byte values (4 times 4 + 4 + 1 + 3 times 4 equals 16 + 4 + 1 + 12 equals 33). Each 4-byte field must start at a multiple of 4, so three padding bytes follow the state and the structure takes 33 + 3 equals 36 bytes. A state byte outside 0 to 4, such as 9, can make a compiled switch that indexes its jump table without a range check jump to an unrelated address and crash. These fields, offsets, and padding are worked through in Lesson 14.1, where recovering object layouts is the subject.
 
 The guard can now be read in three ways. Its sensing code tells us which facts it can observe, a state trace tells us which choice it made on each tick, and seen_for and last_known hold what it carried from one tick into the next. None of those alone proves why a particular guard moved. Together they let us check a claim such as “the wall broke line of sight, so Chase became Search” against both behavior and state. The rest of this chapter moves decisions like these into Lua scripts that a game loads and limits.
 

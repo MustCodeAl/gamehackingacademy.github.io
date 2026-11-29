@@ -12,7 +12,7 @@ Action — where and when should the verified view-angle update happen?
 
 Keep these layers separate. Most of the interesting work belongs in safe, testable code.
 
-Each arrow has to hold up its end of the deal, and the arrows before the maths are the ones that quietly break.
+Each step trusts the output of the step before it, and the steps before the maths, the snapshot and the validation, are the ones that quietly break.
 
 If the snapshot mixed two frames together, flawless trigonometry will aim confidently at where something used to be. If validation mistook a reused entity slot for a live one, the ranking step will happily pick a target that no longer exists. Neither failure looks like a maths error — the numbers are all beautifully computed — which is what makes them hard to find.
 
@@ -38,7 +38,7 @@ Write the convention beside the values, for example:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-This prevents “fixes” such as unexplained +90 or sign changes from leaking into generic math. Convert from the engine convention at one boundary, perform the calculation in one documented convention, then convert back.
+This prevents “fixes” such as unexplained +90 or sign changes from leaking into generic math. Convert from the engine convention at one boundary, perform the calculation in one documented convention, then convert back. The block above is only a format example: its convention (zero along +Y, clockwise) is not the one the atan2(delta_y, delta_x) formulas below assume (zero along +X, counter-clockwise), and that mismatch is what the one-boundary conversion absorbs.
 
 Section: Read player snapshots.
 
@@ -50,7 +50,7 @@ Find a verified player count or bounded list. Reject impossible counts before al
 
 Section: Exact AssaultCube 1.2.0.2 layout.
 
-In AssaultCube 1.2.0.2, the HUD can display a bot’s name when the crosshair selects it. Tracing that UI path and the code that walks player objects gives a way to check the entity-list globals. For this pinned build, the verified starting facts are:
+In AssaultCube 1.2.0.2, the HUD can display a bot’s name when the crosshair selects it. Tracing that UI path and the code that walks player objects gives a way to check the entity-list globals. For this exact build, the verified starting facts are:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -88,7 +88,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Takeaway: preserve the coordinate information first, then normalize equivalent directions before comparing them.
 
-Division loses which quadrant the target occupies and behaves badly when the divisor is zero. atan2(y, x) uses both signs and handles axis-aligned directions. hypot measures horizontal distance without choosing one axis. rem_euclid then folds equivalent angles into the range -180 degrees..180 degrees, so crossing the wrap point chooses a two-degree turn instead of a 358-degree turn.
+Division loses which quadrant the target occupies and behaves badly when the divisor is zero. atan2(y, x) uses both signs and handles axis-aligned directions. hypot measures horizontal distance without choosing one axis. rem_euclid then folds equivalent angles into the range -180 degrees..180 degrees, so crossing the wrap point chooses a two-degree turn instead of a 358-degree turn. From a current yaw of 359 degrees to a target yaw of 1 degrees, the plain difference is 1 minus 359 equals minus 358, but the formula computes 1 minus 359 + 180 equals minus 178, then rem_euclid(360) gives 182, then 182 minus 180 equals 2.
 
 Your target may need a yaw offset, inverted pitch, or different axes. Derive those adjustments from known directions.
 
@@ -152,7 +152,7 @@ Section: How animation moves a character.
 
 The next section aims at a character’s head, and a head is wherever the animation has put it this frame. An animation describes how some values change over time. The values can be a door’s angle, a button’s colour, the frame of a sprite, or the transforms of a whole skeleton.
 
-Keyframes and interpolation. An animation does not store a value for every frame. It stores values at a few moments, called keyframes, and the engine fills in the rest by interpolating between them (Lesson 4.4). A door keyed at 0 degrees at time 0.0 s and 90 degrees at 1.0 s is at 90 times 0.25 equals 22.5 degrees a quarter of a second in. Add easing and the same moment gives 90 times 0.4375 equals 39.375 degrees with the ease-out curve from Lesson 4.4. Turns are blended as quaternions (Lesson 7.1). A sprite animation is the same idea with whole frames, picked from a sprite sheet by the clock (Lesson 7.2).
+Keyframes and interpolation. An animation does not store a value for every frame. It stores values at a few moments, called keyframes, and the engine fills in the rest by interpolating between them (Lesson 4.3). A door keyed at 0 degrees at time 0.0 s and 90 degrees at 1.0 s is at 90 times 0.25 equals 22.5 degrees a quarter of a second in. Add easing and the same moment gives 90 times 0.4375 equals 39.375 degrees with the ease-out curve from Lesson 4.3. Turns are blended as quaternions (Lesson 7.1). A sprite animation is the same idea with whole frames, picked from a sprite sheet by the clock (Lesson 7.2).
 
 Skeletons and skinning. A 3D character is a mesh attached to a skeleton: a hierarchy of bones, each with a transform relative to its parent bone (Lesson 7.1), so turning the upper arm carries the forearm and hand. Every vertex lists up to four bones and a weight for each, and the weights add up to 1. Animation changes the bones’ transforms every frame, and the vertex shader moves each vertex by blending what its bones did. To see the blend, use only movement. A vertex starts at (0, 1, 0) with weight 0.75 on the upper arm and 0.25 on the forearm. In this pose the upper arm moves its points by (2, 0, 0) and the forearm by (6, 0, 0):
 
@@ -210,7 +210,7 @@ For the offline lab, first print the chosen ID and desired angles or draw a sepa
 
 Section: Write the working offline aimbot.
 
-The validated snapshots, angle calculations, and synthetic tests above are the core of this lesson. The pinned AssaultCube implementation below puts those calculations inside the D L L, dynamic link library, and hook boundary from Lesson 8.3. Keep the target check, worker lifetime, and verified-byte restoration procedure from that lesson around this game-specific code.
+The validated snapshots, angle calculations, and synthetic tests above are the core of this lesson. The exact-build AssaultCube implementation below puts those calculations inside the D L L, dynamic link library, boundary from Lesson 8.1 and the hook boundary from Lesson 8.3. Keep the target check, worker lifetime, and verified-byte restoration procedure from those lessons around this game-specific code.
 
 The in-process update resolves the list, chooses the nearest live entity, and writes the calculated angles:
 

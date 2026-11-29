@@ -1,6 +1,6 @@
 From Coordinates to Target Selection
 
-Coordinates give a position meaning, and subtracting two positions gives the direction and distance between them. Now we can use those ideas to choose an action in a moving game. The earlier Wyrmsun macro reacted to a discrete result: a unit was recruited or it was not. In Flare, an enemy keeps moving. A fixed instruction such as “hold right for one second” can be correct at the start and wrong a moment later. Position becomes an observation the bot must refresh before choosing its next action.
+Coordinates give a position meaning, and subtracting two positions gives the direction and distance between them. Now we can use those ideas to choose an action in a moving game. The earlier Wyrmsun macro reacted to a yes-or-no result: a unit was recruited or it was not. In Flare, an enemy keeps moving. A fixed instruction such as “hold right for one second” can be correct at the start and wrong a moment later. Position becomes an observation the bot must refresh before choosing its next action.
 
 Section: Begin with coordinates you can control.
 
@@ -8,7 +8,7 @@ Use Flare 1.12 in an offline test area. Stand at an easy location, move only lef
 
 Then hold the first coordinate steady and move only up and down. Two independent experiments help distinguish x from y.
 
-Validate each candidate at several positions. Teleporting a candidate a tiny distance in a disposable lab can confirm it, but restore the original value immediately.
+Validate each candidate at several positions. In a disposable lab, writing a slightly different value into a candidate should move the player a tiny distance, which confirms it; restore the original value immediately.
 
 Section: Find related objects.
 
@@ -24,7 +24,7 @@ Do not assume every object shares the same layout. Confirm offsets separately.
 
 Section: Copy memory into snapshots.
 
-Copy each confirmed position into a small Vec2 value, then group the player, enemies, and cursor in one WorldSnapshot. This is the input to decision logic: the bot works from local values captured together and does not keep a remote pointer alive while it chooses what to do.
+Copy each confirmed position into a small Vec2 value, then group the player, enemies, and cursor in one WorldSnapshot. This is the input to decision logic: the bot works from local values captured together and does not hold on to a pointer into the game’s memory while it chooses what to do.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -46,7 +46,7 @@ Reject impossible floats:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-NaN and infinity can poison comparisons, so is_finite matters.
+NaN (“not a number”) and infinity can break distance comparisons, so is_finite matters.
 
 Range checks prove only that a coordinate is plausible, not that it belongs to the intended object. Combine them with identity, active/alive flags, expected movement continuity, and repeated reads.
 
@@ -54,7 +54,7 @@ Narration: A stale pointer can still give a number that looks fine. Range checks
 
 Section: Choose a target.
 
-Given a player at (0, 0) and enemies at (3, 4) and (1, 0), the nearest valid target is (1, 0). The function below first discards implausible coordinates, then compares distance for the survivors. An empty or entirely invalid enemy list returns None rather than inventing a target.
+Given a player at (0, 0) and enemies at (3, 4) and (1, 0), the nearest valid target is (1, 0): it is 1 away, while (3, 4) is square root of (3 to the power of 2 + 4 to the power of 2) equals square root of 25 equals 5 away. The function below first discards implausible coordinates, then compares distance for the survivors. An empty or entirely invalid enemy list returns None rather than inventing a target.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -64,7 +64,7 @@ Alternative: Picture drawing a circle around the player and growing it until it 
 
 Section: Separate decision from action.
 
-decide turns a snapshot into an intent, never an input event. An invalid player position means Stop; no valid enemy means Wait; otherwise the nearest enemy becomes MoveTo(position). The platform-specific action layer can later decide how to carry out that intent.
+decide turns a snapshot into an intent (what the bot wants to do), never an input event (a click or key press). An invalid player position means Stop; no valid enemy means Wait; otherwise the nearest enemy becomes MoveTo(position). The platform-specific action layer can later decide how to carry out that intent.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -96,13 +96,13 @@ The most valuable bot code—geometry, state, timing, and failure handling—doe
 
 Section: Wire it to Flare 1.12 after the D L L, dynamic link library, lessons.
 
-The snapshot, target selection, and tests above require no injected library. The following pinned Flare implementation uses the verified detour and D L L lifecycle developed in Lesson 8.3. Read it now as a worked mapping from three observed positions to an action, then run it after that boundary has been taught.
+The snapshot, target selection, and tests above require no injected library. The following pinned Flare implementation uses the verified detour and D L L lifecycle developed in Lesson 8.3 (with the D L L basics in Lessons 9.1 and 9.3). Read it now as a worked mapping from three observed positions to an action, then run it after those lessons.
 
 This is the original course’s farming bot: it walks toward a nearby enemy and attacks while a key is held.
 
-The original 32-bit lab identified three calls. Their absolute addresses came from a run where flare.exe loaded at this value; use module-relative offsets in the injected D L L because the base can move.
+The original 32-bit lab identified three calls. Their absolute addresses came from a run where flare.exe loaded at this value; use module-relative offsets in the injected D L L because the base can move. Each hook offset is the observed call minus that base, for example this value - this value equals this value for the mouse call.
 
-At those sites, the useful fields are:
+At those sites, the useful fields are below (square brackets mean “the value in memory at this address”):
 
 mouse X/Y: [e b p + hexadecimal 6 6 4] and [e b p + hexadecimal 6 6 8];
 
@@ -110,7 +110,7 @@ player X/Y: [e c x + hexadecimal 2 4 0] and [e c x + hexadecimal 2 4 4];
 
 current entity X/Y: [e b x - 4] and [e b x].
 
-Store the captured addresses as atomics or copy the values into an owned snapshot. Do not let the worker hold a pointer while a hook is changing it. The historical action loop used screen positions 490/560 for left/right and 270/330 for up/down, then sent a left-button input while the M key was held:
+Store the captured addresses as atomics (values that two threads can read and write safely) or copy the values into an owned snapshot. Do not let the worker (the thread that sends input) hold a pointer while a hook is changing it. The historical action loop used screen positions 490/560 for left/right and 270/330 for up/down, then sent a left-button input while the M key was held:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

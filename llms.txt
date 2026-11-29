@@ -395,7 +395,7 @@ assert_eq!(function_address, 0x0000_7ff6_2001_42a0);
 
 ### 11. NPC Policy, Lua, and Script Execution
 
-- [11.1 — How an NPC Sees, Chooses, and Remembers](https://mustcodeal.github.io/rust-game-hacking-book/pages/4/10/): Work through the arithmetic inside Lesson 4.12's toy guard: the distance and dot product behind its view cone, stepped line-of-sight checks, utility scores and their switch points, and behavior trees. Estimated reading time: 22 minutes.
+- [11.1 — How an NPC Sees, Chooses, and Remembers](https://mustcodeal.github.io/rust-game-hacking-book/pages/4/10/): Work through the arithmetic inside Lesson 4.10's toy guard: the distance and dot product behind its view cone, stepped line-of-sight checks, utility scores and their switch points, and behavior trees. Estimated reading time: 22 minutes.
 - [11.2 — Why Games Use Lua](https://mustcodeal.github.io/rust-game-hacking-book/pages/12/01/): See why a game hosts Lua, run a small observer script, and learn the values and host boundary that later lessons build on. Estimated reading time: 20 minutes.
 - [11.3 — Lua Tables, Functions, and Metatables](https://mustcodeal.github.io/rust-game-hacking-book/pages/12/02/): Lua's flexible tables and first-class functions express records, sequences, callbacks, methods, and lookup behavior. Estimated reading time: 30 minutes.
 - [11.4 — The Host–Script Boundary](https://mustcodeal.github.io/rust-game-hacking-book/pages/12/03/): An embedded Lua VM can act only through the host functions and libraries the game exposes; typed contracts and error context keep that boundary clear. Estimated reading time: 35 minutes.

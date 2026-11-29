@@ -2,21 +2,21 @@ D L L, dynamic link library, Loading Across Process Boundaries
 
 Section: Keep target identity explicit.
 
-Lesson 8.1 built a D L L with a tiny DllMain and an explicit gha_start, but that file is still on disk. To run it inside the course game, the injector must ask the target process to load the exact D L L, wait for loading to finish, and only then call its start function. Every temporary handle and allocation needs an owner along the way.
+Lesson 9.1 built a D L L with a tiny DllMain and an explicit gha_start, but that file is still on disk. To run it inside the course game, the injector must ask the target process to load the exact D L L, wait for loading to finish, and only then call its start function. Every temporary handle and allocation needs an owner along the way.
 
 This injector accepts only the exact target builds used in the book. Put the allowlist in code so a mistyped command cannot select an unrelated process.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-This chapter covers the classic Windows loader sequence. Protected-process work and anti-cheat bypasses are separate subjects and are outside this tool’s contract.
+This lesson covers the classic Windows loader sequence. Protected-process work and anti-cheat bypasses are separate subjects and are outside this tool’s contract.
 
-It is worth knowing that this is one route among several, so you do not mistake it for the only one. The approaches differ along three axes: who allocates the memory in the target, what causes the target to start executing it, and — the important one — whether the Windows loader is involved at all.
+Asking the target to call LoadLibraryW is one route among several. The routes differ in three ways: who allocates the memory in the target, what makes the target start executing it, and whether the Windows loader is involved at all.
 
-This route uses the loader. You hand the target a path and ask it to run LoadLibraryW, and the loader then maps the sections, applies relocations, resolves imports, prepares thread-local storage, runs DllMain, and adds the module to the process’s module list.
+This route uses the loader. You hand the target a path and ask it to run LoadLibraryW. The loader then maps the sections, applies relocations, resolves imports, prepares thread-local storage (TLS, per-thread variables), runs DllMain, and adds the module to the process’s module list.
 
 That last step is easy to overlook and is precisely why this book takes this route. Because the loader registers the module, your D L L appears in the inventory that Lesson 12.1 builds, GetModuleHandle can find it, and unloading runs through the same bookkeeping in reverse. Every step is observable and reversible.
 
-Routes that avoid the loader have to do the loader’s job themselves — walking the relocation table, resolving each import by hand, and handling TLS — which is where the P E, portable executable, structure from Lesson 5.1 stops being background reading. They exist mainly so that a module does not appear in that list, which is a goal about avoiding detection rather than about understanding the program, and it is not what this book is for.
+Routes that avoid the loader have to do the loader’s job themselves: walking the relocation table, resolving each import by hand, and handling TLS. That work needs the P E, portable executable, structure from Lesson 5.1. They exist mainly so that a module does not appear in that list. That goal is about avoiding detection, not about understanding the program, so this book does not teach it.
 
 Section: The classic loader sequence.
 
@@ -38,7 +38,7 @@ Model the allocation so cleanup is not optional:
 
 RemoteAllocation ties remote-memory release to one Rust owner’s lifetime. It stores the process handle and remote address, then its Drop method releases the address whether the caller finishes normally or returns early with an error.
 
-Alternative: Treat a remote allocation as borrowed workspace with a named custodian, responsible for returning it on every exit path.
+Alternative: Treat a remote allocation as memory borrowed from the game: one named owner in the injector must give it back on every exit path.
 
 Code example. The code’s comments explain: SAFETY: this allocation belongs to this process and is released once.
 
@@ -50,15 +50,15 @@ Process::write_exact checks the returned byte count from WriteProcessMemory. Rem
 
 Section: Verify every boundary.
 
-The high-level loader has several checked steps. One address-sharing assumption in this course version is called out immediately after the code:
+The high-level loader has several checked steps. One assumption, that an address valid in the injector is also valid in the game, is explained right after the code:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
 Two things about that sequence deserve an explanation, because both look wrong the first time you read them.
 
-Why does the sample pass a locally resolved LoadLibraryW address to the game? GetProcAddress returns an address in the injector’s process. DLLs often map at the same base in both processes, which makes this common course shortcut work, but that is an assumption to check, not a Windows guarantee. Microsoft documents that a D L L can load at a different base when its preferred one is unavailable, and CreateRemoteThread can even succeed with an invalid start address before the new thread faults. For a reusable injector, find the target process’s actual system-D L L base, resolve or verify the export at that base, and refuse to start the thread if the address is not established. The buildable course injector currently relies on the shared-base assumption in this exact lab. Never apply its locally obtained address to arbitrary game DLLs. See D L L memory protection and CreateRemoteThread.
+Why does the sample pass a locally resolved LoadLibraryW address to the game? GetProcAddress returns an address in the injector’s process. System DLLs such as kernel32.dll often load at the same base address in both processes, which makes this common course shortcut work, but that is an assumption to check, not a Windows guarantee. Microsoft documents that a D L L can load at a different base when its preferred one is unavailable, and CreateRemoteThread can even succeed with an invalid start address before the new thread faults. For a reusable injector, find the target process’s actual system-D L L base, resolve or verify the export at that base, and refuse to start the thread if the address is not established. The buildable course injector currently relies on the shared-base assumption in this exact lab. Never apply its locally obtained address to arbitrary game DLLs. See D L L memory protection and CreateRemoteThread.
 
-Why can LoadLibraryW be used as a thread start routine in this 32-bit lab? Both use the Windows system calling convention and take one pointer argument. Here the HMODULE result fits in the thread’s 32-bit DWORD exit code. The remote allocation holding the wide path is the argument. The code requires a nonzero exit code before calculating the D L L-relative gha_start address. This return-value shortcut does not carry over unchanged to a 64-bit injector.
+Why can LoadLibraryW be used as a thread start routine in this 32-bit lab? A thread start routine and LoadLibraryW both use the Windows system calling convention and take one pointer argument. Here the HMODULE result fits in the thread’s 32-bit DWORD exit code. The remote allocation holding the wide path is the argument. The code requires a nonzero exit code before calculating the D L L-relative gha_start address. This return-value shortcut does not carry over unchanged to a 64-bit injector.
 
 The seven arguments of that CreateRemoteThread call, with the value this lab passes for each:
 

@@ -2,15 +2,15 @@ D L L, dynamic link library, Loading and the Loader Lock
 
 Section: Loading a D L L is a coordinated operation.
 
-When Windows loads a D L L, it does more than copy bytes. The loader maps P E, portable executable, sections, applies relocations when needed, resolves imports, prepares thread-local storage, updates module bookkeeping, and calls initialization entry points.
+When Windows loads a D L L, it does more than copy bytes. The loader maps P E, portable executable, sections, applies relocations when needed (rewrites stored addresses if the D L L could not load at its preferred address), resolves imports, prepares thread-local storage (per-thread variable slots), updates module bookkeeping, and calls initialization entry points.
 
-Other threads must not observe a half-initialized module. Windows serializes important parts of loading with a process-wide synchronization mechanism commonly called the loader lock.
+Other threads must not observe a half-initialized module. Windows lets only one thread at a time run important parts of loading, using a process-wide lock commonly called the loader lock.
 
-That creates a special rule: Windows calls DllMain while the loader lock is held.
+One consequence matters for the rest of this lesson: Windows calls DllMain while the loader lock is held, so everything in DllMain runs inside that lock.
 
 Section: Initialization is a dependency-order problem.
 
-Each initialization step depends on other services already being ready. Import resolution depends on module loading; logging may depend on files, locks, or other DLLs; a hook may depend on the target module and worker state. DllMain runs inside the mechanism that is still satisfying some of those dependencies.
+Each initialization step depends on other services already being ready. Import resolution depends on module loading; logging may depend on files, locks, or other DLLs; a hook may depend on the target module and worker state. DllMain runs while the loader is still busy loading modules, so some of those services may not be ready yet.
 
 Alternative: Initialization is a dependency ladder: logging, workers, and hooks belong on steps whose supporting services are already ready.
 
@@ -18,7 +18,7 @@ Draw the order before writing startup code:
 
 The arrows are dependency claims: a step may begin only after the step above it has completed.
 
-Shutdown should reverse ownership, not merely reverse the list of function calls:
+Shutdown runs the same dependencies backwards: stop new work first, release what that work used last, and allow unload only when nothing is left running:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -42,7 +42,7 @@ Section: Why ordinary-looking work can deadlock.
 
 Imagine two locks:
 
-Neither thread can continue. The dangerous second lock may be hidden inside a function that loads a D L L, initializes COM, sends a blocking cross-thread message, starts complex runtime work, or waits for another thread.
+Neither thread can continue. The dangerous second lock may be hidden inside a function that loads a D L L, initializes COM (Windows’ component object system), sends a blocking cross-thread message, starts complex runtime work, or waits for another thread.
 
 The version that catches most game tools is subtler, because you never write the second lock yourself:
 
@@ -102,9 +102,9 @@ Section: Why creating a thread in DllMain is still the wrong design here.
 
 You may see examples that call CreateThread directly from DLL_PROCESS_ATTACH. The new thread cannot safely finish D L L-dependent initialization until loader notifications are complete. Waiting for it inside DllMain can deadlock, and returning immediately creates a fragile ordering problem.
 
-The explicit gha_start contract is easier to reason about and test:
+The explicit gha_start contract is easier to reason about and test.
 
-The original loader callback starts a worker and installs hooks during DLL_PROCESS_ATTACH. That puts initialization under the loader lock, where a worker that needs D L L loading can deadlock.
+Consider a loader callback that starts a worker and installs hooks during DLL_PROCESS_ATTACH. That puts initialization under the loader lock, where a worker that needs D L L loading can deadlock.
 
 Before: start work during the loader callback
 

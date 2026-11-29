@@ -12,15 +12,15 @@ can be shown as:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The byte B8 selects one form of mov. The next four bytes hold 25 as a little-endian 32-bit number. The readable instruction and the bytes describe the same C P U action at different levels.
+The byte B8 selects one form of mov. The next four bytes hold 25 as a little-endian 32-bit number: the least significant byte comes first, so 19 00 00 00 means this value, which is 25 in decimal. The readable instruction and the bytes describe the same C P U action at different levels.
 
 🔍 Reading tip: each instruction changes only a few things, usually one register or one memory location, and sometimes the flags. Taken one instruction at a time, a function becomes ordinary bookkeeping.
 
 An assembler travels from assembly text to machine code. A disassembler travels from machine code to assembly text. A debugger includes a disassembler and also shows the live register and memory values while the instructions execute.
 
-Assembly preserves machine effects, not the author’s original explanation. A release build usually does not retain friendly variable names, comments, source loops, or the exact class boundaries that produced it. Optimization may inline two functions into one, remove a variable completely, or replace multiplication with a different but equivalent instruction sequence.
+Assembly preserves machine effects, not the author’s original explanation. A release build usually does not retain friendly variable names, comments, source loops, or the exact class boundaries that produced it. Optimization may paste a small function’s body into its caller, remove a variable completely, or replace multiplication with a different but equivalent instruction sequence.
 
-Therefore, disassembly shows what the machine does; it is not recovered source code. A decompiler can suggest source-like structure, but you still verify its types, signs, widths, branches, and calling convention against the actual instructions.
+Therefore, disassembly shows what the machine does; it is not recovered source code. A decompiler can suggest source-like structure, but you still verify its types, signs, widths, branches, and calling convention (the rules for passing arguments, explained below) against the actual instructions.
 
 Section: Assembly depends on the C P U architecture.
 
@@ -102,7 +102,7 @@ a bit mask where every switch is on.
 
 Source-level types give those bits a declared meaning. In disassembly, only the instruction that uses the bits, and the code around it, tells you which meaning applies.
 
-You do not need to memorize the whole x86 instruction set. Start with a handful of verbs, but always connect each verb to the C P U, registers, memory, and control flow described above.
+You do not need to memorize the whole x86 instruction set. Start with a handful of common instructions, and for each one ask which registers, memory, flags, or next-instruction address it reads and changes.
 
 Section: The debugger changes the view, not the bytes.
 
@@ -154,11 +154,11 @@ The source-level equivalent is easier to read:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Starting at 25, those four operations leave value at 32: add 10, subtract 3, add 1, subtract 1. The assembly operations would do the same arithmetic if e a x started at 25. The debugger lets us check the actual register value before and after each instruction instead of assuming that starting point.
+Starting at 25, those four operations leave value at 32: 25 + 10 equals 35, then 35 - 3 equals 32, 32 + 1 equals 33, and 33 - 1 equals 32. The assembly operations would do the same arithmetic if e a x started at 25. The debugger lets us check the actual register value before and after each instruction instead of assuming that starting point.
 
 Section: Comparing and branching.
 
-cmp performs a comparison and updates flags. A jump reads those flags:
+cmp performs a comparison and updates the flags, one-bit results such as “the result was zero” that the C P U remembers (the flags section below lists them). A jump reads those flags:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -172,7 +172,7 @@ That choice decides which branch actually runs. Imagine a price of this value ar
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Identical bits, identical cmp, opposite outcomes. When you are reading a check that guards something valuable, the signedness of the jump is not a footnote — it is very often the entire bug.
+Identical bits, identical cmp, opposite outcomes. When you are reading a check that guards something valuable, the signedness of the jump is not a footnote: it can be the entire bug.
 
 The type makes that choice visible:
 
@@ -210,17 +210,17 @@ call target is roughly:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-ret roughly pops that saved address into e i p. If a hook adds an unmatched push, ret may treat some unrelated value as an address and jump into nonsense.
+ret roughly pops that saved address into e i p. If a hook (extra code we insert into a function) adds an unmatched push, ret may treat some unrelated value as an address and jump into nonsense.
 
 Follow the call calculate_damage above through its return. The saved address belongs to the caller’s next instruction; it is separate from the address of calculate_damage:
 
 Section: A nested call returns to its immediate caller.
 
-An ordinary near ret does not search for “the main program.” It takes the return address currently on top of the stack. If main calls add_bonus, and add_bonus calls add_one, the first return goes to add_bonus; its return goes to main. The last-in, first-out order keeps these two continuations separate.
+An ordinary near ret does not search for “the main program.” It takes the return address currently on top of the stack. If main calls add_bonus, and add_bonus calls add_one, the first return goes to add_bonus; its return goes to main. The last-in, first-out order keeps these two return points separate.
 
 The labels below stand for addresses in a simplified 32-bit x86 example. Each near call saves one four-byte return address; each plain ret removes one. There are no stack arguments or saved local registers in this model. Change the starting score and watch the two slots as well as e s p.
 
-The returned-to instruction is the one after the matching call, not the instruction that made the call. Also, popping a slot moves the stack pointer; it does not clear the old bytes. Those bytes alone are no longer evidence that the return address is still part of the active stack.
+The returned-to instruction is the one after the matching call, not the instruction that made the call. Also, popping a slot moves the stack pointer; it does not clear the old bytes. Those leftover bytes do not show that the call is still active.
 
 In brief: Nested returns unwind one call at a time. ret uses the top return address; releasing a stack slot does not erase its bytes.
 
@@ -238,7 +238,7 @@ Who removes stack arguments?
 
 Where is the return value placed?
 
-The course’s 32-bit games commonly expose cdecl, stdcall, and thiscall boundaries. The three differ mainly in who removes the arguments from the stack after the call. cdecl leaves that job to the caller, which is also what lets a cdecl function such as printf accept a varying number of arguments—only the caller knows how many it pushed. stdcall makes the callee remove its own arguments before returning. In a typical 32-bit thiscall, e c x carries the object pointer—the value an object method treats as self or this—while other arguments use the stack, and the callee cleans up like stdcall.
+The course’s 32-bit games commonly expose cdecl, stdcall, and thiscall boundaries. The three differ mainly in who removes the arguments from the stack after the call. cdecl leaves that job to the caller. That is also what lets a cdecl function such as printf accept a varying number of arguments: only the caller knows how many it pushed. stdcall makes the callee remove its own arguments before returning. In a typical 32-bit thiscall, e c x carries the object pointer (the value an object method treats as self or this). Other arguments use the stack, and the callee cleans up like stdcall.
 
 Do not identify a calling convention from one register alone. Inspect how the caller prepares arguments and how the callee returns. A wrong convention can leave e s p incorrect even when the function address is right.
 
@@ -256,19 +256,19 @@ This pattern appears constantly:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Read it as: “Start at the address in r c x, move forward hexadecimal 3 0 bytes, then read a 32-bit value.” If r c x points to a player object, offset hexadecimal 3 0 might be a field such as health.
+Read it as: “Start at the address in r c x, move forward hexadecimal 3 0 bytes, then read a 32-bit value.” Debuggers print the offset in hexadecimal, so the 30 in the instruction means hexadecimal 3 0, which is 48 bytes. If r c x points to a player object, offset hexadecimal 3 0 might be a field such as health.
 
 A typed struct expresses the idea by name:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-#[repr(C)] asks the compiler for a predictable C-compatible field layout. We only rely on a layout after confirming its offsets; guessing a struct from one screenshot is not enough.
+#[repr(C)] asks the compiler for a predictable C-compatible field layout. We only rely on a layout after confirming its offsets; guessing a struct from one screenshot is not enough. In this struct, id and team take 4 bytes each, so health sits at offset 4 + 4 equals 8. The hexadecimal 3 0 above would belong to a bigger struct with more fields before the one we want.
 
 lea (“load effective address”) is the one common instruction where brackets do not mean a memory access:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-lea r a x, [r c x+r d x*4] stores the address r c x + r d x*4 itself and reads nothing; mov e a x, [r c x+r d x*4] reads the four-byte value stored there into the four-byte e a x (the eight-byte r a x would take the next element too). A *4 scale usually steps through an array of four-byte elements, so with r d x equals 2 the address is r c x+8. Compilers also use lea for plain arithmetic, so not every result is a pointer. Lesson 5.4 traces lea beside mov with addresses you can change.
+lea r a x, [r c x+r d x*4] stores the address r c x + r d x*4 itself and reads nothing; mov e a x, [r c x+r d x*4] reads the four-byte value stored there into the four-byte e a x (a read into the eight-byte r a x would take the next element too). A *4 scale usually steps through an array of four-byte elements, so with r d x equals 2 the address is r c x+8. Compilers also use lea for plain arithmetic, so not every result is a pointer. Lesson 5.4 traces lea beside mov with addresses you can change.
 
 Alternative: Think of lea as asking a map for a house’s street address, while mov with brackets walks inside and reads what is there.
 
@@ -320,7 +320,7 @@ Why does ret have a number after it? ret 4 returns and discards four bytes of ar
 
 Trace it with gold equals 100 and price equals 25:
 
-Now trace gold equals 20. The jb branch skips the subtraction and returns zero. That is assembly comprehension: follow state changes and rebuild the higher-level decision.
+Now trace gold equals 20. The jb branch skips the subtraction and returns zero. Following the state changes this way rebuilds the source-level rule: spend the price only when gold is at least the price.
 
 Section: What the debugger is showing.
 

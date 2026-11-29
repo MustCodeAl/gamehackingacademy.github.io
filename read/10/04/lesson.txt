@@ -1,6 +1,6 @@
 Handle Ownership and Lifetimes
 
-The Rust primer extension explains one owner’s cleanup duty and fallible completion with a small local example before those ideas are applied here.
+Lesson 3.9 explains one owner’s cleanup duty and fallible completion with a small local example before those ideas are applied here.
 
 Section: A handle is not a pointer.
 
@@ -72,9 +72,9 @@ Code example. The code’s comments explain: SAFETY: GetCurrentProcess returns t
 
 The iterator returns Result<OwnedHandle> for every event. collect::<Result<Vec<_>, _>>() stops on the first failure. Any handles already collected live in the partially built vector, so they are dropped while the error returns.
 
-That is the important improvement over manual cleanup:
+That is the important improvement over manual cleanup. Compare it with the version it replaces.
 
-The original helper creates events and stores raw HANDLE values. If a later creation fails? returns before the earlier handles are closed; dropping a vector of raw handles does not call CloseHandle. Even success makes cleanup the caller’s job.
+The “Before” version below creates events and stores raw HANDLE values. If a later creation fails? returns before the earlier handles are closed; dropping a vector of raw handles does not call CloseHandle. Even success makes cleanup the caller’s job.
 
 Before: accumulate raw event handles
 

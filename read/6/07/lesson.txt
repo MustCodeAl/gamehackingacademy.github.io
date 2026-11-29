@@ -82,7 +82,7 @@ Section: Why is this unsafe code contained?.
 
 MapViewOfFile returns a raw pointer. The compiler cannot prove how many bytes it covers, whether the view is writable, or when Windows unmaps it. MappedView establishes those facts once, then ordinary methods return bounded slices.
 
-The writer receives &mut [u8]; the reader receives &[u8]. That is semantic highlighting at the type-system level: mutability shows which side is allowed to change data.
+The writer receives &mut [u8]; the reader receives &[u8]. The types record which side may change the bytes: &mut allows writing and & allows only reading.
 
 Section: Run two copies.
 
@@ -100,7 +100,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Return to window one and press Enter. The mapping object disappears after the last handle closes, so another reader should then receive a clear “open the writer first” error.
 
-Narration: Both the reader and writer must take the same mutex; signalling an event does not exclude a partial read.
+Narration: Both the reader and writer must take the same mutex (a lock that only one program can hold at a time); signalling an event does not exclude a partial read.
 
 Section: Where shared memory fits.
 
@@ -112,6 +112,6 @@ The buildable source is shared_memory_lab.rs.
 
 References: sharing files and memory, creating named shared memory, CreateFileMappingW, and MapViewOfFile.
 
-Lesson 9.9 uses a named pipe when the producer and consumer would rather exchange one request and one reply than coordinate reads of a shared region.
+Lesson 10.10 uses a named pipe when the producer and consumer would rather exchange one request and one reply than coordinate reads of a shared region.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/6/07/

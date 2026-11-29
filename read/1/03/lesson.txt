@@ -1,6 +1,6 @@
 Game Fundamentals
 
-Lesson 1.2 followed a game action through the C P U, central processing unit, and a simple loop. To understand why a displayed number changes, we need a model of the game around it: what the player does, which check or calculation runs, what the game remembers, and what it shows. The byte-level memory model comes just before our first scan in Lesson 1.9.
+Lesson 1.2 followed a game action through the C P U, central processing unit, and a simple loop. To understand why a displayed number changes, we need a model of the game around it: what the player does, which check or calculation runs, what the game remembers, and what it shows. The byte-level memory model comes in Lesson 1.8, just before our first scan in Lesson 1.9.
 
 Our small game has players, coins, and a shop. Call one player Ada. We will follow her purchases and movement, then ask what the game must keep while she plays and what it must save when she leaves. The examples describe chosen checks and updates for this game; another game can model the same activity differently.
 
@@ -32,9 +32,9 @@ The game can assign Ada an identifier, such as player ID 17. The ID answers “w
 
 An entity can also need several kinds of information. Ada has health, money, a position, and a picture the game can draw. Games often group related information into components, each describing one responsibility:
 
-A component here means a part of the game’s model, not necessarily one particular programming technique. One game might put all these fields in a single player record; another might keep separate component records associated with player ID 17. Both can implement the same gameplay. We need this distinction because the information visible on one character need not occupy one uninterrupted block of memory.
+A component here means a part of the game’s model, not necessarily one particular programming technique. One game might put all these fields in a single player record; another might keep separate component records associated with player ID 17. Both can implement the same gameplay. We need this distinction because the information visible on one character need not sit side by side in memory.
 
-An entity also has a lifetime: the interval from its creation to its removal. A coin entity stops being available after Ada picks it up. A later coin can reuse its storage without being the same coin. Some games reuse IDs too, so an ID is meaningful only within the identifier assignment and reuse policy of that game. Later memory lessons develop how to recognize a currently valid entity; the first question is already useful: does this information still belong to the thing we intended to observe?
+An entity also has a lifetime: the interval from its creation to its removal. A coin entity stops being available after Ada picks it up. A later coin can reuse its storage without being the same coin. Some games reuse IDs too, so the same ID can later point at a different thing. An ID only means something under that game’s own rules for handing out and reusing IDs. Later memory lessons develop how to recognize a currently valid entity; the first question is already useful: does this information still belong to the thing we intended to observe?
 
 Section: Shared assets create separate instances.
 
@@ -68,7 +68,7 @@ Suppose both players collect one coin. We could write “Ada’s gold becomes 76
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-That repeated pass is a loop. One pass handles Ada (75 becomes 76); the next handles Bo (40 becomes 41). The add-one calculation stays the same when the collection grows. This is the reason to introduce a collection and a loop, rather than a list of data-structure names to memorize.
+That repeated pass is a loop. One pass handles Ada (75 becomes 76); the next handles Bo (40 becomes 41). The add-one calculation stays the same when the collection grows. That is why a game keeps players in a collection and uses a loop: one calculation covers any number of players.
 
 Alternative: Think of a spreadsheet: write one formula, copy it down every row, and the same calculation covers two players or two hundred.
 
@@ -86,19 +86,19 @@ A game’s actual layout may differ from this source-level sketch. A memory tool
 
 Section: Checks keep health inside its permitted range.
 
-Having fields together also lets the game check relationships between them. Ada’s health of 60 fits her maximum of 100. A health value of 120 with a maximum of 100 would exceed the permitted range
+Keeping these fields in one record also lets the game check a rule that connects two of them. Ada’s health of 60 fits her maximum of 100. A health value of 120 with a maximum of 100 would exceed the permitted range. The rule can be written as:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
 Here, less than or equal to means “less than or equal to”: health must be at least zero and no greater than the maximum. Our damage and healing calculations should keep it inside that range.
 
-We do not need a new data structure to express this condition. It is a relationship the game should preserve when it applies damage or healing. Lesson 1.4 keeps both fields in its working player record. Later chapters call a condition that must remain true an invariant and show how to test one when recovering a game’s data.
+We do not need a new data structure to express this condition. It is a rule the game should keep true when it applies damage or healing. Lesson 1.4 keeps both fields in its working player record and calls a condition that must remain true an invariant. Later chapters show how to test one when recovering a game’s data.
 
-An address alone does not prove that a player record is still the same player. The game can remove a player and use that memory for someone else. For this first pass, remember that an address tells you where to look now; it does not guarantee an object’s identity forever. Lesson 3.10 develops ways to recognize identity and lifetime.
+An address (the number that says where a value sits in memory) does not prove by itself that a player record is still the same player. The game can remove a player and use that memory for someone else. For this first pass, remember that an address tells you where to look now; it does not guarantee an object’s identity forever. Lesson 3.10 develops ways to recognize identity and lifetime.
 
 Section: Inputs request actions.
 
-We have said “Ada buys an item,” but a computer first receives something more mechanical: a mouse click, a key press, or a controller button. The game maps that input to an action, such as “buy this item” or “move right.” Keeping the action separate from its physical input allows the same purchase handler to work with several devices and different key bindings.
+We have said “Ada buys an item,” but a computer first receives something more mechanical: a mouse click, a key press, or a controller button. The game maps that input to an action, such as “buy this item” or “move right.” Keeping the action separate from its physical input allows the same purchase handler (the code that carries out a purchase) to work with several devices and different key bindings.
 
 An action is a request. The purchase handler still compares the price with Ada’s gold before accepting it. Context matters too: pressing the right arrow might move Ada during play but select the next item while a shop menu is open. The same physical input can request different actions in different parts of the game.
 
@@ -122,7 +122,7 @@ The work that advances movement, health, timers, and other changing state is the
 
 Why does the distinction matter? Suppose a game moves Ada one unit each time it draws a frame. A computer drawing 120 frames in one second would move her twice as far as one drawing 60. Our speed calculation instead asks how much game time passed. Sixty updates of 1/60 second each produce the same four units of unobstructed movement as 120 updates of 1/120 second each: both add up to one second.
 
-A game can use the measured time since the last update, or advance the simulation in fixed steps, such as 1/60 second. With fixed steps, it can run zero, one, or several simulation updates while preparing the next picture. These are two useful scheduling models; real games also decide how to handle stalls and paused time. A frame count alone cannot tell us how many gameplay updates occurred.
+A game can use the measured time since the last update, or advance the simulation in fixed steps, such as 1/60 second. With fixed steps, it can run zero, one, or several simulation updates while preparing the next picture, depending on how much time has passed since the last update. These are two useful scheduling models; real games also decide how to handle stalls (a frame that takes unusually long) and paused time. A frame count alone cannot tell us how many gameplay updates occurred.
 
 This also explains change without input. Once a projectile has a speed, the simulation can move it on later ticks. A timer can count down, and an enemy can act. The player does not need to press a new button for each change. A pause menu might stop the simulation while still rendering the menu, so a visible animation is not proof that every game timer is running.
 
@@ -140,7 +140,7 @@ Section: Modes and events organize change.
 
 The same contact need not have the same outcome in every situation. Our game gives Ada three modes: alive, defeated, and respawning. At health zero, she changes from alive to defeated and movement requests are ignored. After a two-second wait, she enters respawning. Placing her at the spawn point and restoring her health makes her alive again.
 
-A change between modes is a transition. A set of allowed modes and conditions and actions for moving between them is a state machine. Here, “state” names one behavior mode. Earlier, “game state” meant all the information the game remembers, including gold, health, position, and this mode. The mode is one part of that larger state. This game keeps Ada’s player identity through the respawn; another could remove her character entity and create a new one, and the visible respawn alone does not tell us which.
+A change between modes is a transition. A set of allowed modes, plus the conditions and actions for moving between them, is a state machine. Here, “state” names one behavior mode. Earlier, “game state” meant all the information the game remembers, including gold, health, position, and this mode. The mode is one part of that larger state. This game keeps Ada’s player identity through the respawn; another could remove her character entity and create a new one, and the visible respawn alone does not tell us which.
 
 The game can also announce a particular occurrence: “Ada collected coin 42.” Such an occurrence is an event. An action requests something, current state describes what is true, and an event reports what happened. “Collect coin 42” is the request; “Ada has 76 gold” is the resulting state; “coin 42 was collected” is the event. If the coin was already removed, the game can reject a second request instead of awarding gold again. Lesson 4.9 turns repeated readings of state into events and shows when to act on one.
 
@@ -156,7 +156,7 @@ In our local example, the purchase check reads Ada’s gameplay gold. That value
 
 In a multiplayer game, a client is the program a player uses to take part. A server is a program that receives player requests over a connection, checks them against the shared game state it maintains, and sends accepted results to the participating clients. In a common shop design, the client sends the item ID Ada wants. The server looks up that item’s price, compares it with the gold it stores for Ada, and either rejects the request or subtracts the price and records the purchased item.
 
-Suppose the server has 76 gold for Ada and the client’s display shows 999. The server accepts one 25-gold purchase and updates its value to 51. It sends the accepted result back to the client, which can then show 51. The display’s 999 did not give the server more gold. A network delay can also leave a client temporarily showing an older result, even when neither program has a bug. Different games divide responsibility differently, so ask which side has authority over each particular decision. Lesson 9.1 follows such requests and replies, including a client that shows a predicted result and then corrects it, and Lesson 9.2 checks a purchase against server-owned state.
+Suppose the server has 76 gold for Ada and the client’s display shows 999. The server accepts one 25-gold purchase and updates its value to 51 (76 - 25 equals 51). It sends the accepted result back to the client, which can then show 51. The display’s 999 did not give the server more gold. A network delay can also leave a client temporarily showing an older result, even when neither program has a bug. Different games divide responsibility differently, so ask which side has authority over each particular decision. Lesson 9.1 follows such requests and replies, including a client that shows a predicted result and then corrects it, and Lesson 9.2 checks a purchase against server-owned state.
 
 Section: Save files preserve chosen state.
 
@@ -170,7 +170,7 @@ Loading creates new running records. A saved player ID can help the game reconne
 
 Section: From a world idea to stored bytes.
 
-We can now connect the meanings we have used. First, a designer chooses an idea from a real or imagined world: a character owns coins and can spend them. The game represents the information its calculations need as entities and fields, such as player ID 17 with 76 gold. This chosen representation is a game-data model. Ada’s health number likewise models how the game’s damage and healing calculations use; it is not a complete description of a person’s body.
+We can now connect the meanings we have used. First, a designer chooses an idea from a real or imagined world: a character owns coins and can spend them. The game represents the information its calculations need as entities and fields, such as player ID 17 with 76 gold. This chosen representation is a game-data model. Ada’s health number likewise models only what the game’s damage and healing calculations use; it is not a complete description of a person’s body.
 
 To save that information or send it to another program, the game chooses a format: a specification of which fields are included and how to write and read them. A save might include gold and collected coins. A movement message might include only a player ID and the requested direction. They serve different purposes, so they need not contain the same information or resemble the live record’s layout.
 

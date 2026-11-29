@@ -1,6 +1,6 @@
 Control Gaps in Game Logic
 
-The next three examples each fit in one small state model. For each, identify the invariant and canonical state, then compare a checksum or environment signal with the decision telemetry and the effect. A paired regression test should show both the control gap and the legitimate behavior a repair must retain.
+The next three examples each fit in one small state model. For each, identify the invariant and canonical state, then compare what the check looked at (a button flag, a checksum, or an environment signal) with the decision telemetry and the effect. A paired regression test should show both the control gap and the legitimate behavior a repair must retain.
 
 Section: What all three examples have in common.
 
@@ -18,7 +18,7 @@ Section: Recipe 1: a client-visible flag guards an engine effect.
 
 Section: Minimal control and promised invariant.
 
-The UI has an “award bonus” button. A weak implementation treats the button’s ui_button_unlocked flag as permission to change the score:
+The UI has an “award bonus” button. A weak implementation treats the button’s ui_button_unlocked flag as permission to change the bonus:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

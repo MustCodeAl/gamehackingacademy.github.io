@@ -2,7 +2,7 @@ Debug Events and Software Breakpoints
 
 Section: A debugger is an event loop.
 
-The scanner in Lesson 5.8 found where a value was stored; the disassembler in Lesson 5.9 named instructions near an address. To learn which instruction actually changes Wesnoth’s gold during one turn, we need to pause when that instruction runs and inspect the live registers. A debugger provides that pause.
+The scanner in Lesson 14.2 found where a value was stored; the disassembler in Lesson 5.10 named instructions near an address. To learn which instruction actually changes Wesnoth’s gold during one turn, we need to pause when that instruction runs and inspect the live registers. A debugger provides that pause.
 
 Windows reports events such as process creation, D L L, dynamic link library, loading, exceptions, and process exit. A breakpoint is one such event that this tool deliberately causes and then handles.
 
@@ -18,7 +18,7 @@ Close or transfer ownership of any handles contained in the raw Windows event. D
 
 Section: Own breakpoint state.
 
-A software breakpoint replaces one instruction byte with hexadecimal C C. To let the original instruction run later, the debugger must remember both its address and that displaced byte. Keying records by address also lets several breakpoints coexist without a single global “current breakpoint” slot:
+A software breakpoint replaces one instruction byte with hexadecimal C C, the one-byte int3 instruction that makes the C P U, central processing unit, raise a breakpoint exception. To let the original instruction run later, the debugger must remember both its address and that displaced byte. Keying records by address also lets several breakpoints coexist without a single global “current breakpoint” slot:
 
 In brief: A breakpoint owns a temporary code change; its record must also make restoring that exact byte possible.
 
@@ -32,7 +32,7 @@ store it;
 
 write hexadecimal C C;
 
-flush the instruction cache;
+flush the instruction cache, so the C P U does not keep running a stale copy of the old byte;
 
 mark it armed.
 
@@ -46,7 +46,7 @@ restore the original byte;
 
 move the instruction pointer back by one byte;
 
-enable the C P U, central processing unit, trap flag for one instruction;
+set the C P U trap flag, which makes the C P U raise a single-step exception after one instruction;
 
 continue.
 
@@ -130,7 +130,7 @@ Then add one breakpoint at a known function in the course target.
 
 Section: Attach it to Wesnoth.
 
-Once the breakpoint cycle works in the tiny target, point the debugger at the 32-bit wesnoth.exe 1.14.9 process. Add one software breakpoint at the income instruction from lesson 2.10:
+Once the breakpoint cycle works in the tiny target, point the debugger at the 32-bit wesnoth.exe 1.14.9 process. Add one software breakpoint at the income instruction from Lesson 2.8:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -166,7 +166,7 @@ Terminal window
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-End a turn to hit the real income instruction. The tool prints e a x, signed and hexadecimal e d x, the calculated e a x + 4 address, and gold before the add. Press End between events to restore hexadecimal 0 1, detach, and close all handles.
+End a turn to hit the real income instruction. The tool prints e a x, signed and hexadecimal e d x, the calculated e a x + 4 address, and gold before the add. Press End between events to restore the original byte (hexadecimal 0 1, the add opcode), detach, and close all handles.
 
 The complete state machine is wesnoth_debugger.rs. It implements attach, exact opcode verification, WaitForDebugEvent, event-handle cleanup, x86 thread contexts, e i p rewind, trap-flag stepping, re-arming, error-path continuation, byte restoration, and detach using the windows crate.
 

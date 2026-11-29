@@ -14,7 +14,7 @@ Section: Addressing: base + index times scale + displacement.
 
 An expression such as [e s i+e c x*4+8] identifies a location. e s i is the base, e c x is an index, 4 is the scale, and 8 is the displacement, a fixed extra distance in bytes. In these usual 32-bit addressing forms, the encoded scale is 1, 2, 4, or 8; some base/index combinations have encoding restrictions.
 
-With base hexadecimal 1 0 0 0, index 2, and a scale of 4, the address is hexadecimal 1 0 0 0 + 2 times 4 + 8 equals hexadecimal 1 0 1 0. A mov with this memory source reads bytes there. A lea with the same expression only calculates the address.
+With base hexadecimal 1 0 0 0, index 2, and a scale of 4, the address is hexadecimal 1 0 0 0 + 2 times 4 + 8 equals hexadecimal 1 0 1 0 (2 times 4 is 8, and 8 + 8 is 16, which is hexadecimal 1 0). A mov with this memory source reads bytes there. A lea with the same expression only calculates the address.
 
 Addresses do not declare record sizes. If each player occupies 16 bytes, an index must advance by 16 bytes per player, perhaps by an earlier multiplication. Also distinguish operand size from address size: reading a four-byte field does not mean that four bytes make up the whole object.
 
@@ -49,6 +49,8 @@ Meaning: calculate the effective address described by the source expression.
 Common form: lea reg, [base+index*scale+displacement]. Effects: write a register; do not read the addressed game bytes or change arithmetic flags. It can also serve as arithmetic when the expression is useful as a number.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
+
+Each toy player record is 16 bytes, and the field we want sits 8 bytes into the record. shl e c x, 2 turns the index 2 into 8, the scale 4 turns 8 into 32 (2 times 16), and e a x becomes hexadecimal 1 0 0 0 + 32 + 8 equals hexadecimal 1 0 2 8.
 
 Takeaway: computing where a field would be does not prove that a live, valid object exists there.
 

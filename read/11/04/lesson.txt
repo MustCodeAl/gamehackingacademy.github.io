@@ -1,6 +1,6 @@
 Control Gaps in Toy Defenses
 
-The earlier chapters showed how a value, hook, or object layout can change while a game still appears to run normally. The next question is whether a check guards the effect it claims to guard. A perfect module inventory cannot rescue a rule that checks the wrong path. Three deliberately weak rules in a small program make that gap visible before we examine game logic controls and further trust-boundary failures.
+A check is only useful if it guards the effect it claims to guard. A rule that blocks one command name does nothing about a second command with the same effect. Three deliberately weak rules in a small program make that gap visible, and each one gets repaired. The next lesson, 15.8, applies the same idea to game logic controls.
 
 Section: Research the failure without targeting a real defense.
 
@@ -34,7 +34,7 @@ Ask about ApplyPatch; it says yes.
 
 Observe that the second spelling reaches the same kind of state-changing effect the policy claimed to prevent.
 
-The weakness is coverage by spelling. Adding more forbidden names would become an endless denylist. Classify the effect instead:
+The weakness is coverage by spelling. Adding more forbidden names would turn the rule into an endless denylist, a list that can never be finished. Classify the effect instead:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -82,11 +82,11 @@ In the supplied test hook, replace the build ID with 8.
 
 Observe that the weak function still writes hexadecimal C C because it uses an old decision.
 
-This is a time-of-check/time-of-use gap. The repair validates the build and expected old byte immediately beside the side effect:
+This is a time-of-check/time-of-use gap: the decision was made at one moment and acted on at a later one. The repair validates the build and expected old byte immediately beside the side effect:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-For a real game process, Windows can still change the target between two calls. You cannot make another process freeze by wishing. Keep the interval small, compare expected bytes, report mismatch as a normal refusal, and make the operation reversible.
+For a real game process, the game’s own threads keep running, so the target can change between your two calls and you cannot prevent that. Keep the interval small, compare expected bytes, report mismatch as a normal refusal, and make the operation reversible.
 
 Section: Recipe 3: test a state-changing branch the logger misses.
 
@@ -104,7 +104,7 @@ Inspect the event list; it is empty.
 
 A reviewer looking only at the log cannot distinguish “nothing happened” from “a prohibited request was blocked.”
 
-This is a telemetry gap, not a control bypass. It still matters because a denial that leaves no event hides repeated mistakes and makes the control difficult to test. The fix computes the decision first and then logs it, whichever way it went:
+This is a telemetry gap (a missing record of what happened), not a control bypass. It still matters because a denial that leaves no event hides repeated mistakes and makes the control difficult to test. The fix computes the decision first and then logs it, whichever way it went:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -118,15 +118,15 @@ Described by its parts, a bypass is a gap between what a control promised and wh
 
 Section: A detector observes proxies, not intent.
 
-No program can directly read a person’s intent. A detector measures observable signals—for example a debug flag, an unusual timing gap, a changed byte, an unexpected handle, or a forbidden state transition—and applies a rule. That rule can be wrong in two directions:
+No program can directly read a person’s intent. A detector measures observable signals, which are proxies for intent: a debug flag, an unusual timing gap, a changed byte, an unexpected handle, or a forbidden state transition. It applies a rule to those signals, and that rule can be wrong in two directions:
 
 This is why a strong repair protects the important effect boundary instead of trusting one environmental clue. In the toy lab, “state must not change in read-only mode” is an invariant. A process name, timing threshold, or single flag is only a signal that often accompanies a violation; it is not the invariant itself.
 
 In brief: Protect the effect you promise to prevent; a familiar name or environmental signal may only be a clue about that effect.
 
-The four-outcome table above is called a confusion matrix. Testing a rule against a controlled fixture fills it in one condition at a time: attached and detached runs, slow and fast machines, and the diagnostic tools a legitimate user is expected to run. A rule that fires on a legitimate debugger or profiler lands in the false-positive row, and that is a compatibility bug worth fixing rather than proof that every observer is hostile.
+The four-outcome table above is called a confusion matrix. Testing a rule against a controlled fixture fills it in one condition at a time: runs with and without a debugger attached, slow and fast machines, and the diagnostic tools a legitimate user is expected to run. A rule that fires on a legitimate debugger or profiler lands in the false-positive row, and that is a compatibility bug worth fixing rather than proof that every observer is hostile.
 
-Use signal families as a checklist for honest tests and false-positive review, not as a list of concealment tricks. The goal is to understand what the detector actually measures and then protect the real invariant at the shared boundary.
+Use those signals as a checklist for honest tests and false-positive review, not as a list of concealment tricks. The goal is to understand what the detector actually measures and then protect the real invariant at the shared boundary.
 
 Section: What the three failures share.
 

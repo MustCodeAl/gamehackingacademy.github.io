@@ -96,7 +96,7 @@ a value in a replay, event, or network message;
 
 a temporary calculation.
 
-That is why value scanning is usually the start of reverse engineering. A write breakpoint later shows which instruction changes the strongest candidate. The surrounding instructions can reveal the object base and other fields.
+That is why value scanning is usually the start of reverse engineering, which means working out how a program works by studying it while it runs. A write breakpoint later shows which instruction changes the strongest candidate. The surrounding instructions can reveal the object base and other fields.
 
 Section: Treat the address as temporary.
 

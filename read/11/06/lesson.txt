@@ -1,6 +1,6 @@
 D M A, direct memory access, and Physical Memory
 
-The kernel boundary also determines how devices reach memory. A process sees virtual addresses; a device moves bytes through a physical-memory path with its own mappings and access permissions. Understanding both maps makes an offline capture interpretable without assuming that a game address is a R A M, random access memory, offset.
+Devices reach memory by a different route than programs do. A process sees virtual addresses; a device moves bytes through a physical-memory path with its own mappings and access permissions. Understanding both maps makes an offline capture interpretable without assuming that a game address is a R A M, random access memory, offset.
 
 Section: D M A is a way devices move data.
 
@@ -14,7 +14,7 @@ This chapter uses ordinary offline capture files from an owned machine, virtual 
 
 Section: Physical and virtual addresses are different maps.
 
-A C P U process usually uses virtual addresses. The memory-management unit translates them through page tables to physical addresses in R A M.
+A process running on the C P U usually uses virtual addresses. The memory-management unit translates them through page tables to physical addresses in R A M.
 
 In brief: A process virtual address, a physical R A M address, and a device mapping belong to different address spaces.
 
@@ -26,17 +26,17 @@ That describes the C P U’s complete decision. The small offline walker in Less
 
 Two processes may both use virtual address hexadecimal 1 0 0 0 because they supply different page-table roots. The access type matters too: a mapping may permit a read but reject a write or instruction fetch. A virtual address by itself therefore does not name a location: the address space and the mapping’s permissions are part of its meaning.
 
-It is like asking for apartment 1000 without naming the building. The apartment number is useful only after the building is chosen; likewise, hexadecimal 1 0 0 0 is useful only with the correct page-table root. The analogy is limited: page tables can remap or remove a page while a program runs, and they separately record whether a read, write, or instruction fetch is allowed. The diagram below shows the same virtual number reaching two different physical places.
+In practice, hexadecimal 1 0 0 0 is looked up in process A’s tables when process A uses it and in process B’s tables when process B uses it, so the two lookups reach two different physical addresses. Page tables can also remap or remove a page while a program runs, and they record separately whether a read, write, or instruction fetch is allowed. The diagram below shows the same virtual number reaching two different physical places.
 
 An offline physical capture contains bytes arranged by physical address. A debugger’s pointer such as this value is virtual. To connect them, the reader needs the correct page-table root for that address space.
 
-The idea transfers to a guest virtual machine in Lesson 13.3: a guest’s virtual address first needs its guest page tables, and the resulting guest physical address needs a second translation through the hypervisor’s map. Neither stage can be skipped just because both addresses are written as numbers.
+The idea transfers to a guest virtual machine in Lesson 13.4: a guest’s virtual address first needs its guest page tables, and the resulting guest physical address needs a second translation through the hypervisor’s map. Neither stage can be skipped just because both addresses are written as numbers.
 
 Section: Place the virtual address inside a process map.
 
 Before translating one page, identify the architecture and address-space configuration. Microsoft’s default 32-bit Windows map gives a 32-bit process on 32-bit Windows a lower 2 GiB user range (this value–this value) and an upper 2 GiB system range (this value–this value). Those are address ranges, not amounts of installed or resident R A M. Modules, heaps, stacks, mapped files, and free holes occupy parts of the user range rather than filling it uniformly.
 
-A S L R, address space layout randomization, and allocation history can move those user regions; Microsoft describes the image-randomization behavior under DYNAMICBASE. The limits table also gives the exceptions: 4GT plus a large-address-aware image can extend a 32-bit process to 3 GiB on 32-bit Windows; on 64-bit Windows, a large-address-aware 32-bit process can have 4 GiB. A native 64-bit process has a different map. Do not apply the diagram’s split to this lesson’s x86-64 capture merely because both use Windows.
+A S L R, address space layout randomization, and allocation history can move those user regions; Microsoft describes the image-randomization behavior under DYNAMICBASE. The limits table also gives the exceptions: 4GT (4-gigabyte tuning, a boot option on 32-bit Windows) plus a large-address-aware image (a program whose file header says it can use addresses above 2 GiB) can extend a 32-bit process to 3 GiB on 32-bit Windows; on 64-bit Windows, a large-address-aware 32-bit process can have 4 GiB. A native 64-bit process has a different map. Do not apply the diagram’s split to this lesson’s x86-64 capture merely because both use Windows.
 
 In brief: A legal address range can contain unmapped holes. The range tells you where an address could fit; the current page tables tell you whether an access can work.
 
@@ -50,13 +50,13 @@ Section: c r 3 points to the first translation table.
 
 On ordinary x86-64 systems using four-level paging, the C P U’s c r 3 register identifies the physical base of the top table. The virtual address supplies four nine-bit indices and a twelve-bit offset:
 
-Each table has 512 eight-byte entries. A normal translation reads one entry at each level, checks its present bit, takes the next table’s physical address, and finally adds the page offset.
+Each table has 512 eight-byte entries: a 9-bit index selects one of 2^9 equals 512 entries, and 512 times 8 bytes equals 4,096 bytes, exactly one 4 KiB page. PML4 is the top level (page map level 4); PDPT, PD, and PT are the page-directory-pointer table, page directory, and page table below it. A normal translation reads one entry at each level, checks its present bit, takes the next table’s physical address, and finally adds the page offset.
 
 Large pages can finish earlier: a page-directory-pointer entry may map 1 GiB, and a page-directory entry may map 2 MiB.
 
 Section: Canonical addresses catch bad input early.
 
-With the common 48-bit virtual-address form, bits 63–48 must repeat bit 47. An address that breaks this rule is noncanonical. The lab rejects it before reading the capture:
+With the common 48-bit virtual-address form, bits 63–48 must repeat bit 47. An address that breaks this rule is noncanonical. The lab rejects it before reading the capture.
 
 Optional: practise the sign-extension check for this four-level, 48-bit address model.
 

@@ -40,7 +40,7 @@ Alternative: Think of a recording chain: providers produce observations, a contr
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-An event normally includes a timestamp, provider identity, event identity, process/thread context, and provider-defined fields. A keyword is a bitmask used to select groups of related events from a provider.
+An event normally includes a timestamp, provider identity, event identity, process/thread context, and provider-defined fields. A keyword is a bitmask (a number whose bits each switch one group of events on or off) used to select groups of related events from a provider.
 
 Section: Keep the lab short and isolated.
 
@@ -134,7 +134,7 @@ Section: Missing events are data too.
 
 E T W writes through buffers. If a provider produces events faster than the session can deliver them, events can be lost. A controller can report buffer and event-loss statistics.
 
-That means “I did not see an event” is weaker than “the event could not have happened.” Check whether the chosen profile included the relevant provider and whether the session lost data.
+That means “I did not see an event” does not prove “the event did not happen.” Check whether the chosen profile included the relevant provider and whether the session lost data.
 
 In brief: Absence from a trace is meaningful only after checking what was recorded and whether any events were lost.
 
@@ -144,7 +144,7 @@ This chapter starts, stops, and consumes an ordinary diagnostic session. It does
 
 The complete helper is etw_capture.rs.
 
-We now have three distinct observations: the scanner locates candidate data, the debugger pauses at exact instructions, and E T W summarizes timed system activity. The optional next lesson asks how to scan several captured regions without letting concurrency change the result. Chapter 6 then uses verified sites while building a small library inside an explicitly supported game process.
+We now have three distinct observations: the scanner locates candidate data, the debugger pauses at exact instructions, and E T W summarizes timed system activity. The optional next lesson asks how to scan several captured regions without letting concurrency change the result. Chapter 8 then uses verified sites while building a small library inside an explicitly supported game process.
 
 References: Microsoft: About Event Tracing, Windows Performance Recorder, and Windows Performance Analyzer.
 

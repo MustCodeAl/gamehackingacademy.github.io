@@ -6,7 +6,7 @@ A correctly owned process handle with read rights answers who may ask for memory
 
 A process sees memory as a huge range of numbered virtual addresses. Windows does not manage that range one byte at a time. It groups adjacent addresses into fixed-size pages, commonly 4 KiB on x86 and x86-64 systems.
 
-Pages that share the same state and protection are reported together as a region. A 200 KiB read-only region is therefore a run of many pages with matching state and protection, not one enormous hardware page.
+Pages that share the same state, type, and protection are reported together as a region. A 200 KiB read-only region is therefore a run of 200 divided by 4 equals 50 pages with matching state, type, and protection, not one enormous hardware page.
 
 This matters to every scanner and patcher in the course. An address can be a perfectly valid integer while the page at that address is absent, guarded, read-only, or non-executable.
 
@@ -28,7 +28,7 @@ With a 4 KiB page, address shown here has offset hexadecimal A B C inside its pa
 
 Two games can both use virtual address shown here while those addresses map to different physical memory. One process can also have no mapping there at all. ReadProcessMemory takes a process handle precisely so Windows knows which process map should interpret the address.
 
-Committed also does not mean “currently sitting in physical R A M.” Windows may bring a committed page back from its backing storage when accessed. That event is a page fault handled by the operating system; it is not automatically a bug in the game or scanner.
+A page Windows has committed (promised storage for) is also not necessarily “currently sitting in physical R A M.” Windows may bring a committed page back from its backing storage when accessed. That event is a page fault handled by the operating system; it is not automatically a bug in the game or scanner.
 
 Section: State, type, and protection answer different questions.
 
@@ -120,7 +120,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 false in open_by_name(&process_name, false) is important. It means the wrapper requests query and read rights without PROCESS_VM_OPERATION or PROCESS_VM_WRITE.
 
-The original helper opens a writable process handle even though it only lists module regions. In this course wrapper, true requests write-related rights; print_regions only formats the returned metadata.
+The “Before” version below opens a writable process handle even though it only lists module regions. In this course wrapper, true requests write-related rights; print_regions only formats the returned metadata.
 
 Before: open a writable handle to inspect pages
 
@@ -144,7 +144,7 @@ The lab is answering “what permissions exist?” It does not need permission t
 
 Section: Run it against the course games.
 
-Start each game before running its command. The first argument names the process to open; the second names the module whose live pages to report. The output groups regions by state, type, and protection so you can compare a mapped image with its section flags on disk.
+Start each game before running its command. The first argument names the process to open; the second names the module whose live pages to report. The output lists each region of that module with its range, size, and R/W/X access so you can compare a mapped image with its section flags on disk.
 
 Terminal window
 
@@ -154,7 +154,7 @@ Compare the regions with the P E section flags printed by pe_inspector. The on-d
 
 Keep these address ideas separate:
 
-A normal user-mode pattern scanner needs the live virtual address and lets Windows perform translation. It should not guess physical addresses. The offline D M A, direct memory access, chapter introduces page-table translation separately because a raw capture file has no running Windows process to translate addresses for it.
+A normal user-mode pattern scanner needs the live virtual address and lets Windows perform translation. It should not guess physical addresses. Lesson 14.6 introduces page-table translation separately because a raw capture file has no running Windows process to translate addresses for it.
 
 Section: Why a scanner skips some pages.
 

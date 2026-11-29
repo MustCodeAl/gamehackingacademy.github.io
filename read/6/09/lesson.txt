@@ -104,7 +104,7 @@ Those entities need geometry, models, textures, and sounds. V P K, short for Val
 
 A B S P is a compiled map. The name comes from binary space partitioning, which divides space to organize geometry queries. A Source B S P contains sections called lumps, holding map data such as geometry, visibility, and starting entity definitions. It can also contain embedded resources.
 
-The inspected header starts with VBSP, then a version and a directory of 64 lump descriptors. Each descriptor provides an offset, length, and version-related metadata. Different game branches can interpret sections differently. Reading a file therefore starts with identifying its format and validating its bounded sections, not treating its bytes as a live entity object. Chapter 9 develops that file-validation work.
+The inspected header starts with VBSP, then a version and a directory of 64 lump descriptors. Each descriptor provides an offset, length, and version-related metadata. Different game branches can interpret sections differently. Reading a file therefore starts with identifying its format and validating its bounded sections, not treating its bytes as a live entity object. Chapter 10 develops that file-validation work.
 
 Section: Use each boundary for the question it can answer.
 

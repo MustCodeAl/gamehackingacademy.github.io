@@ -46,7 +46,7 @@ Counting from byte 0, which byte holds tile (2, 1)?
 
 Answer: Byte 6. Skip one whole row of 4 bytes (1 times 4 equals 4), then move 2 tiles along it: 4 + 2 equals 6. Bytes 3 and 7 are the padding.
 
-Visibility is often a derived view of terrain, units, teams, and line-of-sight checks for range and blocking terrain. A cached visibility layer can be useful to read without being the source of truth, because the game rebuilds it from those inputs. What matters is which system recomputes it and when.
+Visibility is often a derived view: the game computes it from terrain, units, teams, and line-of-sight checks (range and blocking terrain) instead of storing it as an independent fact. A cached visibility layer can be useful to read without being the source of truth, because the game rebuilds it from those inputs. What matters is which system recomputes it and when.
 
 Alternative: Think of fog as a sheet of tracing paper over the map: the terrain underneath is shared, but each player has their own sheet showing what they have seen.
 
@@ -80,7 +80,7 @@ a player or team index;
 
 the value written for hidden, explored, and visible states.
 
-Do not assume a value such as this value means “visible.” It may mean -1, a bit mask, or an uninitialized sentinel. Collect examples for every state you name.
+Do not assume a value such as this value means “visible.” It may mean -1, a bit mask, or an uninitialized sentinel (a placeholder meaning “not set yet”). Collect examples for every state you name.
 
 Section: Model visibility as states.
 
@@ -102,7 +102,7 @@ The unwrap is safe here because chunks_exact(4) guarantees every chunk has four 
 
 Section: Prefer an external visualization.
 
-Instead of patching the game, print a small text map or draw a separate window for your local lab:
+Instead of patching the game, print a small text map or draw a separate window for your local lab. In this example? is a hidden tile. and # are visible terrain, and @ is a unit:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -114,17 +114,17 @@ The original course called this exercise the map hack.
 
 For Wesnoth 1.14.9, the write-breakpoint trail leads to this value. The original eight-byte sequence updates a visibility column.
 
-This build does not store one u32 per tile the way the model earlier in this lesson does. It packs 32 tiles into a single 32-bit column, one bit per tile, so the instructions below are bit-level field assignment rather than the y * width + x array indexing shown above. mov e a x, e b p then shl e a x, c l builds a single set bit, shifted into the position c l names — the bit that belongs to one specific tile in that column. not e a x flips every bit, which turns that into a mask that is 0 at the tile’s position and 1 everywhere else. and dword ptr [e s i], e a x applies the mask to the stored column, clearing only that one tile’s visibility bit while leaving the other 31 alone. Replacing that full span with the following bytes forces the column bits to 1 using or [e s i], hexadecimal F F:
+This build does not store one u32 per tile the way the model earlier in this lesson does. It packs 32 tiles into a single 32-bit column, one bit per tile, so the instructions below are bit-level field assignment rather than the y * width + x array indexing shown above. mov e a x, e b p copies e b p into e a x, and shl e a x, c l shifts it left by c l places. When e b p holds 1, that builds a single set bit at the position c l names: the bit that belongs to one specific tile in that column. not e a x flips every bit, which turns that into a mask that is 0 at the tile’s position and 1 everywhere else. and dword ptr [e s i], e a x applies the mask to the stored column, clearing only that one tile’s visibility bit while leaving the other 31 alone. Replacing that full span with the following bytes forces all 32 column bits to 1 using or dword ptr [e s i], -1 (the immediate byte hexadecimal F F is sign-extended to this value):
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The observation, grid model, and debugger experiment above are the core exercise here. For an automated repeat after Lesson 8.3 teaches patch ownership and D L L, dynamic link library, lifecycle, the verified patch object expresses the same byte check and restoration in code:
+The observation, grid model, and debugger experiment above are the core exercise here. For an automated repeat after Lesson 9.4 teaches patch ownership (and Lessons 9.1 and 9.3 the D L L, dynamic link library, lifecycle), the verified patch object expresses the same byte check and restoration in code:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Move a unit in a local match. As each visibility column is updated, every bit becomes this value, revealing the map as shown above. Call patch.restore() and start a fresh map to confirm fog behaves normally again.
+Move a unit in a local match. As each visibility column is updated, every bit in the column becomes 1, so the column reads this value, revealing the map as shown above. Call patch.restore() and start a fresh map to confirm fog behaves normally again.
 
-The expected bytes are no longer an unnamed profile placeholder: they encode the four instructions shown in the debugger. The injected implementation is enable_wesnoth_map_reveal. After injection, F3 toggles it and End restores it.
+The ORIGINAL bytes encode the four instructions shown in the debugger, and the patch object’s byte check compares them with the game’s code. The injected implementation is enable_wesnoth_map_reveal. After injection, F3 toggles it and End restores it.
 
 Section: What the grid model teaches.
 

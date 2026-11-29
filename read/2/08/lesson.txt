@@ -8,7 +8,7 @@ Two common reasons are:
 
 dynamic allocation — the game asks for memory while it runs;
 
-A S L R, address space layout randomization,, short for Address Space Layout Randomization — Windows loads modules at different base addresses between runs.
+A S L R, address space layout randomization,, short for Address Space Layout Randomization — Windows loads modules (the EXE and each D L L, dynamic link library,) at different base addresses between runs.
 
 Virtual addresses belong to one process. The same numeric address in two different processes can name completely different physical memory, and a freed address can later be reused for another allocation in the same process.
 
@@ -26,7 +26,7 @@ In brief: An address is only a location for this run. Identity and lifetime come
 
 Section: Relative locations.
 
-A S L R can load a module at a different base address on another run. Within one exact executable build, a global’s relative virtual address (R V A) in the image is fixed even when the module base changes. The loader maps sections at their defined relative locations and applies relocations where needed. Thus a tool can rediscover the base and add the verified R V A; it must not assume A S L R picks a new base on every launch or that a rebuilt game keeps the same R V A:
+A S L R can load a module at a different base address on another run. Within one exact executable build, a global’s relative virtual address (R V A) in the image is fixed even when the module base changes. The loader maps sections at their defined relative locations and applies relocations where needed. Thus a tool can rediscover the base and add the verified R V A. It must not assume that A S L R picks a new base on every launch, or that a rebuilt game keeps the same R V A. In short:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -66,7 +66,7 @@ the pointer value read from that address;
 
 the field offset added to that pointer value.
 
-Writing the chain as numbered equations makes accidental double-dereferences visible.
+Writing the chain as numbered equations makes accidental double-dereferences (reading through a pointer twice) visible.
 
 Walked with real numbers, the chain in the diagram above looks like this:
 
@@ -122,7 +122,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 The final field address is returned without reading another pointer. Keeping that distinction in the function signature and variable names prevents the common “one dereference too many” mistake.
 
-The change from loose arithmetic to a deliberate chain is easier to see as a diff:
+The change from loose arithmetic to a deliberate chain is easier to see by comparing the old and new versions of one helper.
 
 The original helper adds the root offset, two link offsets and the field offset as if they were all distances inside one allocation. Here those arguments describe a two-link pointer path: each intermediate slot stores the address of another object.
 
@@ -130,7 +130,7 @@ Before: add every offset without following pointers
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Separate address arithmetic from dereferencing. At each link, calculate the slot, read the pointer stored there, and reject null; only the final field is read as gold. These offsets are inputs recovered for your own exact lab build, not universal game addresses.
+Separate address arithmetic from dereferencing. At each link, calculate the slot (the address that holds the next pointer), read the pointer stored there, and reject null; only the final field is read as gold. These offsets are inputs recovered for your own exact lab build, not universal game addresses.
 
 Improved code
 

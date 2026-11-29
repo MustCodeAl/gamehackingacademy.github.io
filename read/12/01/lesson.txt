@@ -20,7 +20,7 @@ The host loads Lua source, checks that it is valid Lua, and asks the Lua runtime
 
 Alternative: Embedding Lua is a conversation: the host asks the interpreter to run a script, and a registered callback lets the script ask the host for one service.
 
-The interpreter inside that runtime is also called a Lua virtual machine, or V M, virtual machine: it follows internal instructions made from the script. That is enough to understand why a host can later count script steps. Lesson 11.9 opens the V M and shows the instructions themselves.
+The interpreter inside that runtime is also called a Lua virtual machine, or V M, virtual machine: it translates the script into small internal instructions and runs them one at a time. Running one instruction at a time is what lets a host count script steps later. Lesson 11.9 opens the V M and shows the instructions themselves.
 
 We can observe the host crossing without changing any game state:
 
@@ -30,7 +30,7 @@ Here game is a table of functions supplied by our lab host, log is one of those 
 
 Section: Lua is dynamically typed.
 
-The host language knows a variable’s type at compile time:
+The Rust host code knows a variable’s type at compile time:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -48,7 +48,7 @@ These declarations put seven different kinds of value behind local names. Nothin
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Lua also has threads/coroutines and userdata supplied by a host. A table is the main container: it can behave like a list, dictionary, record, namespace, or object.
+Lua also has threads/coroutines and userdata (a value that wraps data the host owns) supplied by a host. A table is the main container: it can behave like a list, dictionary, record, namespace, or object.
 
 A table variable refers to one table object. Assigning it to another name copies that reference, so two names can reach the same table:
 
@@ -86,7 +86,7 @@ This is capability design: code can do only what the values and functions in its
 
 Section: Your first observer.
 
-The file lua-labs/scripts/observer.lua contains:
+The file lua-labs/scripts/observer.lua contains the script below.
 
 First, game.snapshot() supplies a list of copied entity tables. Lua’s ipairs(entities) then visits list entries in order. In the for line below, _ discards the numeric position and entity names the current entry. The alive and "alive" or "dead" expression chooses one of two words, and string.format fills the %s text slots and %.1f one-decimal number slots. Those pieces turn one copied list into readable output:
 

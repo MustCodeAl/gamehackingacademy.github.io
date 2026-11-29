@@ -18,7 +18,7 @@ The heap is memory handed out by an allocator for objects whose lifetime does no
 
 Follow one address through two different owners:
 
-A pointer being non-null and readable therefore does not prove object identity. Check its owner, generation or other identity fields, and the event that ends its lifetime. This is the deeper version of the brief address warning in Lesson 1.8.
+A pointer being non-null and readable therefore does not prove object identity. Check its owner, a generation counter (a number that changes each time a slot is reused) or other identity fields, and the event that ends its lifetime. This is the deeper version of the brief address warning in Lesson 1.8.
 
 In brief: A readable, non-null pointer does not prove it still points at the same object. The memory may have been freed and reused.
 
@@ -52,7 +52,7 @@ Answer: Freed memory that can be handed to anything. With no room left, the vect
 
 Notice how much rests on element_size being correct. Guess 16 bytes instead of 32 and the same three pointers report 320 / 16 equals 20 elements, half of them the second halves of real entities. Every address is readable and the count looks entirely reasonable. The divisibility check rejects many wrong guesses, but not one that happens to divide evenly like this, so the element size has to come from somewhere else: the stride the code actually uses when it walks from one element to the next.
 
-Those checks describe meaning. They remain useful even if a compiler changes field order.
+Those checks describe what begin, end, and capacity end mean, not where one compiler stores them, so they still work if a compiler changes the field order.
 
 Section: One collection can arrange the same fields in different ways.
 
@@ -60,7 +60,7 @@ Lesson 1.3 grouped one player’s ID, health, position, and team into a record. 
 
 Another implementation can keep a separate collection for each kind of field. Player 1’s information is now spread among the collections:
 
-The diagrams show logical order, not exact byte sizes. Both layouts represent the same players. The first can be convenient when code handles one complete player at a time. The second can reduce unrelated data read into the C P U, central processing unit, cache when code sweeps across only positions or only health. Neither is automatically faster for every workload. Watch the addresses a repeating instruction visits: a fixed stride through records suggests the first arrangement; separate dense runs of one field suggest the second. An entity-component system can take the separation further by putting components in distinct pools, as shown later in this lesson.
+The diagrams show logical order, not exact byte sizes. Both layouts represent the same players. The first can be convenient when code handles one complete player at a time. The second can reduce unrelated data read into the C P U, central processing unit, cache (a small, fast memory that the C P U fills from R A M, random access memory, in chunks) when code sweeps across only positions or only health. Neither is automatically faster for every workload. Watch the addresses a repeating instruction visits: a fixed stride (the same gap from one visit to the next) through records suggests the first arrangement; separate dense runs of one field suggest the second. An entity-component system can take the separation further by putting components in distinct pools, as shown later in this lesson.
 
 Section: Fixed offsets and scaled offsets answer different questions.
 
@@ -90,7 +90,7 @@ Choose the model from what the game does with the data, as Lesson 3.3’s collec
 
 Section: Raw pointers, smart pointers, and handles.
 
-A field that leads to another object may own it alone, share it through reference counts, or name it indirectly. The optional ownership reference shows the clues that unique and shared owners leave. A handle is the indirect form.
+A field that leads to another object may own it alone, share it through reference counts (each owner adds one, and the object is destroyed when the count returns to zero), or name it indirectly. The optional ownership reference shows the clues that unique and shared owners leave. A handle is the indirect form.
 
 Section: Handles.
 
@@ -220,12 +220,12 @@ The visited set is important. Corrupted data could form a cycle and otherwise tr
 
 Additional detail: Optional reference: unique ownership.
 
-If one owner’s destructor directly destroys the pointed object, and moves clear the old pointer, unique ownership is likely. That resembles C++ unique_ptr, but use a neutral label until symbols confirm it.
+If one owner’s destructor directly destroys the pointed object, and a move (a transfer of ownership) clears the old pointer, unique ownership is likely. That resembles C++ unique_ptr, but use a neutral label until symbols confirm it.
 
 Additional detail: Optional reference: shared ownership.
 
 Shared objects often have a separate control block with strong and weak reference counts. Copies increment a count; releases decrement it; a transition to zero calls a destructor. The object pointer and control-block pointer may travel together.
 
-Never edit a suspected count. The calls around it show whether its updates are atomic, as a thread-safe reference count’s must be; a plain integer that happens to rise and fall is not enough to call something a reference count.
+Never edit a suspected count. The calls around it show whether its updates are atomic (each change is one uninterruptible step), as a thread-safe reference count’s must be; a plain integer that happens to rise and fall is not enough to call something a reference count.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/3/05/

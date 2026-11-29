@@ -118,7 +118,7 @@ The visible field needs an exact definition. It might mean “the game’s exist
 
 Section: Reproduce the actual AssaultCube hook.
 
-The ray, collision, and target-observation model above can be tested without injection. The pinned hook below applies the D L L, dynamic link library, lifecycle from Lesson 8.3 and the Windows input boundary from Lesson 6.9. Follow the target-specific evidence before writing to its memory.
+The ray, collision, and target-observation model above can be tested without injection. The hook below works only on one exact game build. It applies the reversible-patch lifecycle from Lesson 8.3 and the Windows input boundary from Lesson 6.9. Follow the target-specific evidence before writing to its memory.
 
 Search Cheat Engine for one idle bot’s name. For each remaining text address, use Find out what accesses this address, look away, then look back at the bot. The useful address is accessed heavily only while the nametag is visible.
 
@@ -130,7 +130,7 @@ When the crosshair is over a player, e a x/e d i is non-zero. Looking at empty s
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The worker thread turns only state transitions into mouse events: send MOUSEEVENTF_LEFTDOWN when the atomic changes from false to true and MOUSEEVENTF_LEFTUP when it changes back. With the D L L loaded in the offline bot match, moving the crosshair onto a bot should fire; moving away should release the button.
+The worker thread turns only state transitions into mouse events: send MOUSEEVENTF_LEFTDOWN when the atomic changes from false to true and MOUSEEVENTF_LEFTUP when it changes back. With the D L L, dynamic link library, loaded in the offline bot match, moving the crosshair onto a bot should fire; moving away should release the button.
 
 Here is the complete windows-crate input boundary used by that worker:
 

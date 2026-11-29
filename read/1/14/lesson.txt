@@ -1,6 +1,6 @@
 Rust: Collections, Bounds, and Bytes
 
-A memory reader and a packet parser both receive sequences of bytes. Before using those bytes, they need to check the available length, decide how to group elements, and choose the numeric interpretation. Ordinary Rust collections let us learn those decisions in a small local example. The previous lesson explains the Option and Result values returned when a check fails.
+A memory reader and a packet parser (code that reads data sent over a network) both receive sequences of bytes. Before using those bytes, they need to check the available length, decide how to group elements, and choose the numeric interpretation. Ordinary Rust collections let us learn those decisions in a small local example. The previous lesson explains the Option and Result values returned when a check fails.
 
 Section: Choose a collection for the question.
 
@@ -12,7 +12,7 @@ The array we used has a fixed number of slots. A vector keeps numbered slots but
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-A hash map answers “what value belongs to this key?” A queue answers “what item arrived next?” The following Rust fragments use all three, including a lookup or queue removal with no answer.
+A hash map answers “what value belongs to this key?” A queue answers “which item has waited longest?” The following Rust fragments use all three, including a lookup or queue removal with no answer.
 
 A grid can be a vector of rows, so tiles[row][column] reaches a tile. A graph stores which waypoints connect; Lesson 4.8 uses one to search for a route. These are arrangements of data, not magic algorithms. Choose by the operation you need: next by position, look up by key, take the oldest, or visit neighbors. Lesson 3.10 shows how their layouts can be recognized in a running game.
 
@@ -30,7 +30,7 @@ Both the map lookup and the queue removal may fail to produce an item: the name 
 
 Section: Read an iterator chain one item at a time.
 
-An iterator yields a sequence of items on demand. filter keeps items that satisfy a predicate, map transforms each kept item, and fold combines items into one running answer. The closures describe those operations; a consuming operation such as fold drives the sequence.
+An iterator yields a sequence of items on demand. filter keeps items that satisfy a predicate (a yes-or-no test), map transforms each kept item, and fold combines items into one running answer. The closures describe those operations; a consuming operation such as fold drives the sequence.
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
