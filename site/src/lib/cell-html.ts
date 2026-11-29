@@ -29,7 +29,7 @@ function rowHtml(row: CellRow): string {
 }
 
 function panelHtml(panel: Panel): string {
-  const banner = panel.title ? `<h4 class="cells__banner">${escapeHtml(panel.title)}</h4>` : '';
+  const banner = panel.title ? `<p class="cells__banner">${escapeHtml(panel.title)}</p>` : '';
   const hue = panel.hue ? ` data-hue="${panel.hue}"` : '';
   return `<section class="cells__box"${hue}${panel.title ? ' data-titled="true"' : ''}>${banner}${panel.rows.map(rowHtml).join('')}</section>`;
 }

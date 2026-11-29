@@ -452,7 +452,10 @@ live site loses them (publishing replaces every file).
   A page overrides any of the three with a `chat:` block in its frontmatter
   (`placeholder`, `welcome`, `color`; `src/content.config.ts`). The Reader theme
   panel's **Chat button** sets one of four corners or Off (`gha-chat`,
-  `data-academy-chat`); Off makes no request to context7.com. The widget keeps
+  `data-academy-chat`); Off makes no request to context7.com, and with the button on
+  nothing is requested until the reader's first scroll, pointer move, key press or
+  touch (`engage()` in `src/client/chat-widget.ts`; Context7's reply sets a
+  third-party cookie, which Lighthouse counts against Best Practices). The widget keeps
   a closed shadow root and has only the two bottom corners, so for the top
   corners and the live placeholder the loader lets the widget's `attachShadow`
   through as an open root while it is created and then restores the original;

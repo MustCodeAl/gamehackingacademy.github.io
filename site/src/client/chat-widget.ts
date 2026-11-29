@@ -18,6 +18,13 @@
 // (data-academy-chat on <html>); with it off, nothing is requested from
 // context7.com at all.
 //
+// Even with the button on, the script is not requested until the reader first
+// scrolls, moves the pointer, presses a key or touches the screen. Context7's
+// reply sets a third-party cookie (_cfuvid), and a page that is only loaded,
+// indexed or measured has no use for a chat button, so it never contacts
+// context7.com. The button appears on the reader's first gesture.
+
+//
 // The widget keeps its parts in a closed shadow root, which a page cannot
 // restyle or read. Two refinements need to reach inside: a top corner, and a
 // placeholder that follows the section being read. So while the widget is being
@@ -83,6 +90,17 @@
   var mounted: Mounted | null = null;
   var signature: string | null = null;
   var timer = 0;
+  // True once the reader has interacted with the page; mount() does nothing before.
+  var engaged = false;
+  var INTERACTIONS: readonly string[] = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart", "wheel"];
+
+  function engage(): void {
+    if (engaged) return;
+    engaged = true;
+    INTERACTIONS.forEach(function (name) { window.removeEventListener(name, engage, true); });
+    mount();
+  }
+
 
   // ------------------------------------------------------------------
   // What the page is
@@ -416,7 +434,7 @@
   // Builds the widget for the page and the reader's choice, unless nothing
   // that affects it has changed since the last time.
   function mount(): void {
-    if (!document.body) return;
+    if (!document.body || !engaged) return;
     var choice = setting();
     var color = choice === "off" ? null : accent();
     var next = choice + "|" + color;
@@ -595,7 +613,7 @@
 
   function start() {
     window.addEventListener("scroll", onScroll, { passive: true });
-    mount();
+    INTERACTIONS.forEach(function (name) { window.addEventListener(name, engage, { capture: true, passive: true }); });
     new MutationObserver(function () {
       clearTimeout(timer);
       timer = window.setTimeout(mount, 120);
