@@ -38,7 +38,7 @@ With 12 stamina, the first branch runs and stamina becomes 8. The else branch wo
 
 Move the stamina below the cost, then step forward. The failed branch keeps the original amount; a comparison chooses the path before any subtraction.
 
-Section: Repetition: call the dash function for several inputs.
+Section: Repetition: run the same steps with for, while, and loop.
 
 A for loop repeats a body for each item in a collection. Here the loop tries three dash costs in order, carrying the current stamina into the next attempt:
 
