@@ -58,7 +58,7 @@ An integrity level is not a score for whether software is good or bad. It is one
 
 Section: The target has a security descriptor.
 
-A process object also has a security descriptor. Its DACL—Discretionary Access Control List—describes which trustees (accounts and groups) may receive which rights. When OpenProcess runs, Windows checks the requested rights against this information and the restrictions on protected processes.
+A process object also has a security descriptor. Its DACL (Discretionary Access Control List) describes which trustees (accounts and groups) may receive which rights. When OpenProcess runs, Windows checks the requested rights against this information and the restrictions on protected processes.
 
 This explains a common beginner mistake: “I found the P I D, so why did reading memory fail?” Finding and opening are separate steps with different permissions.
 

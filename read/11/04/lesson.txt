@@ -42,7 +42,7 @@ Look at what changed about the question being asked. The weak version asked “w
 
 Alternative: Group the toy commands by what they change, like sorting tools by their job rather than by the name printed on the handle.
 
-effect_of is now the single place that judgement lives. Adding a command to the lab means classifying it there, and the match makes that unavoidable — leave the new variant out and the code does not compile. The denylist that would have needed extending forever has become a decision the compiler insists you make once.
+effect_of is now the single place that judgement lives. Adding a command to the lab means classifying it there, and the match makes that unavoidable: leave the new variant out and the code does not compile. The denylist that would have needed extending forever has become a decision the compiler insists you make once.
 
 The original policy blocks only the command named WriteMemory; every other name passes, even when writes are disabled. The final if is the call-site fragment inside the lab’s command handler: it shows the shared execution boundary where that decision is used.
 

@@ -100,7 +100,7 @@ Section: Use A I as a helper, not as the source of truth.
 
 A I can create practice questions, compare your explanation with supplied source material, simplify a difficult paragraph, or suggest a small test. Give it the actual source, version, and code when those details matter.
 
-Always check important claims against the program, documentation, or source code. If the answer cannot show where a fact came from, treat it as a lead to verify—not as evidence.
+Always check important claims against the program, documentation, or source code. If the answer cannot show where a fact came from, treat it as a lead to verify, not as evidence.
 
 Section: Optional study reference.
 
@@ -128,13 +128,13 @@ Section: Correct mistakes immediately.
 
 After answering, compare your answer with the source or ask for a correction that uses the source. Mark each important part as:
 
-correct — the meaning matches;
+correct: the meaning matches;
 
-missing — an important part was left out;
+missing: an important part was left out;
 
-incorrect — the answer says something the source does not support;
+incorrect: the answer says something the source does not support;
 
-unclear — the idea may be right, but the wording hides it.
+unclear: the idea may be right, but the wording hides it.
 
 Rewrite only the parts that need work. A correction should tell you why the old answer failed, not merely show a replacement sentence.
 

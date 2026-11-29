@@ -98,7 +98,7 @@ The shift has a bonus. Because a bigger stored exponent always means a bigger nu
 
 Section: Step 4: read the fraction field.
 
-The last 23 bits are the digits after the binary point. In decimal, the digits after the point are worth a tenth, a hundredth, a thousandth — each position a tenth of the one before. In binary each position is worth half the one before:
+The last 23 bits are the digits after the binary point. In decimal, the digits after the point are worth a tenth, a hundredth, a thousandth: each position a tenth of the one before. In binary each position is worth half the one before:
 
 So the fraction 010 0000 … means 0 times ½ + 1 times ¼ + nothing else equals 0.25. That matches the .010 in 1.010 times 2 to the power of 3 from the start of this section.
 
@@ -174,7 +174,7 @@ Following that address through a *const u32 reads all four bytes as the large nu
 
 Section: The pointer’s size comes from the process.
 
-A pointer has to be able to hold any address the process might use. A 32-bit process numbers its memory with 32-bit addresses. That gives it 2 to the power of 32 equals the large number shown possible addresses, from 0 to the large number shown, and a pointer needs all 32 bits — 4 bytes — to name any one of them. What it points to plays no part: a pointer to a single byte and a pointer to a 2,000-byte player object are both 4 bytes. A 64-bit process uses 64-bit addresses, so every pointer in it is 8 bytes.
+A pointer has to be able to hold any address the process might use. A 32-bit process numbers its memory with 32-bit addresses. That gives it 2 to the power of 32 equals the large number shown possible addresses, from 0 to the large number shown, and a pointer needs all 32 bits (4 bytes) to name any one of them. What it points to plays no part: a pointer to a single byte and a pointer to a 2,000-byte player object are both 4 bytes. A 64-bit process uses 64-bit addresses, so every pointer in it is 8 bytes.
 
 Rust’s usize, the pointer-sized whole number from Lesson 3.1, has the same width: 4 bytes in a 32-bit program, 8 in a 64-bit one. So a 64-bit tool reading a 32-bit game’s pointers must read 4 bytes for each one, even though its own usize is 8.
 
@@ -198,7 +198,7 @@ These derivations show where the rounded value of 10.1 comes from. The decoding 
 
 Additional detail: Optional reference: what the rest of the fraction bits are for.
 
-For 10.0, only one fraction bit is set and the other 22 are 0. They are not wasted. They hold finer and finer halves — ⅛, 1/16, 1/32, all the way down to 1/the large number shown — and 10.0 simply does not need any of them, because it is exactly 1.25 times 8. That is like writing 1.the numeric value shown in decimal: the extra zeros are real digits that happen to be zero.
+For 10.0, only one fraction bit is set and the other 22 are 0. They are not wasted. They hold finer and finer halves (⅛, 1/16, 1/32, all the way down to 1/the large number shown), and 10.0 simply does not need any of them, because it is exactly 1.25 times 8. That is like writing 1.the numeric value shown in decimal: the extra zeros are real digits that happen to be zero.
 
 Most numbers are not that tidy. Take 10.1. It is 1.2625 times 8, so the fraction has to be 0.2625. In binary, 0.2625 never ends: its digits settle into 0011 repeating forever, the same way 1 divided by 3 is 0.333… forever in decimal. The 23 bits store as much of it as fits, rounded at the last bit:
 

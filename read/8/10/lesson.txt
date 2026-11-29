@@ -148,6 +148,6 @@ one feature error does not corrupt the rest;
 
 the offline target behaves normally after exit.
 
-The next hook lesson examines the live control-flow changes that this owner must verify and restore. Lesson 9.9 applies the same architecture to rendering: the camera, player positions, and viewport must belong to the same captured update, and every draw must leave the game’s graphics state intact.
+The next hook lesson examines the live control-flow changes that this owner must verify and restore. Lesson 9.9 already used the same ownership split for rendering: the camera, player positions, and viewport must belong to the same captured update, and every draw must leave the game’s graphics state intact.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/8/10/

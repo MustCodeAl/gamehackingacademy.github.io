@@ -172,7 +172,7 @@ Subobject view: which base-class-shaped part does this particular pointer addres
 
 Dynamic type: which most-derived implementation will virtual dispatch choose at this moment?
 
-These answers can differ. A pointer passed to a base-class method may point a few bytes into the complete allocation. A thunk — a tiny compiler-generated stub that runs just before the real function — may adjust this before jumping to the real method. Measuring every observed field from that adjusted pointer can produce negative offsets and a broken layout even though the pointer is valid for its particular base view.
+These answers can differ. A pointer passed to a base-class method may point a few bytes into the complete allocation. A thunk (a tiny compiler-generated stub that runs just before the real function) may adjust this before jumping to the real method. Measuring every observed field from that adjusted pointer can produce negative offsets and a broken layout even though the pointer is valid for its particular base view.
 
 When two candidate bases always differ by the same small constant, they are usually two views of one object. The thunk or call site that adds the constant shows where the adjustment happens, and the constructor, which writes both vptrs, shows how the two views sit inside one allocation.
 

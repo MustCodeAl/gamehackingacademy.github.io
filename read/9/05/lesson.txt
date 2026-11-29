@@ -12,7 +12,7 @@ It can also claim:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-If an installer joins those names directly onto the chosen mod directory.. or an absolute path can escape the folder. Joining is not a containment operation — it is string concatenation with a separator, and it will happily build a path that leads somewhere else entirely:
+If an installer joins those names directly onto the chosen mod directory.. or an absolute path can escape the folder. Joining is not a containment operation: it is string concatenation with a separator, and it will happily build a path that leads somewhere else entirely:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -106,7 +106,7 @@ If validation fails, delete only the known staging directory. The game remains u
 
 Section: Treat file extensions as hints.
 
-Renaming an executable to grass.png does not make it an image. For formats you understand, inspect the magic bytes — fixed bytes at the start of a file that identify its format — and parse headers:
+Renaming an executable to grass.png does not make it an image. For formats you understand, inspect the magic bytes (fixed bytes at the start of a file that identify its format) and parse headers:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

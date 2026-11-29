@@ -180,7 +180,7 @@ Takeaway: remote memory requires a process-aware copy; a cast does not move byte
 
 Notice that Rust 2024 still requires an inner unsafe block inside an unsafe fn. The dangerous operation remains easy to find in review.
 
-Never use unsafe to “make the borrow checker stop complaining.” First understand the ownership problem. In this course, unsafe is reserved for operating-system, graphics, foreign-function-interface (F F I, foreign function interface,) — that is, calls into code compiled from another language — and verified raw-memory boundaries.
+Never use unsafe to “make the borrow checker stop complaining.” First understand the ownership problem. In this course, unsafe is reserved for operating-system, graphics, foreign-function-interface (F F I, foreign function interface,) (that is, calls into code compiled from another language) and verified raw-memory boundaries.
 
 Section: Set up a Windows project.
 

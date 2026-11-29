@@ -1,8 +1,8 @@
 Render Snapshots and Feature Integration
 
-The tool architecture in Lesson 8.9 gives snapshots, commands, features, and cleanup separate owners; this lesson repeats the parts it needs. Rendering adds a timing constraint: positions and the camera that projects them must describe the same captured update. A well-organized tool can still draw incorrect markers if those values come from different moments.
+The next lesson, Lesson 8.9, organizes a whole tool so that snapshots, commands, features, and cleanup each have one owner. This lesson repeats the few parts of that design that rendering needs, so you can read it first. Rendering adds a timing constraint: positions and the camera that projects them must describe the same captured update. A well-organized tool can still draw incorrect markers if those values come from different moments.
 
-This lesson applies that architecture to radar, overlays, aim analysis, and render hooks. The snippets describe interfaces inside a combined tool; the complete dispatcher and patch owners are linked below.
+This lesson applies those ownership rules to radar, overlays, aim analysis, and render hooks. The snippets describe interfaces inside a combined tool; the complete dispatcher and patch owners are linked below.
 
 Section: One frame, one snapshot.
 
@@ -138,7 +138,7 @@ Terminal window
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The complete compiled implementation—including export lookup, the naked cave, exact-byte verification, both graphics modes, and restoration—is in opengl_hooks.rs. The hotkey worker is in dll.rs.
+The complete compiled implementation (including export lookup, the naked cave, exact-byte verification, both graphics modes, and restoration) is in opengl_hooks.rs. The hotkey worker is in dll.rs.
 
 The threshold is a confirmed property of this lesson build, not a universal player detector. Log counts while toggling third-person and adding/removing bots so you can see exactly which models it includes.
 

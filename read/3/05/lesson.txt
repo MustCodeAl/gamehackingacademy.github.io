@@ -36,7 +36,7 @@ Worked through with real numbers, a vector of 32-byte entities might look like t
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The gap between end and capacity_end is the container’s spare room. That is exactly why the count has to come from end rather than from the size of the allocation — using the allocation would report 32 entities, 22 of which were never constructed.
+The gap between end and capacity_end is the container’s spare room. That is exactly why the count has to come from end rather than from the size of the allocation: using the allocation would report 32 entities, 22 of which were never constructed.
 
 Alternative: Think of a bookshelf with empty slots: begin is the left end, end is just after the last book, capacity end is the shelf’s far edge. Count books, not slots.
 

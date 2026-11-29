@@ -14,7 +14,7 @@ In brief: Useful telemetry connects the input, decision, reason, and resulting e
 
 The rule to design against:
 
-Every guarded operation leaves behind enough evidence to reconstruct four things — which target it touched, what it decided, why, and what happened — without dumping secrets or unbounded blobs into the log.
+Every guarded operation leaves behind enough evidence to reconstruct four things (which target it touched, what it decided, why, and what happened) without dumping secrets or unbounded blobs into the log.
 
 Those four are worth naming separately, because a log missing any one of them cannot answer the question you will eventually put to it:
 
@@ -28,7 +28,7 @@ That field earns its place the moment two actions overlap, which on a render thr
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Read that stream the obvious way — pair each effect with the decision just before it — and everything looks correct. The effect at sequence 43 sits right after an allowed decision, so nothing stands out, and the log appears to show two successful operations.
+Read that stream the obvious way (pair each effect with the decision just before it) and everything looks correct. The effect at sequence 43 sits right after an allowed decision, so nothing stands out, and the log appears to show two successful operations.
 
 Now pair by correlation ID instead. The effect at 43 belongs to action 7, and action 7 was denied. Something changed state after a refusal, which is the exact contradiction this lesson exists to catch, and the naive reading walked straight past it.
 

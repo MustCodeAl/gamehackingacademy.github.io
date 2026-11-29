@@ -78,11 +78,11 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Read the target name in parts:
 
-i686 — 32-bit x86 instructions and plain pointers, which store 32-bit addresses;
+i686: 32-bit x86 instructions and plain pointers, which store 32-bit addresses;
 
-pc-windows — Windows is the target operating system;
+pc-windows: Windows is the target operating system;
 
-msvc — use Microsoft’s linker toolchain and its A B I, application binary interface,, the agreed rules for how compiled code lays out data and calls functions.
+msvc: use Microsoft’s linker toolchain and its A B I, application binary interface,, the agreed rules for how compiled code lays out data and calls functions.
 
 Code loaded inside a process must match that process’s architecture (32-bit or 64-bit). A 64-bit D L L, dynamic link library, (a file of code that a program loads while it runs) cannot be loaded into a 32-bit game. The instructions, the registers, the size of stored addresses, and the rules for calling functions also depend on the architecture.
 
@@ -182,9 +182,9 @@ Section: Create recovery snapshots.
 
 Take at least two snapshots:
 
-Clean Windows — after Windows updates, before the lab tools;
+Clean Windows: after Windows updates, before the lab tools;
 
-Ready for lessons — after tools, the 32-bit target, and course code work.
+Ready for lessons: after tools, the 32-bit target, and course code work.
 
 Name snapshots by what they contain. A date alone does not explain which state is safe to restore.
 

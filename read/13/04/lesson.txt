@@ -14,7 +14,7 @@ The rule your decoder has to satisfy:
 
 Decoding an encoded value returns exactly the original value, and any integrity check travelling with it is verified before the decoded value is used for anything.
 
-The second half is the part people skip. A value that decodes cleanly is not the same as a value nobody tampered with — decoding will happily produce a plausible-looking number from bytes somebody edited.
+The second half is the part people skip. A value that decodes cleanly is not the same as a value nobody tampered with: decoding will happily produce a plausible-looking number from bytes somebody edited.
 
 Trace both directions:
 

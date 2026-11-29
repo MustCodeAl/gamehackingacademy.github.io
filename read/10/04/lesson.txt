@@ -26,7 +26,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 As a timeline of calls between your code and Windows, the same five steps look like this:
 
-Step 4 does not report an error. It closes something perfectly real — just not the object you meant. The failure appears later, in unrelated code, at a moment that depends on the exact order in which the program happened to allocate handles. That timing dependence is precisely why double-close bugs are so hard to reproduce and so easy to blame on the wrong component.
+Step 4 does not report an error. It closes something perfectly real, just not the object you meant. The failure appears later, in unrelated code, at a moment that depends on the exact order in which the program happened to allocate handles. That timing dependence is precisely why double-close bugs are so hard to reproduce and so easy to blame on the wrong component.
 
 The ownership rule should be simple:
 

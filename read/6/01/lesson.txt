@@ -80,7 +80,7 @@ Which messages are allowed right now? A login reply makes no sense before a logi
 
 What happens when something is wrong? An unknown message type, a length that does not fit, a message arriving out of turn.
 
-Most of that cannot be worked out by staring at one message’s bytes, because it is not written in them. Both programs have to know it in advance. That is precisely why reverse engineering a protocol means recovering those four answers — and why a byte layout on its own only ever answers the second one.
+Most of that cannot be worked out by staring at one message’s bytes, because it is not written in them. Both programs have to know it in advance. That is precisely why reverse engineering a protocol means recovering those four answers, and why a byte layout on its own only ever answers the second one.
 
 📦 Watch for: the same bytes can be perfectly valid at one point in a conversation and meaningless at another. A protocol model has to check when a message is legal, not only what it contains.
 
@@ -100,7 +100,7 @@ Several layers cooperate when the chat client sends one chat message:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-W M L, Wesnoth Markup Language, is Wesnoth’s own tagged text format for structured data — chat messages, maps, units, and more all get written as bracketed tags such as [message] and [/message] wrapping quoted key="value" fields. It is the serialization format this chapter keeps reversing. The gzip format is a common way to compress data; here it shrinks the W M L text before the length prefix is added.
+W M L, Wesnoth Markup Language, is Wesnoth’s own tagged text format for structured data: chat messages, maps, units, and more all get written as bracketed tags such as [message] and [/message] wrapping quoted key="value" fields. It is the serialization format this chapter keeps reversing. The gzip format is a common way to compress data; here it shrinks the W M L text before the length prefix is added.
 
 When something fails, ask which layer broke. A correct T C P connection does not prove the W M L is valid. A valid gzip stream does not prove the length prefix used the right byte order.
 
@@ -178,7 +178,7 @@ Code example. The code’s comments explain: This bounds connection establishmen
 
 Section: Encryption changes what you can see.
 
-If a protocol uses modern encryption correctly, a packet capture shows encrypted bytes, addresses, sizes, and timing—not readable messages. Do not try to defeat encryption or certificate checks.
+If a protocol uses modern encryption correctly, a packet capture shows encrypted bytes, addresses, sizes, and timing, not readable messages. Do not try to defeat encryption or certificate checks.
 
 For learning, use:
 

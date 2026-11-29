@@ -1,6 +1,6 @@
 From Lua Source to a Tiny Virtual Machine
 
-The earlier Lua lessons used scripts from the outside and defined what the game host would let them do. The computability lesson (Lesson 11.8) then showed how one program can execute another—and why no perfect termination checker can replace a work budget. Now look inside the interpreter. The same small expression has to become operations a virtual machine can execute, and those operations still need limits and useful errors.
+The earlier Lua lessons used scripts from the outside and defined what the game host would let them do. The computability lesson (Lesson 11.8) then showed how one program can execute another, and why no perfect termination checker can replace a work budget. Now look inside the interpreter. The same small expression has to become operations a virtual machine can execute, and those operations still need limits and useful errors.
 
 Section: An interpreter is a pipeline.
 
@@ -42,7 +42,7 @@ That 9 is not decoration. Jump operands are positions in the bytecode vector, so
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Now the operands read as addresses within this listing. JumpIfFalse(9) sends a false condition to index 9, which is exactly where the else branch begins. Jump(11) carries the then branch past the else branch to the Halt. The if/else structure you wrote in Lua has become two jumps and a layout — the compiler kept the meaning and threw away the shape.
+Now the operands read as addresses within this listing. JumpIfFalse(9) sends a false condition to index 9, which is exactly where the else branch begins. Jump(11) carries the then branch past the else branch to the Halt. The if/else structure you wrote in Lua has become two jumps and a layout: the compiler kept the meaning and threw away the shape.
 
 Section: The V M has its own instruction pointer.
 

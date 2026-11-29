@@ -124,7 +124,7 @@ rename a value once its use is clear from the code and from live values;
 
 change a type when the instruction width, whether the value can be negative, what a called A P I, application programming interface,’s documentation says it takes, and the live values all agree;
 
-check the control-flow graph — the map of which instruction can run after which, built by following every jump — when an if or loop looks strange;
+check the control-flow graph (the map of which instruction can run after which, built by following every jump) when an if or loop looks strange;
 
 return to assembly when one incorrect type makes later expressions look impossible.
 

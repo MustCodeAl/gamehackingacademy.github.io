@@ -74,7 +74,7 @@ When Lua requests an action, include the sequence it observed:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The host can reject a request based on a snapshot that is too old. This is safer than pretending copied data is live.
+The host can reject a request based on a snapshot that is too old. This is safer than pretending copied data is live. The small lab host reads only kind and the fields each action needs, so it ignores based_on; enforcing it is one more comparison inside its request function.
 
 The script did nothing wrong: entity 7 really was alive in snapshot 41. The game moved on while the script was deciding, and based_on lets the host see that the request describes a moment that has already passed.
 

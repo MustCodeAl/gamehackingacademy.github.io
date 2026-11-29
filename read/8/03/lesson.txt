@@ -136,7 +136,7 @@ The C P U therefore goes to our D L L instead. Our cave borrows control, preserv
 
 This is a tiny example of control-flow redirection, a computer-science idea used by debuggers, profilers, hot-patching systems, instrumentation tools, and game hooks.
 
-The cave interrupts a function in the middle of its work. That function had values sitting in registers and a comparison result sitting in the flags, and it expects to find all of them untouched when execution resumes. Everything the cave does — including the ordinary Rust inside cave_body — is free to overwrite them. pushfd copies the flags onto the stack and pushad then copies all eight general-purpose registers; popad and popfd restore them in the opposite order, so the interrupted function never notices that anything happened.
+The cave interrupts a function in the middle of its work. That function had values sitting in registers and a comparison result sitting in the flags, and it expects to find all of them untouched when execution resumes. Everything the cave does (including the ordinary Rust inside cave_body) is free to overwrite them. pushfd copies the flags onto the stack and pushad then copies all eight general-purpose registers; popad and popfd restore them in the opposite order, so the interrupted function never notices that anything happened.
 
 There is no universal “save every register” rule. pushfd/pushad is easy to understand for this small 32-bit teaching cave. In a performance-sensitive hook, inspect which values are live and preserve exactly what the inserted code may change. The stack must also be balanced: every push needs a matching pop, and the called function’s convention must agree with the cave.
 

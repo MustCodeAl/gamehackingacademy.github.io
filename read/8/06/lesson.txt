@@ -102,7 +102,7 @@ Section: SendMessageW is not simulated keyboard input.
 
 Every Win32 window has a window procedure that receives numbered messages. SendMessageW invokes that procedure synchronously and waits for it to finish. PostMessageW puts a message on the owning thread’s queue and returns. For a window outside your process, a bounded wait is usually safer than an unlimited one:
 
-Code example. The code’s comments explain: 🛡️ This custom message belongs to our own lab window. It carries only integer values—never a pointer into this process.
+Code example. The code’s comments explain: 🛡️ This custom message belongs to our own lab window. It carries only integer values, never a pointer into this process.
 
 Use PostMessageW when the receiver’s documented contract says queuing is correct and no immediate result is required. Never pass a local pointer in LPARAM to an unrelated process: Windows automatically marshals only certain system messages below WM_USER. A custom WM_APP message is appropriate when both sides share a pointer-free contract.
 

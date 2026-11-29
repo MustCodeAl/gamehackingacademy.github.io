@@ -152,7 +152,7 @@ missing-asset behavior;
 
 uninstall by removing the mod.
 
-When the modified Rotting Zombie runs onto the screen with the changed name, statistics, and blue sprite background, you have changed the actual unit’s data and artwork—not a stand-in format.
+When the modified Rotting Zombie runs onto the screen with the changed name, statistics, and blue sprite background, you have changed the actual unit’s data and artwork, not a stand-in format.
 
 Section: Keep a manifest.
 

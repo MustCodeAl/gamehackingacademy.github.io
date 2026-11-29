@@ -92,7 +92,7 @@ Create snapshots in unit tests:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-The most valuable bot code—geometry, state, timing, and failure handling—does not need unsafe and does not need the target running.
+The most valuable bot code (geometry, state, timing, and failure handling) does not need unsafe and does not need the target running.
 
 Section: Wire it to Flare 1.12 after the D L L, dynamic link library, lessons.
 

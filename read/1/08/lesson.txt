@@ -12,7 +12,7 @@ People use the word for several kinds of storage, and mixing them up causes a lo
 
 There are layers because no single technology is fast, large, cheap, and permanent all at once. Fast memory costs a lot, so you get a little of it. Cheap storage is slow, so it holds the things you are not using this instant.
 
-From here on, when this book says “memory” it means R A M, random access memory. That is where your health value lives while you are playing. Turn the computer off and it is gone — which is exactly why saving a game has to write a file to the drive.
+From here on, when this book says “memory” it means R A M, random access memory. That is where your health value lives while you are playing. Turn the computer off and it is gone, which is exactly why saving a game has to write a file to the drive.
 
 Section: Memory is a very long row of numbered boxes.
 
@@ -26,7 +26,7 @@ Section: Inside a byte: eight bits and their place values.
 
 A bit is a single switch that is either 0 or 1. A byte is eight bits in a row. The question is how eight 0s and 1s can mean a number like 100.
 
-The answer is the same trick ordinary numbers use: position. In the decimal number 100, the 1 is worth a hundred only because of where it sits. Each position in decimal is worth ten times the position to its right — ones, tens, hundreds, thousands.
+The answer is the same trick ordinary numbers use: position. In the decimal number 100, the 1 is worth a hundred only because of where it sits. Each position in decimal is worth ten times the position to its right: ones, tens, hundreds, thousands.
 
 Binary works the same way, except each position is worth two times the position to its right. Starting from the right, the eight positions in a byte are worth:
 
@@ -42,7 +42,7 @@ Section: Why everything is in hex.
 
 Eight 0s and 1s are tiring to read, so people write bytes in hexadecimal, which is base 16. It counts with sixteen digits: 0 to 9, then A to F standing for 10 to 15.
 
-Hex fits bits perfectly. Four bits have the place values 8, 4, 2, and 1, so they can hold anything from 0 (all off) to 15 (all on) — exactly the range of one hex digit. Split a byte into two halves of four bits and each half becomes one hex digit:
+Hex fits bits perfectly. Four bits have the place values 8, 4, 2, and 1, so they can hold anything from 0 (all off) to 15 (all on), exactly the range of one hex digit. Split a byte into two halves of four bits and each half becomes one hex digit:
 
 That is the whole reason debuggers use hex: two hex digits are always exactly one byte, so you can see where each byte starts and ends. The same number written in decimal, 100, hides that. It gets more obvious with bigger numbers: decimal 4096 looks arbitrary, while hexadecimal 1 0 0 0 (1 times 16 times 16 times 16 equals 4096) is clearly a round figure in memory terms.
 
@@ -70,19 +70,19 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Section: Bigger values use neighbouring boxes.
 
-One box holds one byte, and one byte only goes up to 255. Anything bigger has to spill into the boxes next door. A u32 — the type name for an unsigned 32-bit whole number, explained properly below — uses four boxes in a row.
+One box holds one byte, and one byte only goes up to 255. Anything bigger has to spill into the boxes next door. A u32 (the type name for an unsigned 32-bit whole number, explained properly below) uses four boxes in a row.
 
 Section: Byte order, and why hex dumps look backwards.
 
 Once a value spans several boxes, the value needs a byte order: which box holds the low byte, then the next byte, and so on.
 
-Think about the decimal number 1,234. The leading 1 is worth the most — it means a thousand. The trailing 4 is worth the least. The bytes inside a multi-byte value work the same way, and the byte worth the least is called the least-significant byte.
+Think about the decimal number 1,234. The leading 1 is worth the most: it means a thousand. The trailing 4 is worth the least. The bytes inside a multi-byte value work the same way, and the byte worth the least is called the least-significant byte.
 
 Windows games on x86 and x86-64 put the least-significant byte in the lowest-numbered box. That arrangement is called little endian.
 
 Example1,000 in four boxes
 
-Each box counts in units 256 times bigger than the box before it, because one byte holds 256 different values — the same reason each decimal column counts in units ten times bigger than the one to its right. So the four boxes of a u32 count ones, 256s, 256 times 256 equals 65,536s, and 256 times 256 times 256 equals 16,777,216s. Here is the number 1,000, which is hexadecimal 3 E 8 in hex:
+Each box counts in units 256 times bigger than the box before it, because one byte holds 256 different values: the same reason each decimal column counts in units ten times bigger than the one to its right. So the four boxes of a u32 count ones, 256s, 256 times 256 equals 65,536s, and 256 times 256 times 256 equals 16,777,216s. Here is the number 1,000, which is hexadecimal 3 E 8 in hex:
 
 The practical effect is that reading a hex dump left to right shows the bytes in the opposite order from how you would write the number: E8 03 00 00, not 00 00 03 E8.
 
@@ -96,7 +96,7 @@ Section: Three facts that are easy to blur together.
 
 Look again at those four boxes. There are three separate things going on:
 
-hexadecimal 1 0 0 0 is a location — which box;
+hexadecimal 1 0 0 0 is a location: which box;
 
 64 00 00 00 is a pattern of bytes starting in that box;
 
@@ -124,7 +124,7 @@ The ranges come from counting patterns. One bit has 2 patterns, and every extra 
 
 Section: One pattern, two readings.
 
-u32 and f32 are both four bytes, but they use those 32 bits in completely different ways. A u32 reads all 32 bits as one whole number. An f32 splits them into three parts — a sign, a power of two, and the digits of the number — much as scientific notation writes 1,500 as 1.5 times 10 to the power of 3.
+u32 and f32 are both four bytes, but they use those 32 bits in completely different ways. A u32 reads all 32 bits as one whole number. An f32 splits them into three parts (a sign, a power of two, and the digits of the number), much as scientific notation writes 1,500 as 1.5 times 10 to the power of 3.
 
 So one four-byte pattern holds two totally different numbers, depending on which type you ask for:
 
@@ -146,9 +146,9 @@ When you inspect a compiled game without useful debug information, many source n
 
 how many bytes an instruction reads or writes at once: 1, 2, 4, or 8;
 
-which kind of instruction does it — x86 has separate instructions for floating-point values, so a float load means an f32 or f64;
+which kind of instruction does it: x86 has separate instructions for floating-point values, so a float load means an f32 or f64;
 
-what the code does with the result — compares it with a signed or unsigned test, adds it to an address, passes it to a drawing function;
+what the code does with the result: compares it with a signed or unsigned test, adds it to an address, passes it to a drawing function;
 
 how the bytes change when you make the game change;
 
@@ -158,9 +158,9 @@ This is also why a memory scanner asks what kind of value you are hunting before
 
 Section: A pointer is a number that happens to be an address.
 
-Every value so far has been data about the game: 100 gold, 10.0 metres per second. A pointer is a value too — an ordinary number, stored in ordinary bytes, in an ordinary box. What makes it a pointer is only what that number means: it is the address of something else.
+Every value so far has been data about the game: 100 gold, 10.0 metres per second. A pointer is a value too: an ordinary number, stored in ordinary bytes, in an ordinary box. What makes it a pointer is only what that number means: it is the address of something else.
 
-Nothing in the bytes marks them as a pointer. 00 50 00 00 could be the number 20,480 — hexadecimal 5 0 is 80, and 80 times 256 equals 20,480 — or it could be a pointer to address hexadecimal 5 0 0 0, which is the same number written in hex. As always, the code that reads them decides which.
+Nothing in the bytes marks them as a pointer. 00 50 00 00 could be the number 20,480 (hexadecimal 5 0 is 80, and 80 times 256 equals 20,480) or it could be a pointer to address hexadecimal 5 0 0 0, which is the same number written in hex. As always, the code that reads them decides which.
 
 Here is the whole idea. Four ordinary bytes at hexadecimal 2 0 0 0:
 
@@ -170,7 +170,7 @@ Read address hexadecimal 2 0 0 0 and you get hexadecimal 5 0 0 0. That is not th
 
 Think of a library catalogue card. The card is not the book. It sits in a drawer at its own location, and all it carries is a shelf number. Finding the book is two separate steps: read the card, then walk to the shelf.
 
-That comparison is worth keeping because it survives being pushed on. The drawer slot is hexadecimal 2 0 0 0. The shelf number written on the card is hexadecimal 5 0 0 0. The book is the player object. And here is the part that matters most: if a librarian removes that book and shelves a different one in the gap, your card still reads hexadecimal 5 0 0 0 and still sends you confidently to a real shelf holding a real book — the wrong one. Nothing about the card looks damaged.
+That comparison is worth keeping because it survives being pushed on. The drawer slot is hexadecimal 2 0 0 0. The shelf number written on the card is hexadecimal 5 0 0 0. The book is the player object. And here is the part that matters most: if a librarian removes that book and shelves a different one in the gap, your card still reads hexadecimal 5 0 0 0 and still sends you confidently to a real shelf holding a real book: the wrong one. Nothing about the card looks damaged.
 
 In memory terms, the game frees the player object and later stores a different object at hexadecimal 5 0 0 0. The pointer at hexadecimal 2 0 0 0 still holds hexadecimal 5 0 0 0, so reading through it returns the other object’s bytes. That is what can go wrong with a stale pointer. Lesson 3.10 shows the address-reuse example in memory.
 
@@ -198,7 +198,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Three different numbers, doing three different jobs. The base says where the object starts. The offset says how far in the field is. The sum says where to read.
 
-An offset is not an address and it is not the health value. On its own it means nothing at all — hexadecimal 3 0 is just “48 bytes along from something.”
+An offset is not an address and it is not the health value. On its own it means nothing at all: hexadecimal 3 0 is just “48 bytes along from something.”
 
 Offsets matter because they may outlast one address. The object’s base address may land somewhere new every time the game starts, while the health field can remain 48 bytes into the same object layout for that build. Verify the offset again when the game or layout changes.
 

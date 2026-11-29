@@ -34,7 +34,7 @@ The simplified Player class above leaves out many fields, so it does not match t
 
 Notice the gaps. We have not claimed that every byte between hexadecimal 0 C and hexadecimal 4 0 is useless. Those bytes may contain velocity, dimensions, pointers, flags, or padding. Unknown means unproven, not empty.
 
-Padding is especially easy to miss. CPUs and compilers often place a field at an aligned address — usually a multiple of that field’s own size — leaving unused bytes in between. Take a one-byte dead flag, then a four-byte health, then a four-byte yaw, declared in that order. They produce a layout with a hole in it:
+Padding is especially easy to miss. CPUs and compilers often place a field at an aligned address (usually a multiple of that field’s own size) leaving unused bytes in between. Take a one-byte dead flag, then a four-byte health, then a four-byte yaw, declared in that order. They produce a layout with a hole in it:
 
 The three bytes at +hexadecimal 0 1, +hexadecimal 0 2, and +hexadecimal 0 3 hold nothing meaningful. They exist only so that health begins at a multiple of four. If you assume fields sit back to back and put health at +hexadecimal 0 1, then every offset after it is wrong by three bytes, and each read returns a value stitched together from pieces of two neighboring fields. ❌
 

@@ -46,7 +46,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Double the depth while keeping the sideways offset unchanged and the point moves half as far from the screen center, so an object twice as far away looks half as wide and half as tall. A perspective matrix stores this division in w so the G P U, graphics processing unit, can delay it until after clipping.
 
-If w is zero, the division is undefined. In the convention used in this lesson, where a point in front of the camera has a positive w, a negative w puts the point behind the camera — and the division still yields a perfectly ordinary-looking coordinate, with both signs flipped. This is the classic overlay bug: an enemy standing directly behind the player gets drawn on screen in front, mirrored to the opposite side, with the box sliding the wrong way as they move. Nothing crashes and no number looks obviously wrong, so world-to-screen code must skip any point whose w is at or below a small positive threshold before producing pixels, as the clip_w test in Transform a point does.
+If w is zero, the division is undefined. In the convention used in this lesson, where a point in front of the camera has a positive w, a negative w puts the point behind the camera, and the division still yields a perfectly ordinary-looking coordinate, with both signs flipped. This is the classic overlay bug: an enemy standing directly behind the player gets drawn on screen in front, mirrored to the opposite side, with the box sliding the wrong way as they move. Nothing crashes and no number looks obviously wrong, so world-to-screen code must skip any point whose w is at or below a small positive threshold before producing pixels, as the clip_w test in Transform a point does.
 
 Section: What field of view and aspect ratio change.
 
@@ -54,9 +54,9 @@ The vertical field of view fov_y determines how much of the world fits from top 
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Here is where that comes from. Picture the frustum at some depth d straight ahead of the camera. Half the vertical field of view is the angle from the center line up to the top edge of what the camera sees, so — for a right triangle with that angle and an adjacent side of length d — the frustum’s half-height at that depth is d times tan(fov_y / 2). A point sitting exactly on that top edge has view_y equals d times tan(fov_y / 2), and it needs to land at the very top of the screen, NDC y equals 1. Since screen_y is proportional to view_y / view_depth, the scale factor that sends tan(fov_y / 2) to 1 is its reciprocal: y_scale equals 1 / tan(fov_y / 2).
+Here is where that comes from. Picture the frustum at some depth d straight ahead of the camera. Half the vertical field of view is the angle from the center line up to the top edge of what the camera sees, so, for a right triangle with that angle and an adjacent side of length d, the frustum’s half-height at that depth is d times tan(fov_y / 2). A point sitting exactly on that top edge has view_y equals d times tan(fov_y / 2), and it needs to land at the very top of the screen, NDC y equals 1. Since screen_y is proportional to view_y / view_depth, the scale factor that sends tan(fov_y / 2) to 1 is its reciprocal: y_scale equals 1 / tan(fov_y / 2).
 
-Concrete numbers make the zoom effect visible. At fov_y equals 90 degrees, half the angle is 45 degrees and tan(45 degrees) equals 1, so y_scale equals 1. Narrow the field of view to 60 degrees: half the angle is 30 degrees, tan(30 degrees) approximately 0.577, and y_scale approximately 1.732 — a bigger multiplier, so the same view_y / view_depth now produces a larger NDC value and the scene looks zoomed in. A smaller field of view makes tan(fov_y / 2) smaller, so the scale grows and the view zooms in.
+Concrete numbers make the zoom effect visible. At fov_y equals 90 degrees, half the angle is 45 degrees and tan(45 degrees) equals 1, so y_scale equals 1. Narrow the field of view to 60 degrees: half the angle is 30 degrees, tan(30 degrees) approximately 0.577, and y_scale approximately 1.732: a bigger multiplier, so the same view_y / view_depth now produces a larger NDC value and the scene looks zoomed in. A smaller field of view makes tan(fov_y / 2) smaller, so the scale grows and the view zooms in.
 
 One practical trap sits in that formula. Trigonometric functions take radians, not degrees. Passing 90.0 where 1.5708 was expected produces a scale that is wrong by a wide margin, and the symptom is a scene that looks nothing like a camera view rather than an obviously wrong number. Convert at the boundary and put the unit in the variable name.
 
@@ -116,7 +116,7 @@ A wrong answer to the first and a wrong answer to the second can cancel, and nei
 
 Additional detail: Optional reference: how two layout mistakes cancel.
 
-Those three interact in a way that actively hides mistakes. Transposing a matrix swaps its rows and columns, and switching between row-vector and column-vector multiplication has precisely the same effect on the arithmetic. Two wrong answers therefore cancel, and the transform appears to work — for the wrong reasons:
+Those three interact in a way that actively hides mistakes. Transposing a matrix swaps its rows and columns, and switching between row-vector and column-vector multiplication has precisely the same effect on the arithmetic. Two wrong answers therefore cancel, and the transform appears to work: for the wrong reasons:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
@@ -156,7 +156,7 @@ Use Euclidean or view-space distance for range labels. Use projected depth to te
 
 In brief: Projected depth belongs to the camera’s depth convention; use world or view-space distance when displaying a range in metres.
 
-If all markers move incorrectly, the likely problem is matrix layout or coordinate conventions—not a random “scale constant.”
+If all markers move incorrectly, the likely problem is matrix layout or coordinate conventions, not a random “scale constant.”
 
 Section: Find the matrix by behavior.
 

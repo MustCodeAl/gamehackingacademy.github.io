@@ -4,17 +4,17 @@ Section: Break the problem into layers.
 
 An aim-assistance experiment contains three different problems:
 
-Snapshot — where are the camera and candidates right now?
+Snapshot: where are the camera and candidates right now?
 
-Decision — which candidate is valid and closest to the crosshair?
+Decision: which candidate is valid and closest to the crosshair?
 
-Action — where and when should the verified view-angle update happen?
+Action: where and when should the verified view-angle update happen?
 
 Keep these layers separate. Most of the interesting work belongs in safe, testable code.
 
 Each step trusts the output of the step before it, and the steps before the maths, the snapshot and the validation, are the ones that quietly break.
 
-If the snapshot mixed two frames together, flawless trigonometry will aim confidently at where something used to be. If validation mistook a reused entity slot for a live one, the ranking step will happily pick a target that no longer exists. Neither failure looks like a maths error — the numbers are all beautifully computed — which is what makes them hard to find.
+If the snapshot mixed two frames together, flawless trigonometry will aim confidently at where something used to be. If validation mistook a reused entity slot for a live one, the ranking step will happily pick a target that no longer exists. Neither failure looks like a maths error (the numbers are all beautifully computed), which is what makes them hard to find.
 
 Maths cannot repair a bad snapshot. It can only give the wrong answer more decimal places.
 
@@ -58,7 +58,7 @@ Enable dbgpos 1 and showstats 1, search for the displayed yaw as a float, and fo
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-First prove the layout by adding 1.0 to (*local).yaw once per update. Your view should spin smoothly. If it does not, stop—the build or layout is wrong.
+First prove the layout by adding 1.0 to (*local).yaw once per update. Your view should spin smoothly. If it does not, stop: the build or layout is wrong.
 
 Section: Calculate desired angles.
 
@@ -132,7 +132,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Two degrees, and the sign says which way to turn.
 
-rem_euclid rather than % is the part worth remembering. Rust’s % takes its sign from the left operand, so -178 % 360 is -178, and the formula would hand back -358 — the long way round, which is the exact bug the function exists to prevent. rem_euclid always returns a non-negative remainder, which is what makes the wrap correct for negative inputs.
+rem_euclid rather than % is the part worth remembering. Rust’s % takes its sign from the left operand, so -178 % 360 is -178, and the formula would hand back -358: the long way round, which is the exact bug the function exists to prevent. rem_euclid always returns a non-negative remainder, which is what makes the wrap correct for negative inputs.
 
 Section: Select the smallest valid error.
 
@@ -174,7 +174,7 @@ Narration: A marker tied to an entity’s feet can follow the character correctl
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-A model is rigged once in a resting posture called the bind pose — arms down, standing straight — and every vertex is authored relative to its bone as that bone sits in that one fixed posture. bone_bind_inverse undoes the bone’s original resting transform, leaving the vertex expressed purely relative to the bone, with the authoring pose divided back out. skeleton_pose then reapplies the bone’s current, animated transform, and entity_world places the whole rig in the level. Skip the bind-inverse step and every point stays glued to the character’s resting pose no matter how the animation actually moves.
+A model is rigged once in a resting posture called the bind pose (arms down, standing straight), and every vertex is authored relative to its bone as that bone sits in that one fixed posture. bone_bind_inverse undoes the bone’s original resting transform, leaving the vertex expressed purely relative to the bone, with the authoring pose divided back out. skeleton_pose then reapplies the bone’s current, animated transform, and entity_world places the whole rig in the level. Skip the bind-inverse step and every point stays glued to the character’s resting pose no matter how the animation actually moves.
 
 The exact matrix order depends on convention. The important distinction is that a bone’s local coordinates are not world coordinates until the hierarchy has been accumulated. A constant z offset may work for one stance and fail while crouching, jumping, or using a different model.
 
@@ -184,7 +184,7 @@ For an instantaneous hitscan query, aim at the current coherent target point. Fo
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Get from one line to the other by squaring both sides — legal here because both sides are distances, so neither can be negative. Write q equals p - o for the target’s position relative to the shooter, so the constraint reads |q + vt| equals st. Squaring a vector’s length turns it into a dot product with itself (|x|² equals x dot x), which expands like ordinary multiplication:
+Get from one line to the other by squaring both sides: legal here because both sides are distances, so neither can be negative. Write q equals p - o for the target’s position relative to the shooter, so the constraint reads |q + vt| equals st. Squaring a vector’s length turns it into a dot product with itself (|x|² equals x dot x), which expands like ordinary multiplication:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 

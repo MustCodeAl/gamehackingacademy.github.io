@@ -64,7 +64,7 @@ That supports a tentative contract:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-extern "system" selects the platform’s Windows A B I, application binary interface,—application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level A P I, application programming interface. unsafe is required here: the compiler cannot prove that a raw address really points to a function with this exact contract.
+extern "system" selects the platform’s Windows A B I, application binary interface: application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level A P I, application programming interface. unsafe is required here: the compiler cannot prove that a raw address really points to a function with this exact contract.
 
 Section: Where each part of the contract shows up.
 

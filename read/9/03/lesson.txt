@@ -16,7 +16,7 @@ Inside it, browse to env\austria. These six images form the Austria map’s skyb
 
 Section: Prove the file.
 
-Make a reversible test change—such as a bright corner mark—while preserving:
+Make a reversible test change (such as a bright corner mark) while preserving:
 
 width and height;
 

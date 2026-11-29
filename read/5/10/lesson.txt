@@ -6,7 +6,7 @@ Lesson 7.3 wrapped glDrawElements by its exported name, and the Urban Terror wal
 
 An export is a function a D L L, dynamic link library, makes findable by name. Ask GetProcAddress for Present in d3d11.dll, or inspect that D L L’s export list: the method is not there. Neither are DrawIndexed and Draw. The public names are mostly creators such as D3D11CreateDevice, not the method that runs once per frame. Lesson 5.3 showed where a P E, portable executable, file stores its export list; this lookup now uses that file-format detail.
 
-This is not obfuscation. Direct3D is built on COM, the Component Object Model — Microsoft’s convention for handing out objects whose methods are reached through a table of function pointers rather than by name. COM does not expose methods as exports. It exposes objects.
+This is not obfuscation. Direct3D is built on COM, the Component Object Model: Microsoft’s convention for handing out objects whose methods are reached through a table of function pointers rather than by name. COM does not expose methods as exports. It exposes objects.
 
 Section: A COM interface stores a table of methods.
 
@@ -50,7 +50,7 @@ Do not copy that absolute pointer from a separate helper process into a game. Ea
 
 Section: Do this to a program you wrote.
 
-The target here is your own program. Write a minimal Direct3D 11 program — a window, a device, a swap chain, a clear-and-present loop — and hook that. Every mistake is then yours to observe, and nothing depends on a specific game build.
+The target here is your own program. Write a minimal Direct3D 11 program (a window, a device, a swap chain, a clear-and-present loop) and hook that. Every mistake is then yours to observe, and nothing depends on a specific game build.
 
 The vtable commonly lives on a protected page: the program can read the slot, but a normal write fails. VirtualProtect temporarily makes the pointer-sized slot writable. Save both the original pointer and the previous protection, write the replacement, then restore the protection immediately. A shared vtable slot can affect every object using that table in this process, so the experiment must also restore the pointer when it ends:
 
@@ -62,7 +62,7 @@ Restore the previous protection rather than leaving the page writable. A page yo
 
 Section: The replacement must match the A B I exactly.
 
-A COM method has a hidden first parameter — the interface pointer, the same this you met in Lesson 3.11 — and uses the system convention:
+A COM method has a hidden first parameter (the interface pointer, the same this you met in Lesson 3.11) and uses the system convention:
 
 In brief: A COM method receives its interface pointer before the visible arguments; the replacement must include that hidden receiver.
 
@@ -70,7 +70,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 Forget the first parameter and every argument shifts by one position. The call still runs, sync_interval reads whatever was in the this register, and the failure looks like a rendering glitch rather than a signature mistake.
 
-Return the HRESULT you received from the original. Callers check it, and Present genuinely can fail — a lost device returns an error the game is expecting to handle.
+Return the HRESULT you received from the original. Callers check it, and Present genuinely can fail: a lost device returns an error the game is expecting to handle.
 
 Section: The lifecycle is where hooks actually break.
 
@@ -80,11 +80,11 @@ Terminal window
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Installing twice saves your own replacement as “the original.” The replacement then forwards to itself, and the stack overflows on the next frame — far from the second install, which is what makes it confusing. Refuse the second install by checking whether the slot already holds your function.
+Installing twice saves your own replacement as “the original.” The replacement then forwards to itself, and the stack overflows on the next frame, far from the second install, which is what makes it confusing. Refuse the second install by checking whether the slot already holds your function.
 
 Restoring blindly discards whoever installed after you. If another tool hooked the same slot later, writing your saved pointer back removes their replacement and leaves them forwarding to a function no longer in the table. Restore only when the slot still holds your own function.
 
-Holding a lock across the forwarded call deadlocks — that is, two paths end up each waiting for something the other holds, and neither ever continues. The original is free to re-enter the hooked path. Copy the original pointer out, release the lock, then call — the lab does exactly this and says why in a comment.
+Holding a lock across the forwarded call deadlocks, that is, two paths end up each waiting for something the other holds, and neither ever continues. The original is free to re-enter the hooked path. Copy the original pointer out, release the lock, then call: the lab does exactly this and says why in a comment.
 
 The device can be recreated underneath you. A resolution change or an alt-tab causes ResizeBuffers, and in Direct3D 9 a lost device causes Reset. Cached textures, render targets, and fonts created against the old device are invalid afterwards. Treat those calls as the signal to drop and rebuild anything you allocated.
 

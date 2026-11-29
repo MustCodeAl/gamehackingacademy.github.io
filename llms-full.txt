@@ -206,7 +206,7 @@ actual source, version, and code when those details matter.
 
 Always check important claims against the program, documentation, or source
 code. If the answer cannot show where a fact came from, treat it as a lead to
-verify—not as evidence.
+verify, not as evidence.
 
 ## Optional study reference
 
@@ -244,10 +244,10 @@ lesson did not support, such as “state is only what I can see on the screen.�
 After answering, compare your answer with the source or ask for a correction
 that uses the source. Mark each important part as:
 
-- **correct** — the meaning matches;
-- **missing** — an important part was left out;
-- **incorrect** — the answer says something the source does not support;
-- **unclear** — the idea may be right, but the wording hides it.
+- **correct**: the meaning matches;
+- **missing**: an important part was left out;
+- **incorrect**: the answer says something the source does not support;
+- **unclear**: the idea may be right, but the wording hides it.
 
 Rewrite only the parts that need work. A correction should tell you *why* the
 old answer failed, not merely show a replacement sentence.
@@ -656,7 +656,7 @@ differently.
 
 A player supplies **input**, such as clicking the Buy button or pressing a
 movement key. The game interprets that input as a requested action. It checks
-its current **state**—the information it remembers about the world—and
+its current **state** (the information it remembers about the world) and
 calculates any accepted change. It then draws or plays an **output** that the
 player can perceive. A common game loop repeats those steps as play
 continues:
@@ -2408,7 +2408,7 @@ the result. A matching number is therefore a candidate, not a conclusion.
 
 The fastest way to get completely lost is to open a memory scanner and
 start searching before deciding what you are asking. You can end up with
-hundreds of addresses—numbered locations in the game's running memory—with
+hundreds of addresses (numbered locations in the game's running memory) with
 no way to tell which matters and no record of
 which ones you have ruled out. A scanner finds values that match a
 question; a debugger can later show the instruction that reads or writes
@@ -2935,10 +2935,10 @@ rustup target add i686-pc-windows-msvc
 
 Read the target name in parts:
 
-- `i686` — 32-bit x86 instructions and plain pointers, which store
+- `i686`: 32-bit x86 instructions and plain pointers, which store
   32-bit addresses;
-- `pc-windows` — Windows is the target operating system;
-- `msvc` — use Microsoft's linker toolchain and its ABI, the agreed rules for how compiled code lays out data and calls functions.
+- `pc-windows`: Windows is the target operating system;
+- `msvc`: use Microsoft's linker toolchain and its ABI, the agreed rules for how compiled code lays out data and calls functions.
 
 Code loaded *inside* a process must match that process's architecture (32-bit or 64-bit). A 64-bit
 DLL (a file of code that a program loads while it runs) cannot be loaded into a 32-bit game. The instructions, the registers,
@@ -3019,8 +3019,8 @@ can cause many follow-up messages.
 
 Take at least two snapshots:
 
-- **Clean Windows** — after Windows updates, before the lab tools;
-- **Ready for lessons** — after tools, the 32-bit target, and course code work.
+- **Clean Windows**: after Windows updates, before the lab tools;
+- **Ready for lessons**: after tools, the 32-bit target, and course code work.
 
 Name snapshots by what they contain. A date alone does not explain which state
 is safe to restore.
@@ -3152,7 +3152,7 @@ permanent all at once. Fast memory costs a lot, so you get a little of it. Cheap
 storage is slow, so it holds the things you are not using this instant.
 
 From here on, when this book says "memory" it means RAM. That is where your
-health value lives while you are playing. Turn the computer off and it is gone —
+health value lives while you are playing. Turn the computer off and it is gone,
 which is exactly why saving a game has to write a file to the drive.
 
 ## Memory is a very long row of numbered boxes
@@ -3183,7 +3183,7 @@ row. The question is how eight 0s and 1s can mean a number like 100.
 
 The answer is the same trick ordinary numbers use: position. In the decimal
 number 100, the 1 is worth a hundred only because of where it sits. Each
-position in decimal is worth ten times the position to its right — ones, tens,
+position in decimal is worth ten times the position to its right: ones, tens,
 hundreds, thousands.
 
 Binary works the same way, except each position is worth **two** times the
@@ -3220,7 +3220,7 @@ which is base 16. It counts with sixteen digits: `0` to `9`, then `A` to `F`
 standing for 10 to 15.
 
 Hex fits bits perfectly. Four bits have the place values 8, 4, 2, and 1, so they
-can hold anything from 0 (all off) to 15 (all on) — exactly the range of one hex
+can hold anything from 0 (all off) to 15 (all on), exactly the range of one hex
 digit. Split a byte into two halves of four bits and each half becomes one hex
 digit:
 
@@ -3292,14 +3292,14 @@ println!("{}", u32::from_str_radix("64", 16).unwrap());  // 100
 ## Bigger values use neighbouring boxes
 
 One box holds one byte, and one byte only goes up to 255. Anything bigger has to
-spill into the boxes next door. A `u32` — the type name for an unsigned 32-bit
-whole number, explained properly below — uses four boxes in a row.
+spill into the boxes next door. A `u32` (the type name for an unsigned 32-bit
+whole number, explained properly below) uses four boxes in a row.
 
 ### Byte order, and why hex dumps look backwards
 
 Once a value spans several boxes, the value needs a byte order: which box holds the low byte, then the next byte, and so on.
 
-Think about the decimal number 1,234. The leading 1 is worth the most — it means
+Think about the decimal number 1,234. The leading 1 is worth the most: it means
 a thousand. The trailing 4 is worth the least. The bytes inside a multi-byte
 value work the same way, and the byte worth the least is called the
 **least-significant** byte.
@@ -3310,7 +3310,7 @@ lowest-numbered box</HoverCard>. That arrangement is called **little endian**.
 <Example title="1,000 in four boxes">
 
 Each box counts in units 256 times bigger than the box before it, because one
-byte holds 256 different values — the same reason each decimal column counts in
+byte holds 256 different values: the same reason each decimal column counts in
 units ten times bigger than the one to its right. So the four boxes of a `u32`
 count ones, 256s, 256 × 256 = 65,536s, and 256 × 256 × 256 = 16,777,216s. Here
 is the number 1,000, which is `0x3E8` in hex:
@@ -3342,7 +3342,7 @@ Now the four boxes from the start of the lesson make sense. `64 00 00 00` is
 
 Look again at those four boxes. There are three separate things going on:
 
-- `0x1000` is a **location** — which box;
+- `0x1000` is a **location**: which box;
 - `64 00 00 00` is a **pattern of bytes** starting in that box;
 - `100` is one **interpretation** of that pattern.
 
@@ -3409,7 +3409,7 @@ and 32-bit patterns and shows which patterns the negative numbers use.
 
 `u32` and `f32` are both four bytes, but they use those 32 bits in completely
 different ways. A `u32` reads all 32 bits as one whole number. An `f32` splits
-them into three parts — a sign, a power of two, and the digits of the number —
+them into three parts (a sign, a power of two, and the digits of the number),
 much as scientific notation writes 1,500 as 1.5 × 10³.
 
 So one four-byte pattern holds two totally different numbers, depending on which
@@ -3464,9 +3464,9 @@ instructions, and those instructions provide clues about how the game *uses*
 the bytes:
 
 - how many bytes an instruction reads or writes at once: 1, 2, 4, or 8;
-- which kind of instruction does it — x86 has separate instructions for
+- which kind of instruction does it: x86 has separate instructions for
   floating-point values, so a float load means an `f32` or `f64`;
-- what the code does with the result — compares it with a signed or unsigned
+- what the code does with the result: compares it with a signed or unsigned
   test, adds it to an address, passes it to a drawing function;
 - how the bytes change when you make the game change;
 - whether nearby bytes behave like parts of the same object.
@@ -3485,12 +3485,12 @@ search for one can never find the other.
 ## A pointer is a number that happens to be an address
 
 Every value so far has been data about the game: 100 gold, 10.0 metres per
-second. A **pointer** is a value too — an ordinary number, stored in ordinary
+second. A **pointer** is a value too: an ordinary number, stored in ordinary
 bytes, in an ordinary box. What makes it a pointer is only what that number
 *means*: it is the address of something else.
 
 Nothing in the bytes marks them as a pointer. `00 50 00 00` could be the number
-20,480 — `0x50` is 80, and 80 × 256 = 20,480 — or it could be a pointer to
+20,480 (`0x50` is 80, and 80 × 256 = 20,480) or it could be a pointer to
 address `0x5000`, which is the same number written in hex. As always, the code
 that reads them decides which.
 
@@ -3528,7 +3528,7 @@ drawer slot is `0x2000`. The shelf number written on the card is `0x5000`. The
 book is the player object. And here is the part that matters most: if a
 librarian removes that book and shelves a different one in the gap, your card
 still reads `0x5000` and still sends you confidently to a real shelf holding a
-real book — the wrong one. Nothing about the card looks damaged.
+real book: the wrong one. Nothing about the card looks damaged.
 
 In memory terms, the game frees the player object and later stores a different
 object at `0x5000`. The pointer at `0x2000` still holds `0x5000`, so reading
@@ -3600,7 +3600,7 @@ object starts. The **offset** says how far in the field is. The sum says where
 to read.
 
 An offset is not an address and it is not the health value. On its own it means
-nothing at all — `0x30` is just "48 bytes along from something."
+nothing at all: `0x30` is just "48 bytes along from something."
 
 Offsets matter because they may outlast one address. The object's base address
 may land somewhere new every time the game starts, while the health field can
@@ -4343,8 +4343,8 @@ types in it:
 - rename a value once its use is clear from the code and from live values;
 - change a type when the instruction width, whether the value can be negative, what a called API's documentation says it takes, and the live
   values all agree;
-- check the control-flow graph — the map of which instruction can run after
-  which, built by following every jump — when an `if` or loop looks strange;
+- check the control-flow graph (the map of which instruction can run after
+  which, built by following every jump) when an `if` or loop looks strange;
 - return to assembly when one incorrect type makes later expressions look
   impossible.
 
@@ -4535,8 +4535,8 @@ internal game function can be resolved here; a call into a DLL still needs the
 DLL's address at run time.
 
 After that, many internal names have served their purpose. Debug
-information can be kept — the Microsoft toolchain often puts it in a
-separate `.pdb` file — but the EXE does not need it to run. Imports and
+information can be kept (the Microsoft toolchain often puts it in a
+separate `.pdb` file), but the EXE does not need it to run. Imports and
 exports can still carry names in the executable; the next section shows
 why an imported function name may remain.
 
@@ -4562,8 +4562,8 @@ starting address.
 
 **Where the DLL functions will be.** The linker knows the game calls
 `MessageBoxW` in `user32.dll`, but not the address, which will not exist until
-the DLL is mapped. So it writes down the requirement — which DLL, which
-function — and leaves a table of slots for the loader to fill with real
+the DLL is mapped. So it writes down the requirement (which DLL, which
+function) and leaves a table of slots for the loader to fill with real
 addresses. That table is the <HoverCard kind="reference" href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format" body="Microsoft's PE format specification describes the import tables, including the Import Address Table, field by field.">Import Address Table</HoverCard>:
 
 <MemoryStrip
@@ -4573,7 +4573,7 @@ addresses. That table is the <HoverCard kind="reference" href="https://learn.mic
   caption="One Import Address Table slot. The game's code calls through the slot, so the call works only once the loader has written the real address there."
 />
 
-Lesson 6.5 hooks a program's own copy of this table — a technique that works
+Lesson 6.5 hooks a program's own copy of this table: a technique that works
 precisely because the linker left the address for someone else to fill in.
 
 ## The loader turns a file into a process
@@ -5353,8 +5353,8 @@ Summary: Pause on an instruction or memory access, inspect registers, memory, an
 
 A breakpoint asks the debugger to pause when a specific event happens. The two kinds we use most are:
 
-- **code breakpoint** — pause when the CPU reaches an instruction;
-- **memory breakpoint** — pause when code reads, writes, or executes at an address.
+- **code breakpoint**: pause when the CPU reaches an instruction;
+- **memory breakpoint**: pause when code reads, writes, or executes at an address.
 
 The pause is useful because the thread's register state and instruction location
 are still available. A code breakpoint normally stops before its instruction;
@@ -5396,7 +5396,7 @@ A hardware breakpoint uses CPU debug registers to watch a small address range. I
 />
 
 The debug registers can watch for a write, for a read *or* write, or for an
-execute — x86 has no read-only setting. A debugger that offers a pure read
+execute: x86 has no read-only setting. A debugger that offers a pure read
 breakpoint implements it another way, usually with page protection.
 
 Choose the narrowest event that answers your question:
@@ -5407,8 +5407,8 @@ Choose the narrowest event that answers your question:
 
 Access breakpoints can fire constantly. More pauses do not automatically mean more understanding.
 
-Hardware watchpoints are limited resources—x86 provides only a small number of
-debug-address registers per thread—and supported widths/alignment are
+Hardware watchpoints are limited resources: x86 provides only a small number of
+debug-address registers per thread, and supported widths/alignment are
 restricted. A debugger may emulate larger memory watches with guarded pages (whole 4096-byte blocks of memory that trap on any access),
 which is noisier because unrelated data on the same page can trigger.
 
@@ -5681,10 +5681,10 @@ Launch Wesnoth, begin a local match, and find the gold address again. Then attac
 
 The CPU view contains four useful areas:
 
-- disassembly—the instructions near the current position;
-- registers—the CPU’s current scratch values;
-- dump—raw memory;
-- stack—return addresses and temporary data.
+- disassembly: the instructions near the current position;
+- registers: the CPU’s current scratch values;
+- dump: raw memory;
+- stack: return addresses and temporary data.
 
 <Frame caption="The CPU view: disassembly, registers, dump, and stack.">
 
@@ -6258,8 +6258,8 @@ You find gold at `0x1234_5678`, restart the game, and the address is different. 
 
 Two common reasons are:
 
-- **dynamic allocation** — the game asks for memory while it runs;
-- **ASLR**, short for Address Space Layout Randomization — Windows loads modules (the EXE and each DLL) at different base addresses between runs.
+- **dynamic allocation**: the game asks for memory while it runs;
+- **ASLR**, short for Address Space Layout Randomization: Windows loads modules (the EXE and each DLL) at different base addresses between runs.
 
 Virtual addresses belong to one process. The same numeric address in two different processes can name completely different physical memory, and a freed address can later be reused for another allocation in the same process.
 
@@ -6350,14 +6350,14 @@ read the pointer there     ->  0x0691_A200    the current player
 read four bytes there      ->  250            the value you wanted
 ```
 
-Notice the rhythm: add, read, add, read — and then at the last step, add and
+Notice the rhythm: add, read, add, read, and then at the last step, add and
 stop. That final `+ 0x30` produces the address *of* gold, not a pointer to
 somewhere else. Reading a pointer there instead would take the number 250,
 treat it as an address, and try to read memory at `0x0000_00FA`.
 
 That is the “one dereference too many” mistake, and it has a recognizable
-signature: the error names a very small address. Ordinary game values —
-health, gold, ammunition — are small numbers, so when one is mistakenly used
+signature: the error names a very small address. Ordinary game values
+(health, gold, ammunition) are small numbers, so when one is mistakenly used
 as an address it points at the very bottom of the address space, where nothing
 is mapped. An error mentioning an address below a few thousand almost always
 means you dereferenced a value instead of a pointer.
@@ -6395,7 +6395,7 @@ A result is not automatically correct. Validate it across several clean restarts
 - end at the expected value;
 - fail safely when a pointer is null or unreadable.
 
-A pointer scan finds numeric relationships that existed in its snapshots. It does not prove ownership. Large offsets, very long chains, and links through short-lived allocations are more likely to be coincidences. Normal gameplay tests—opening menus, changing maps, loading a save—exercise those ownership assumptions.
+A pointer scan finds numeric relationships that existed in its snapshots. It does not prove ownership. Large offsets, very long chains, and links through short-lived allocations are more likely to be coincidences. Normal gameplay tests (opening menus, changing maps, loading a save) exercise those ownership assumptions.
 
 <MarginNote kind="narration">A path that breaks after you load a new map probably ran through a short-lived object. Testing across menus and loads exposes that before you rely on it.</MarginNote>
 
@@ -6771,11 +6771,11 @@ flowchart TD
 
 A responsible detour has:
 
-1. **hook site** — the instructions being replaced;
-2. **saved bytes** — an exact copy of those original instructions;
-3. **cave** — memory where the new code can execute;
-4. **extra logic** — the observation or change;
-5. **return address** — the first untouched instruction after the hook.
+1. **hook site**: the instructions being replaced;
+2. **saved bytes**: an exact copy of those original instructions;
+3. **cave**: memory where the new code can execute;
+4. **extra logic**: the observation or change;
+5. **return address**: the first untouched instruction after the hook.
 
 If any one is wrong, the game may crash or behave strangely.
 
@@ -6803,7 +6803,7 @@ A five-byte jump written over it covers `8B 01 8D 74 26` and strands the final
 leftover tail of a `lea`.” It sees a fresh byte stream beginning with `00`,
 which starts a completely different instruction that swallows whatever follows
 as its operands. Execution continues confidently into nonsense, and the crash
-usually surfaces somewhere unrelated a few instructions later — which is what
+usually surfaces somewhere unrelated a few instructions later, which is what
 makes this mistake so hard to diagnose after the fact.
 
 <MemoryStrip
@@ -7583,7 +7583,7 @@ and bounds; use checked address arithmetic for remote memory.
 Notice that Rust 2024 still requires an inner `unsafe` block inside an `unsafe fn`. The dangerous operation remains easy to find in review.
 
 :::caution
-Never use `unsafe` to “make the borrow checker stop complaining.” First understand the ownership problem. In this course, `unsafe` is reserved for operating-system, graphics, foreign-function-interface (FFI) — that is, calls into code compiled from another language — and verified raw-memory boundaries.
+Never use `unsafe` to “make the borrow checker stop complaining.” First understand the ownership problem. In this course, `unsafe` is reserved for operating-system, graphics, foreign-function-interface (FFI) (that is, calls into code compiled from another language) and verified raw-memory boundaries.
 :::
 
 ## Set up a Windows project
@@ -8208,7 +8208,7 @@ fn decode_records(bytes: &[u8]) -> Result<Vec<u16>, &'static str> {
 The buffer `[4, 0, 9, 0]` decodes as two little-endian numbers, 4 and 9.
 Appending `255` makes this complete-packet parser return an error. For a
 stream being received in pieces, keeping that byte for the next read may
-be appropriate; [Lesson 8.1](/pages/6/01/) explains that distinction.
+be appropriate; [Lesson 9.1](/pages/6/01/) explains that distinction.
 This function fixes the group size at two. A zero size would panic.
 
 <MarginNote kind="clarify">chunks_exact does not certify that the entire buffer contains complete records. Checking the remainder supplies that guarantee.</MarginNote>
@@ -8728,7 +8728,7 @@ ordinary returns and panic unwinding; an abort, process termination, or
 deliberately forgotten owner can skip them. A remote-memory patch also has
 thread, memory-protection, and write-failure conditions that this local guard
 does not address. The [handle owner in Lesson 3.1](/pages/3/01/) and
-[hook removal in Lesson 6.10](/pages/13/05/) show those separate responsibilities.
+[hook removal in Lesson 8.10](/pages/13/05/) show those separate responsibilities.
 
 ## Make fallible cleanup explicit
 
@@ -9118,7 +9118,7 @@ patterns do, which lets hardware compare floats cheaply.
 ### Step 4: read the fraction field
 
 The last 23 bits are the digits after the binary point. In decimal, the digits
-after the point are worth a tenth, a hundredth, a thousandth — each position a
+after the point are worth a tenth, a hundredth, a thousandth: each position a
 tenth of the one before. In binary each position is worth **half** the one
 before:
 
@@ -9295,7 +9295,7 @@ pointee type controls a pointer that moves.
 A pointer has to be able to hold any address the process might use. A 32-bit
 process numbers its memory with 32-bit addresses. That gives it 2³² =
 4,294,967,296 possible addresses, from 0 to 4,294,967,295, and a pointer needs
-all 32 bits — 4 bytes — to name any one of them. What it points to plays no
+all 32 bits (4 bytes) to name any one of them. What it points to plays no
 part: a pointer to a single byte and a pointer to a 2,000-byte player object are
 both 4 bytes. A 64-bit process uses 64-bit addresses, so every pointer in it is
 8 bytes.
@@ -9362,8 +9362,8 @@ convert values.
 <Accordion title="Optional reference: what the rest of the fraction bits are for">
 
 For 10.0, only one fraction bit is set and the other 22 are 0. They are not
-wasted. They hold finer and finer halves — ⅛, 1/16, 1/32, all the way down to
-1/8,388,608 — and 10.0 simply does not need any of them, because it is exactly
+wasted. They hold finer and finer halves (⅛, 1/16, 1/32, all the way down to
+1/8,388,608), and 10.0 simply does not need any of them, because it is exactly
 1.25 × 8. That is like writing 1.2500000 in decimal: the extra zeros are real
 digits that happen to be zero.
 
@@ -10083,7 +10083,7 @@ The simplified `Player` class above leaves out many fields, so it does not match
 Notice the gaps. We have not claimed that every byte between `0x0C` and `0x40` is useless. Those bytes may contain velocity, dimensions, pointers, flags, or padding. **Unknown means unproven**, not empty.
 
 Padding is especially easy to miss. CPUs and compilers often place a field at an
-aligned address — usually a multiple of that field's own size — leaving unused
+aligned address (usually a multiple of that field's own size) leaving unused
 bytes in between. Take a one-byte dead flag, then a four-byte `health`, then a four-byte `yaw`, declared in that order. They produce a layout with a
 hole in it:
 
@@ -10835,8 +10835,8 @@ When inspecting object-oriented code, separate three questions:
    choose at this moment?
 
 These answers can differ. A pointer passed to a base-class method may point a
-few bytes into the complete allocation. A **thunk** — a tiny compiler-generated
-stub that runs just before the real function — may adjust
+few bytes into the complete allocation. A **thunk** (a tiny compiler-generated
+stub that runs just before the real function) may adjust
 `this` before jumping to the real method. Measuring every observed field from
 that adjusted pointer can produce negative offsets and a broken layout even
 though the pointer is valid for its particular base view.
@@ -10977,7 +10977,7 @@ capacity_end - begin = 0x400 = 4×256         = 1024 bytes
 
 The gap between `end` and `capacity_end` is the container's spare room. That is
 exactly why the count has to come from `end` rather than from the size of the
-allocation — using the allocation would report 32 entities, 22 of which were
+allocation: using the allocation would report 32 entities, 22 of which were
 never constructed.
 
 <MarginNote kind="alternative">Think of a bookshelf with empty slots: begin is the left end, end is just after the last book, capacity end is the shelf's far edge. Count books, not slots.</MarginNote>
@@ -11402,8 +11402,8 @@ The screen may show “Ford,” but memory stores bytes. An **encoding** explain
 
 Common forms include:
 
-- UTF-8—used by `String` and `str`;
-- UTF-16—<HoverCard kind="reference" href="https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings" body="Microsoft's guide to strings in Windows programs explains wide characters, the A and W versions of an API, and Unicode.">many Windows “wide” APIs</HoverCard>;
+- UTF-8: used by `String` and `str`;
+- UTF-16: <HoverCard kind="reference" href="https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings" body="Microsoft's guide to strings in Windows programs explains wide characters, the A and W versions of an API, and Unicode.">many Windows “wide” APIs</HoverCard>;
 - older single-byte encodings;
 - null-terminated C strings.
 
@@ -11746,7 +11746,7 @@ engine functions too.
 
 Outside games, software that works this way is called a **framework**. A web
 framework owns the loop that waits for requests and calls the handler you
-registered for each address, so the same question — who calls whom — sorts
+registered for each address, so the same question (who calls whom) sorts
 those tools too.
 
 <MarginNote kind="alternative">A library is a toolbox you reach into when you need it. An engine is more like a stage manager who calls your cue when it is your turn.</MarginNote>
@@ -12108,7 +12108,7 @@ Engines are built by developers who need to debug them, and many ship with those
 debugging tools still inside.
 
 The rendering lessons will use some of these tools. Lesson 7.2 uses Urban Terror's **console variables**
-— named settings the engine exposes — to switch entity drawing on and off.
+(named settings the engine exposes) to switch entity drawing on and off.
 Lessons 7.5 and 7.6 open AssaultCube's console with `~` and use commands such as
 `idlebots 1`, `dbgpos 1`, and `showstats 1` to freeze the bots and print
 positions on screen.
@@ -12201,11 +12201,11 @@ show nearly every one in a few dozen lines.
 Most commercial games are built on a small number of large engines. Three you
 will meet often:
 
-- **Unity** — game logic is usually written in C#, which changes how you find
+- **Unity**: game logic is usually written in C#, which changes how you find
   data, as Lesson 11.2 explains;
-- **Unreal** — C++ engine code, with a visual scripting system called
+- **Unreal**: C++ engine code, with a visual scripting system called
   Blueprints;
-- **Godot** — an open-source engine whose games are scripted in its own
+- **Godot**: an open-source engine whose games are scripted in its own
   GDScript language or in C#.
 
 Games built on the same engine may share code, naming patterns, and file
@@ -12348,7 +12348,7 @@ product, which gives the record's address.
 This is an illustrative shape, not a claimed byte-for-byte Wesnoth listing.
 
 The constant is the useful part. You do not have to infer the record size by
-finding two players and subtracting their addresses — the instruction states
+finding two players and subtracting their addresses: the instruction states
 it, because the compiler had to know the stride to generate this code at all.
 Read it off, then confirm it against two real players rather than trusting a
 single instruction.
@@ -12543,7 +12543,7 @@ for player in read_players(&process, table, count, &layout)? {
 
 </Frame>
 
-Refresh slowly—once or twice per second is enough for a learning tool. Constant reads waste CPU and make failures harder to follow.
+Refresh slowly: once or twice per second is enough for a learning tool. Constant reads waste CPU and make failures harder to follow.
 
 ## Exact Wesnoth 1.14.9 stat path
 
@@ -14167,7 +14167,7 @@ fn chooses_the_nearest_enemy() {
 }
 ```
 
-The most valuable bot code—geometry, state, timing, and failure handling—does not need `unsafe` and does not need the target running.
+The most valuable bot code (geometry, state, timing, and failure handling) does not need `unsafe` and does not need the target running.
 
 ## Wire it to Flare 1.12 after the DLL lessons
 
@@ -14299,7 +14299,7 @@ before any tile two steps away, and so on outward. So the first time BFS
 reaches a tile, it must have arrived by the fewest possible steps: a shorter
 route would have come out of the queue earlier and got there first.
 
-Notice what that guarantee rests on — every move costing the same. As soon as
+Notice what that guarantee rests on: every move costing the same. As soon as
 some tiles cost more to enter, such as deep water, rough ground, or a slope,
 “fewest steps” and “cheapest route” stop being the same question, and BFS
 confidently answers the wrong one. Closing that gap is what A-Star is for.
@@ -17073,8 +17073,8 @@ So the signature keeps the first four bytes and wildcards the last four:
 29 47 04 E8 ?? ?? ?? ??
 ```
 
-Wildcards are not “bytes we forgot.” Each one here has a stated reason —
-“relative call displacement, changes whenever code moves” — and that written
+Wildcards are not “bytes we forgot.” Each one here has a stated reason:
+“relative call displacement, changes whenever code moves”, and that written
 reason is the difference between a wildcard and a shrug. Too few wildcards make
 the signature fragile. Too many make it common and ambiguous.
 
@@ -17896,7 +17896,7 @@ For floating-point scans, exact byte equality is sometimes useful and sometimes 
 
 <Badge text="Windows VM" variant="note" />
 
-Start one supported course game with a value you can change visibly—for example, gold in Wesnoth—and run:
+Start one supported course game with a value you can change visibly (for example, gold in Wesnoth) and run:
 
 ```powershell
 .\target\i686-pc-windows-msvc\release\memory_scanner.exe wesnoth.exe 100
@@ -18150,7 +18150,7 @@ detour must decode whole instructions before deciding how many bytes to replace.
 
 <MemoryStrip
   cells="=48|=89|=D8|=C3"
-  groups="0-2:`mov rax, rbx` — REX prefix + opcode + ModR/M|3-3:`ret` — opcode only"
+  groups="0-2:`mov rax, rbx`: REX prefix + opcode + ModR/M|3-3:`ret`: opcode only"
   caption="The test bytes from `decodes_simple_64_bit_function` later in this lesson. Here `48 89 D8` encodes `mov rax, rbx` in 64-bit mode, followed by `C3` for `ret`. For comparison, Lesson 2.3's `B8 19 00 00 00` encoded `mov eax, 25` in 32-bit mode. An opcode selects an operation; a prefix or ModR/M byte appears only when that instruction needs it."
 />
 
@@ -19348,7 +19348,7 @@ a particular architecture and Windows build, not as a public API contract.
 <MemoryStrip
   cells="+0x00=TEB start|=· · ·|+0x60=PEB pointer"
   marks="2"
-  caption="x86-64: the same fields are wider — 8 bytes instead of 4 — so the PEB pointer lands at `0x60` instead, roughly twice as far in."
+  caption="x86-64: the same fields are wider (8 bytes instead of 4) so the PEB pointer lands at `0x60` instead, roughly twice as far in."
 />
 
 ## Why the course tool uses ToolHelp
@@ -19736,7 +19736,7 @@ An integrity level is not a score for whether software is good or bad. It is one
 
 ## The target has a security descriptor
 
-A process object also has a security descriptor. Its **DACL**—Discretionary Access Control List—describes which trustees (accounts and groups) may receive which rights. When `OpenProcess` runs, Windows checks the requested rights against this information and the restrictions on protected processes.
+A process object also has a security descriptor. Its **DACL** (Discretionary Access Control List) describes which trustees (accounts and groups) may receive which rights. When `OpenProcess` runs, Windows checks the requested rights against this information and the restrictions on protected processes.
 
 This explains a common beginner mistake: “I found the PID, so why did reading memory fail?” Finding and opening are separate steps with different permissions.
 
@@ -20032,14 +20032,14 @@ sequenceDiagram
     Code->>Windows: OpenProcess(...)
     Windows-->>Code: handle 0x12C (the process)
     Code->>Windows: CloseHandle(0x12C)
-    Note over Windows: correct — slot 0x12C is now free
+    Note over Windows: correct: slot 0x12C is now free
     Code->>Windows: CreateFile(log file)
     Windows-->>Code: handle 0x12C (the log file)
     Code->>Windows: CloseHandle(0x12C) again
     Note over Windows: the log file closes instead,<br/>and nothing reports an error
 ```
 
-Step 4 does not report an error. It closes something perfectly real — just not
+Step 4 does not report an error. It closes something perfectly real, just not
 the object you meant. The failure appears later, in unrelated code, at a moment
 that depends on the exact order in which the program happened to allocate
 handles. That timing dependence is precisely why double-close bugs are so hard
@@ -20279,7 +20279,7 @@ Other APIs return borrowed handles whose documentation says another component ow
 flowchart TD
     H["a HANDLE value"] --> Q{"does the API's contract say<br/>you now own a new handle?"}
     Q -->|"yes, e.g. OpenProcess,<br/>CreateEventW"| O["wrap as OwnedHandle:<br/>Drop calls CloseHandle"]
-    Q -->|"no — pseudo-handle<br/>or borrowed handle"| B["never pass it to CloseHandle"]
+    Q -->|"no: pseudo-handle<br/>or borrowed handle"| B["never pass it to CloseHandle"]
 ```
 
 Before wrapping a handle, answer:
@@ -20371,7 +20371,7 @@ in the game or scanner.
 
 ## State, type, and protection answer different questions
 
-Windows describes a region using three groups of facts — and they are independent axes, not a hierarchy:
+Windows describes a region using three groups of facts, and they are independent axes, not a hierarchy:
 
 <MarginNote kind="brief">Region state, mapping type, and access protection describe different facts; check all relevant fields before reading.</MarginNote>
 
@@ -20453,7 +20453,7 @@ if returned == 0 {
     break;
 }
 
-// 📏 Move from the returned base—not merely from `current`—to the first address
+// 📏 Move from the returned base (not merely from `current`) to the first address
 // after this entire run of pages with identical attributes.
 let next = (information.BaseAddress as usize)
     .checked_add(information.RegionSize)
@@ -20758,7 +20758,7 @@ sequenceDiagram
     participant Overlay as overlay thread
     Update->>State: write x position
     Overlay->>State: read x, y, and health
-    Note over Overlay: sees the new x with the old<br/>y and health — a state that<br/>never existed
+    Note over Overlay: sees the new x with the old<br/>y and health: a state that<br/>never existed
     Update->>State: write y position
 ```
 
@@ -21192,7 +21192,7 @@ That supports a tentative contract:
 type GhaStart = unsafe extern "system" fn(argument: *mut core::ffi::c_void) -> u32;
 ```
 
-`extern "system"` selects the platform's Windows **ABI**—application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level API. `unsafe` is required here: the compiler cannot prove that a raw address really points to a function with this exact contract.
+`extern "system"` selects the platform's Windows **ABI**: application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level API. `unsafe` is required here: the compiler cannot prove that a raw address really points to a function with this exact contract.
 
 ## Where each part of the contract shows up
 
@@ -22271,7 +22271,7 @@ fn ask_lab_window_to_refresh(window: HWND) -> anyhow::Result<usize> {
     let mut message_result = 0_usize;
 
     // 🛡️ This custom message belongs to our own lab window. It carries only
-    // integer values—never a pointer into this process.
+    // integer values, never a pointer into this process.
     let delivered = unsafe {
         SendMessageTimeoutW(
             window,
@@ -22729,7 +22729,7 @@ The producer (the sampler) never waits for disk. The consumer (the writer thread
 
 A **fault** is one thing going wrong: the disk pauses, a queue fills, the target
 closes, or the writer thread exits. A **failure** is the recorder breaking its
-promise to the learner—for example, inventing continuous data after samples
+promise to the learner, for example, inventing continuous data after samples
 were lost or labeling an incomplete file as clean.
 
 The design cannot prevent every fault. It can keep each one from becoming a
@@ -23336,7 +23336,7 @@ missing conversion looks like.
 
 ## A basis defines the local axes
 
-A **basis** is the set of directions you measure coordinates against — the
+A **basis** is the set of directions you measure coordinates against: the
 rulers you are holding up. A camera basis usually holds `right`, `up`, and
 `forward`.
 
@@ -23377,9 +23377,9 @@ formula with the wrong convention is still a wrong result.
 
 Many first-person games describe view direction with:
 
-- **yaw**—turn left or right;
-- **pitch**—look up or down;
-- **roll**—tilt sideways.
+- **yaw**: turn left or right;
+- **pitch**: look up or down;
+- **roll**: tilt sideways.
 
 To point toward a target, first find the difference:
 
@@ -23405,11 +23405,11 @@ fn aim_angles(delta: Vec3) -> (f32, f32) {
 `atan2` handles all four directions around a circle. Ordinary `atan(y / x)` loses information and breaks when `x` is zero.
 
 Run real numbers through it. Put the camera at the origin and a target at
-`(3.0, 4.0, 0.0)` — three units along `x`, four along `y`, no height
+`(3.0, 4.0, 0.0)`: three units along `x`, four along `y`, no height
 difference. `delta.y.atan2(delta.x)` is `atan2(4, 3) ≈ 53.13°`, so the target
 sits about 53 degrees around from the positive `x` axis. `flat_distance` is
 `hypot(3, 4) = 5`: the straight-line distance across the ground, ignoring
-height entirely. With `delta.z = 0`, pitch is `atan2(0, 5) = 0°` — level, as
+height entirely. With `delta.z = 0`, pitch is `atan2(0, 5) = 0°`: level, as
 expected. Raise the target to `(3.0, 4.0, 5.0)` instead and pitch becomes
 `atan2(5, 5) = 45°`: the target is now as far up as it is away, a 45-degree
 climb.
@@ -23525,7 +23525,7 @@ Every transform a renderer uses is just a choice of numbers in those rows. Ones
 down the diagonal and zeros elsewhere copy the point unchanged. Twos in the
 first three diagonal entries, with the final diagonal entry still `1`, double
 the spatial coordinates while keeping `w = 1`; that scales the model. The `d` entry is added
-no matter what the input was, which is exactly what moving something requires —
+no matter what the input was, which is exactly what moving something requires,
 and it is why a 3D point is carried as four numbers rather than three. That
 trailing `1` exists to give `d` something to multiply.
 
@@ -23670,7 +23670,7 @@ linear transforms must keep the origin fixed. That restriction is easy to
 confirm for yourself: multiplying any 3×3 matrix by the point `(0, 0, 0)`
 multiplies every entry in the matrix by zero, so the answer is always
 `(0, 0, 0)` again. No arrangement of nine numbers can shift the origin
-somewhere else — and shifting everything by a fixed amount is precisely what
+somewhere else, and shifting everything by a fixed amount is precisely what
 translation means. **Homogeneous coordinates** add a
 fourth component so translation fits into the same matrix pipeline as rotation and
 scale:
@@ -23929,7 +23929,7 @@ them into primitives. A vertex is a record, not merely a position:
 
 An **index buffer** stores integer vertex references. For example, two triangles
 forming a square can share four vertices instead of duplicating six. In an indexed
-draw, `count` usually says how many indices to consume—not how many unique vertices,
+draw, `count` usually says how many indices to consume, not how many unique vertices,
 triangles, or objects exist. With triangle topology and no primitive restart,
 `count / 3` is the submitted triangle count, but clipping and degenerate triangles
 mean it is still not the number of visible triangles.
@@ -24468,7 +24468,7 @@ ordered sequence of vertex indices:
 
 The call does not directly identify a model. OpenGL combines those indices with
 the currently bound vertex attributes, textures, transforms, and other state. One
-character may require several draws—body, head, weapon, shadow—and one draw may
+character may require several draws (body, head, weapon, shadow) and one draw may
 contain many instances or a batch of unrelated objects.
 
 <MarginNote kind="brief">A draw request identifies submitted geometry and bound state, not one complete game object.</MarginNote>
@@ -24687,8 +24687,8 @@ struct DrawFingerprint {
 `call_site` distinguishes engine submission paths, but compiler inlining and
 updates can change it. `texture` can identify a material in one scene, but skins,
 quality settings, and atlases can change it. A feature can be trusted to
-identify a category only after changing one thing at a time — the model, the
-map, a graphics setting — leaves it pointing at the same objects.
+identify a category only after changing one thing at a time (the model, the
+map, a graphics setting) leaves it pointing at the same objects.
 
 This is a classification problem. A threshold such as `count > 500` separates the examples you observed, not necessarily the concept “player.” Test it against weapons, detailed scenery, menus, different models, and different graphics settings. Report false positives (something your classifier caught that is not a player) and false negatives (a player your classifier missed) instead of quietly turning a correlation into a definition.
 
@@ -24765,7 +24765,7 @@ inherits:
 depth buffer after projection, by remapping the normalized `-1..1` range onto
 whatever window-space interval you pass in. The default call is
 `glDepthRange(0.0, 1.0)`: keep every fragment's real depth. Calling
-`glDepthRange(0.0, 0.0)` instead collapses that mapping to a single point —
+`glDepthRange(0.0, 0.0)` instead collapses that mapping to a single point:
 every fragment's stored depth becomes `0.0`, the value reserved for the
 nearest possible surface, no matter how far away the vertex actually was.
 `GL_LEQUAL` passes a fragment whose depth is less than or equal to the stored
@@ -25040,7 +25040,7 @@ walls in bright red. If the HUD, world, or later effects stay tinted, those
 assumed defaults did not match the state owned by that render pass.
 
 :::caution
-This is an exact-build, best-effort fallback—not general OpenGL state
+This is an exact-build, best-effort fallback, not general OpenGL state
 restoration. It assumes texture and color arrays are normally enabled,
 `GL_COLOR_MATERIAL` is normally disabled, the current color is white, the depth
 range is `0..1`, and the depth function is `GL_LEQUAL`. A renderer may legally
@@ -25277,7 +25277,7 @@ discriminant = 0    the ray grazes the surface          -> one touch point
 discriminant > 0    the ray passes through it           -> enters and exits
 ```
 
-That is why two roots appear when it is positive — one where the ray enters and
+That is why two roots appear when it is positive: one where the ray enters and
 one where it leaves. The nearer ray hit
 is `t = -b - sqrt(discriminant)`, provided `t ≥ 0`. If the origin is inside the
 sphere, the nearer root may be negative and the farther root must be considered.
@@ -25653,7 +25653,7 @@ When tracing the producer, identify:
 
 The implementation is tied to the offline bot-match state model. A multiplayer server may own hit and firing decisions, so a crosshair result read from the local client does not decide what the server accepts.
 
-The lasting skill is finding an existing semantic result—“the object under the crosshair”—and representing its normal, missing, and invalid states cleanly.
+The lasting skill is finding an existing semantic result (“the object under the crosshair”) and representing its normal, missing, and invalid states cleanly.
 
 ---
 ## Lesson 7.6 — Aim Geometry and Target Selection
@@ -25666,9 +25666,9 @@ Summary: Connect vectors to yaw, pitch, angular error, target ranking, how anima
 
 An aim-assistance experiment contains three different problems:
 
-1. **Snapshot** — where are the camera and candidates right now?
-2. **Decision** — which candidate is valid and closest to the crosshair?
-3. **Action** — where and when should the verified view-angle update happen?
+1. **Snapshot**: where are the camera and candidates right now?
+2. **Decision**: which candidate is valid and closest to the crosshair?
+3. **Action**: where and when should the verified view-angle update happen?
 
 Keep these layers separate. Most of the interesting work belongs in safe, testable code.
 
@@ -25693,8 +25693,8 @@ the snapshot and the validation, are the ones that quietly break.
 If the snapshot mixed two frames together, flawless trigonometry will aim
 confidently at where something used to be. If validation mistook a reused entity
 slot for a live one, the ranking step will happily pick a target that no longer
-exists. Neither failure looks like a maths error — the numbers are all
-beautifully computed — which is what makes them hard to find.
+exists. Neither failure looks like a maths error (the numbers are all
+beautifully computed), which is what makes them hard to find.
 
 Maths cannot repair a bad snapshot. It can only give the wrong answer more decimal places.
 
@@ -25797,7 +25797,7 @@ const ENTITY_LIST: *const *const *mut AssaultCubePlayer =
 const PLAYER_COUNT: *const i32 = 0x0050_F500 as *const i32;
 ```
 
-First prove the layout by adding `1.0` to `(*local).yaw` once per update. Your view should spin smoothly. If it does not, stop—the build or layout is wrong.
+First prove the layout by adding `1.0` to `(*local).yaw` once per update. Your view should spin smoothly. If it does not, stop: the build or layout is wrong.
 
 ## Calculate desired angles
 
@@ -26000,7 +26000,7 @@ Two degrees, and the sign says which way to turn.
 
 `rem_euclid` rather than `%` is the part worth remembering. Rust's `%` takes
 its sign from the left operand, so `-178 % 360` is `-178`, and the formula
-would hand back `-358` — the long way round, which is the exact bug the
+would hand back `-358`: the long way round, which is the exact bug the
 function exists to prevent. `rem_euclid` always returns a non-negative
 remainder, which is what makes the wrap correct for negative inputs.
 
@@ -26127,8 +26127,8 @@ fixed offset. Animation changes bone positions each frame.
 bone_world = entity_world × skeleton_pose × bone_bind_inverse × local_point
 ```
 
-A model is rigged once in a resting posture called the **bind pose** — arms
-down, standing straight — and every vertex is authored relative to its bone as
+A model is rigged once in a resting posture called the **bind pose** (arms
+down, standing straight), and every vertex is authored relative to its bone as
 that bone sits in that one fixed posture. `bone_bind_inverse` undoes the
 bone's original resting transform, leaving the vertex expressed purely
 relative to the bone, with the authoring pose divided back out. `skeleton_pose`
@@ -26154,7 +26154,7 @@ shooter position `o`, solve for a positive time `t`:
 (v·v - s²)t² + 2((p-o)·v)t + (p-o)·(p-o) = 0
 ```
 
-Get from one line to the other by squaring both sides — legal here because
+Get from one line to the other by squaring both sides: legal here because
 both sides are distances, so neither can be negative. Write `q = p - o` for
 the target's position relative to the shooter, so the constraint reads
 `|q + vt| = st`. Squaring a vector's length turns it into a dot product with
@@ -26710,7 +26710,7 @@ A radar normally does not own the authoritative player state. It reads a list
 of entities, rejects entries it should not show, transforms surviving world
 positions into radar coordinates, and asks a drawing system to render markers.
 
-<MarginNote kind="brief">A missing radar marker may result from filtering, coordinate conversion, or drawing—not necessarily a missing entity position.</MarginNote>
+<MarginNote kind="brief">A missing radar marker may result from filtering, coordinate conversion, or drawing, not necessarily a missing entity position.</MarginNote>
 
 That creates several separate questions:
 
@@ -27136,7 +27136,7 @@ delay it until after clipping.
 
 If `w` is zero, the division is undefined. In the convention used in this
 lesson, where a point in front of the camera has a positive `w`, a negative `w`
-puts the point behind the camera — and the division still yields a perfectly
+puts the point behind the camera, and the division still yields a perfectly
 ordinary-looking coordinate, with both signs flipped. This is the classic
 overlay bug: an enemy standing directly behind the player gets drawn on screen
 in front, mirrored to the opposite side, with the box sliding the wrong way as
@@ -27157,8 +27157,8 @@ x_scale = y_scale / aspect
 
 Here is where that comes from. Picture the frustum at some depth `d` straight
 ahead of the camera. Half the vertical field of view is the angle from the
-center line up to the top edge of what the camera sees, so — for a right
-triangle with that angle and an adjacent side of length `d` — the frustum's
+center line up to the top edge of what the camera sees, so, for a right
+triangle with that angle and an adjacent side of length `d`, the frustum's
 half-height at that depth is `d × tan(fov_y / 2)`. A point sitting exactly on
 that top edge has `view_y = d × tan(fov_y / 2)`, and it needs to land at the
 very top of the screen, NDC `y = 1`. Since `screen_y` is proportional to
@@ -27167,7 +27167,7 @@ its reciprocal: `y_scale = 1 / tan(fov_y / 2)`.
 
 Concrete numbers make the zoom effect visible. At `fov_y = 90°`, half the angle
 is `45°` and `tan(45°) = 1`, so `y_scale = 1`. Narrow the field of view to
-`60°`: half the angle is `30°`, `tan(30°) ≈ 0.577`, and `y_scale ≈ 1.732` — a
+`60°`: half the angle is `30°`, `tan(30°) ≈ 0.577`, and `y_scale ≈ 1.732`: a
 bigger multiplier, so the same `view_y / view_depth` now produces a larger NDC
 value and the scene looks zoomed in. A smaller field of view makes
 `tan(fov_y / 2)` smaller, so the scale grows and the view zooms in.
@@ -27294,7 +27294,7 @@ transposing until one screenshot looks plausible.
 Those three interact in a way that actively hides mistakes. Transposing a
 matrix swaps its rows and columns, and switching between row-vector and
 column-vector multiplication has precisely the same effect on the arithmetic.
-Two wrong answers therefore cancel, and the transform appears to work — for
+Two wrong answers therefore cancel, and the transform appears to work: for
 the wrong reasons:
 
 ```text
@@ -27433,7 +27433,7 @@ the clip range or compare against a compatible depth buffer. Do not display
 
 <MarginNote kind="brief">Projected depth belongs to the camera’s depth convention; use world or view-space distance when displaying a range in metres.</MarginNote>
 
-If all markers move incorrectly, the likely problem is matrix layout or coordinate conventions—not a random “scale constant.”
+If all markers move incorrectly, the likely problem is matrix layout or coordinate conventions, not a random “scale constant.”
 
 ## Find the matrix by behavior
 
@@ -27754,7 +27754,7 @@ that runs once per frame. Lesson 5.3 showed where a PE file stores its
 export list; this lookup now uses that file-format detail.
 
 This is not obfuscation. Direct3D is built on **COM**, the Component Object
-Model — Microsoft's convention for handing out objects whose methods are reached
+Model: Microsoft's convention for handing out objects whose methods are reached
 through a table of function pointers rather than by name. COM does not expose
 methods as exports. It exposes objects.
 
@@ -27889,8 +27889,8 @@ explains why identical numbers alone do not identify the same object.
 
 ## Do this to a program you wrote
 
-The target here is your own program. Write a minimal Direct3D 11 program —
-a window, a device, a swap chain, a clear-and-present loop — and hook that.
+The target here is your own program. Write a minimal Direct3D 11 program
+(a window, a device, a swap chain, a clear-and-present loop) and hook that.
 Every mistake is then yours to observe, and nothing depends on a specific game
 build.
 
@@ -27934,8 +27934,8 @@ same verification and rollback reasoning to patched instruction bytes.
 
 ## The replacement must match the ABI exactly
 
-A COM method has a hidden first parameter — the interface pointer, the same
-`this` you met in Lesson 3.8 — and uses the `system` convention:
+A COM method has a hidden first parameter (the interface pointer, the same
+`this` you met in Lesson 3.8) and uses the `system` convention:
 
 <MarginNote kind="brief">A COM method receives its interface pointer before the visible arguments; the replacement must include that hidden receiver.</MarginNote>
 
@@ -27952,7 +27952,7 @@ still runs, `sync_interval` reads whatever was in the `this` register, and the
 failure looks like a rendering glitch rather than a signature mistake.
 
 Return the `HRESULT` you received from the original. Callers check it, and
-`Present` genuinely can fail — a lost device returns an error the game is
+`Present` genuinely can fail: a lost device returns an error the game is
 expecting to handle.
 
 ## The lifecycle is where hooks actually break
@@ -27979,8 +27979,8 @@ cargo test --bin vtable_hook_lab
 ```
 
 **Installing twice saves your own replacement as "the original."** The
-replacement then forwards to itself, and the stack overflows on the next frame
-— far from the second install, which is what makes it confusing. Refuse the
+replacement then forwards to itself, and the stack overflows on the next frame,
+far from the second install, which is what makes it confusing. Refuse the
 second install by checking whether the slot already holds your function.
 
 **Restoring blindly discards whoever installed after you.** If another tool
@@ -27988,10 +27988,10 @@ hooked the same slot later, writing your saved pointer back removes their
 replacement *and* leaves them forwarding to a function no longer in the table.
 Restore only when the slot still holds your own function.
 
-**Holding a lock across the forwarded call deadlocks** — that is, two paths end
+**Holding a lock across the forwarded call deadlocks**, that is, two paths end
 up each waiting for something the other holds, and neither ever continues. The
 original is free to re-enter the hooked path. Copy the original pointer out, release the lock, then
-call — the lab does exactly this and says why in a comment.
+call: the lab does exactly this and says why in a comment.
 
 **The device can be recreated underneath you.** A resolution change or an
 alt-tab causes `ResizeBuffers`, and in Direct3D 9 a lost device causes `Reset`.
@@ -28037,8 +28037,8 @@ Summary: Read Direct3D draw calls in the context of their bound state, compare w
 
 Lesson 7.3 made this point for OpenGL and it holds here: a draw call asks the
 GPU to consume indices using whatever is currently bound. It does not say
-"draw the player." One character can take several draws — body, weapon, shadow
-— and one draw can cover many unrelated objects batched together.
+"draw the player." One character can take several draws (body, weapon, shadow)
+and one draw can cover many unrelated objects batched together.
 
 What changes between the two APIs is not that idea. It is how much of the
 surrounding state you can see from inside the call.
@@ -28133,7 +28133,7 @@ DrawIndexedPrimitive(
 
 Two differences matter when you port a note from one to the other.
 `primitive_count` counts **primitives**, where Direct3D 11's `index_count`
-counts **indices** — for a triangle list they differ by a factor of three, and
+counts **indices**: for a triangle list they differ by a factor of three, and
 mixing them up is the most common reason a ported filter matches nothing.
 `primitive_type` is an argument in Direct3D 9; in Direct3D 11 the topology is
 bound state set earlier by `IASetPrimitiveTopology`, so the draw call does not
@@ -28149,14 +28149,14 @@ flowchart TD
 
 Direct3D 9 keeps render state on the device as a large set of individually
 settable values. Inside a `DrawIndexedPrimitive` hook you can ask the device
-what is currently set — `GetRenderState`, `GetTexture`, `GetTransform` — and
+what is currently set (`GetRenderState`, `GetTexture`, `GetTransform`) and
 get an answer immediately.
 
 Direct3D 11 replaces most of that with immutable state objects created up
 front and bound as a unit: a blend state, a depth-stencil state, a rasterizer
 state. From a `DrawIndexed` hook you retrieve what is bound with the context's
-`Get` calls — `OMGetBlendState`, `OMGetDepthStencilState`, `PSGetShader`,
-`IAGetVertexBuffers` — and then read the description back off the object.
+`Get` calls (`OMGetBlendState`, `OMGetDepthStencilState`, `PSGetShader`,
+`IAGetVertexBuffers`) and then read the description back off the object.
 
 <MarginNote kind="alternative">Direct3D 11 state objects are saved configuration bundles: the context binds a bundle, and a draw uses whichever bundle is currently attached.</MarginNote>
 
@@ -28180,7 +28180,7 @@ flowchart TD
 
 **Querying costs more than logging.** Retrieving several state objects per
 draw, on a thread with a frame deadline, is real work. Sample rather than
-record everything — one draw in a hundred, or only draws whose index count
+record everything: one draw in a hundred, or only draws whose index count
 falls in a range you care about.
 
 ## Label geometry by the state bound around it
@@ -28202,8 +28202,8 @@ Every one of these is a **proxy**: an observable clue that may correlate with
 the category we care about, without being the category itself. A shader shared
 by characters and crates does not distinguish them. Lesson 15.8 later returns
 to the risks of treating a proxy as proof.
-Test a grouping by changing something you control — move, equip a different
-weapon, walk into another room — and check that the group changes the way the
+Test a grouping by changing something you control (move, equip a different
+weapon, walk into another room) and check that the group changes the way the
 label says it should. A label that matched in one frame can be an accident of
 what that frame happened to draw.
 
@@ -28289,8 +28289,8 @@ one hook sees one draw does not.
 
 Use your own Direct3D program or an offline single-player session on a pinned
 version, and keep the analysis window separate as in Lesson 7.9. The
-transferable skill — reading submitted GPU work and correlating it with bound
-state — is what graphics debuggers, frame profilers, and capture tools do, and
+transferable skill (reading submitted GPU work and correlating it with bound
+state) is what graphics debuggers, frame profilers, and capture tools do, and
 it is the practical way to understand what a renderer is actually asking the
 GPU to do.
 
@@ -29287,7 +29287,7 @@ game hooks.
 The cave interrupts a function in the middle of its work. That function had
 values sitting in registers and a comparison result sitting in the flags, and
 it expects to find all of them untouched when execution resumes. Everything the
-cave does — including the ordinary Rust inside `cave_body` — is free to
+cave does (including the ordinary Rust inside `cave_body`) is free to
 overwrite them. `pushfd` copies the flags onto the stack and `pushad` then copies all eight
 general-purpose registers; `popad` and `popfd` restore them in the opposite
 order, so the interrupted function never notices that anything
@@ -29861,7 +29861,7 @@ You should see three message boxes:
 2. the hooked call displays “Hook reached the replacement IAT entry.”
 3. after `IatPatch` is dropped, the restored call displays “The original import is restored.”
 
-Those three visible states prove interception and restoration. The full buildable source—including bounded PE parsing and every `unsafe` invariant—is [`iat_hook_lab.rs`](/windows-labs/src/bin/iat_hook_lab.rs).
+Those three visible states prove interception and restoration. The full buildable source (including bounded PE parsing and every `unsafe` invariant) is [`iat_hook_lab.rs`](/windows-labs/src/bin/iat_hook_lab.rs).
 
 <GitHub path="windows-labs/src/bin/iat_hook_lab.rs" />
 
@@ -30726,7 +30726,7 @@ appear underneath the world:
 Calling a function you found is Lesson 6.7's problem, not a new one. Before
 the first call, answer its four parts:
 
-- which arguments it takes, and in what order — typically a screen position
+- which arguments it takes, and in what order: typically a screen position
   and a string;
 - where those arguments go, which for a 32-bit game usually means `cdecl` on
   the stack, or `thiscall` with the renderer object in `ecx`;
@@ -30896,14 +30896,15 @@ Category: In-Process Tools, Input, and Integration
 Estimated reading time: 24 minutes
 Summary: Combine camera and player observations, graphics features, versioned profiles, and reversible hooks, including two exact-build Urban Terror wallhacks, without mixing frames or losing game state.
 
-The tool architecture in [Lesson 8.9](/pages/8/10/) gives snapshots, commands,
-features, and cleanup separate owners; this lesson repeats the parts it needs.
-Rendering adds a timing constraint:
+The next lesson, [Lesson 8.9](/pages/8/10/), organizes a whole tool so that
+snapshots, commands, features, and cleanup each have one owner. This lesson
+repeats the few parts of that design that rendering needs, so you can read it
+first. Rendering adds a timing constraint:
 positions and the camera that projects them must describe the same captured
 update. A well-organized tool can still draw incorrect markers if those values
 come from different moments.
 
-This lesson applies that architecture to radar, overlays, aim analysis, and
+This lesson applies those ownership rules to radar, overlays, aim analysis, and
 render hooks. The snippets describe interfaces inside a combined tool; the
 complete dispatcher and patch owners are linked below.
 
@@ -31319,7 +31320,7 @@ cargo build --release --target i686-pc-windows-msvc
   .\target\i686-pc-windows-msvc\release\gha_windows_labs.dll
 ```
 
-The complete compiled implementation—including export lookup, the naked cave, exact-byte verification, both graphics modes, and restoration—is in [`opengl_hooks.rs`](/windows-labs/src/windows_impl/opengl_hooks.rs). The hotkey worker is in [`dll.rs`](/windows-labs/src/windows_impl/dll.rs).
+The complete compiled implementation (including export lookup, the naked cave, exact-byte verification, both graphics modes, and restoration) is in [`opengl_hooks.rs`](/windows-labs/src/windows_impl/opengl_hooks.rs). The hotkey worker is in [`dll.rs`](/windows-labs/src/windows_impl/dll.rs).
 
 <GitHub path="windows-labs/src/windows_impl/opengl_hooks.rs" />
 
@@ -31732,7 +31733,7 @@ A multifeature tool is ready when:
 - the offline target behaves normally after exit.
 
 The next hook lesson examines the live control-flow changes that this owner
-must verify and restore. Lesson 8.8 applies the same architecture to
+must verify and restore. Lesson 8.8 already used the same ownership split for
 rendering: the camera, player positions, and viewport must belong to the same
 captured update, and every draw must leave the game's graphics state intact.
 
@@ -31764,7 +31765,7 @@ already be inside your replacement at the moment you decide to remove it. The
 game may throw away the object you hooked and build a fresh one.
 
 In the vocabulary of Chapter 2, a detour replaces one edge in the game's
-control-flow graph — it changes where a single instruction leads. Every
+control-flow graph: it changes where a single instruction leads. Every
 difficulty in this lesson comes from doing that to a graph other threads are
 walking at the same time.
 
@@ -31879,7 +31880,7 @@ flowchart LR
 
 The bytes are byte-for-byte identical and the instruction is entirely valid. It
 just reads somewhere else now. Relative calls and conditional branches fail in
-exactly the same way, and the symptom is rarely a crash at the hook — it is a
+exactly the same way, and the symptom is rarely a crash at the hook: it is a
 wrong value, or a jump into unrelated code, surfacing much later.
 The trampoline builder must either rewrite the operand correctly or reject the
 site. “Unsupported instruction” is a valid, reliable outcome.
@@ -32235,7 +32236,7 @@ Both programs need matching answers to these four questions:
 
 Most of that cannot be worked out by staring at one message's bytes, because it is
 not written in them. Both programs have to know it in advance. That is precisely why
-reverse engineering a protocol means recovering those four answers — and why a
+reverse engineering a protocol means recovering those four answers, and why a
 byte layout on its own only ever answers the second one.
 
 :::note
@@ -32278,7 +32279,7 @@ transport:         ordered TCP byte stream
 network:           loopback IP packets
 ```
 
-**WML**, Wesnoth Markup Language, is Wesnoth’s own tagged text format for structured data — chat messages, maps, units, and more all get written as bracketed tags such as `[message]` and `[/message]` wrapping quoted `key="value"` fields. It is the serialization format this chapter keeps reversing. The **gzip** format is a common way to compress data; here it shrinks the WML text before the length prefix is added.
+**WML**, Wesnoth Markup Language, is Wesnoth’s own tagged text format for structured data: chat messages, maps, units, and more all get written as bracketed tags such as `[message]` and `[/message]` wrapping quoted `key="value"` fields. It is the serialization format this chapter keeps reversing. The **gzip** format is a common way to compress data; here it shrinks the WML text before the length prefix is added.
 
 When something fails, ask which layer broke. A correct TCP connection does not prove the WML is valid. A valid gzip stream does not prove the length prefix used the right byte order.
 
@@ -32468,7 +32469,7 @@ result is a connected stream; framing and protocol checks still remain.
 
 ## Encryption changes what you can see
 
-If a protocol uses modern encryption correctly, a packet capture shows encrypted bytes, addresses, sizes, and timing—not readable messages. Do not try to defeat encryption or certificate checks.
+If a protocol uses modern encryption correctly, a packet capture shows encrypted bytes, addresses, sizes, and timing, not readable messages. Do not try to defeat encryption or certificate checks.
 
 For learning, use:
 
@@ -32604,7 +32605,7 @@ framing rule such as a length prefix or delimiter.
 
 A **socket** is an operating-system object representing one endpoint. A TCP
 connection is identified by source address, source port, destination address,
-and destination port—the four-tuple used below.
+and destination port: the four-tuple used below.
 
 ## Follow a join request beyond loopback
 
@@ -33656,7 +33657,7 @@ packet is thrown away. It gets worse from there: `current` never advances past
 `65535`, so every sequence number after the wrap looks old in the same way, and
 the connection appears to stop receiving updates entirely.
 
-The modular test asks a different question — how far forward is `incoming` from
+The modular test asks a different question: how far forward is `incoming` from
 `current`, counting the wrap? `(0 - 65535) mod 65536` is `1`, a single step
 ahead, so the packet is accepted and `current` moves on. Accept only while that
 distance stays inside an agreed window such as `1..=32767`. A distance of
@@ -34469,7 +34470,7 @@ Closing the handle and unmapping the view are separate cleanup operations. The l
 <MarginNote kind="brief">The handle names the shared mapping; the view is the address where this process can access its bytes.</MarginNote>
 ## Paging-file-backed means no ordinary file is required
 
-`CreateFileMappingW` normally accepts a file handle. Passing `INVALID_HANDLE_VALUE` asks Windows for storage backed by the system paging file instead. We must provide a nonzero maximum size—in this lab, 4096 bytes.
+`CreateFileMappingW` normally accepts a file handle. Passing `INVALID_HANDLE_VALUE` asks Windows for storage backed by the system paging file instead. We must provide a nonzero maximum size: in this lab, 4096 bytes.
 
 The name starts with `Local\`, so it lives in the current logon session's local namespace. We do not use `Global\`, which can require extra privilege and makes the scope wider than this lab needs.
 
@@ -34544,7 +34545,7 @@ arriving in the middle of a write:
 <CellFrames id="torn-shared-read" title="A reader arrives between the length and the text" scenarios={tornReadCells} />
 
 The reader's length check passes, the UTF-8 decode very likely succeeds, and
-the text returned is simply wrong — or is half of the previous message. Writing
+the text returned is simply wrong, or is half of the previous message. Writing
 the payload before the length narrows that window without closing it, since the
 CPU and the compiler may reorder the two stores anyway. Closing it takes a
 sequence number the reader checks before and after copying, or a real
@@ -35110,7 +35111,7 @@ fn main() {
 
 ## Understand the connection race
 
-A client can open the pipe after `CreateNamedPipeW` creates it but just before the server calls `ConnectNamedPipe`. Windows then returns `ERROR_PIPE_CONNECTED`. That does not mean the connection failed—it means the client already won the race.
+A client can open the pipe after `CreateNamedPipeW` creates it but just before the server calls `ConnectNamedPipe`. Windows then returns `ERROR_PIPE_CONNECTED`. That does not mean the connection failed: it means the client already won the race.
 
 <MarginNote kind="narration">A client can connect before the server starts waiting; that successful connection must not be mistaken for a failed session.</MarginNote>
 
@@ -36659,7 +36660,7 @@ Inside it, browse to `env\austria`. These six images form the Austria map’s sk
 
 <Badge text="Windows VM" variant="note" />
 
-Make a reversible test change—such as a bright corner mark—while preserving:
+Make a reversible test change (such as a bright corner mark) while preserving:
 
 - width and height;
 - color channels;
@@ -37247,7 +37248,7 @@ Test:
 - missing-asset behavior;
 - uninstall by removing the mod.
 
-When the modified Rotting Zombie runs onto the screen with the changed name, statistics, and blue sprite background, you have changed the actual unit’s data and artwork—not a stand-in format.
+When the modified Rotting Zombie runs onto the screen with the changed name, statistics, and blue sprite background, you have changed the actual unit’s data and artwork, not a stand-in format.
 
 ## Keep a manifest
 
@@ -37327,7 +37328,7 @@ C:\Users\Player\startup.bat
 
 If an installer joins those names directly onto the chosen mod directory, `..`
 or an absolute path can escape the folder. Joining is not a containment
-operation — it is string concatenation with a separator, and it will happily
+operation: it is string concatenation with a separator, and it will happily
 build a path that leads somewhere else entirely:
 
 ```text
@@ -37532,7 +37533,7 @@ If validation fails, delete only the known staging directory. The game remains u
 
 ## Treat file extensions as hints
 
-Renaming an executable to `grass.png` does not make it an image. For formats you understand, inspect the **magic bytes** — fixed bytes at the start of a file that identify its format — and parse headers:
+Renaming an executable to `grass.png` does not make it an image. For formats you understand, inspect the **magic bytes** (fixed bytes at the start of a file that identify its format) and parse headers:
 
 <SpeedType id="png-signature-check" title="Type the PNG signature check" recall={[{"text": "looks_like_png", "hint": "Recall the name of this prefix-checking helper."}, {"text": "bytes: &[u8]", "hint": "Borrow a slice of bytes without taking ownership."}, {"text": "starts_with", "hint": "Check the beginning of the slice against the signature."}]}>
 
@@ -37870,7 +37871,7 @@ your disk.
 
 That distinction has practical teeth. If you download `mod.zip` and
 `mod.zip.sha256` from the same page, and someone is able to change that page,
-they can change both — and the two will agree perfectly:
+they can change both, and the two will agree perfectly:
 
 ```mermaid
 flowchart TD
@@ -37878,7 +37879,7 @@ flowchart TD
     P --> H["mod.zip.sha256<br/>(attacker's hash of those bytes)"]
     Z --> V{"you hash mod.zip<br/>and compare"}
     H --> V
-    V -->|"matches"| M["verification succeeds —<br/>but proves nothing:<br/>the attacker wrote both files"]
+    V -->|"matches"| M["verification succeeds<br/>but proves nothing:<br/>the attacker wrote both files"]
 ```
 
 Verification reports success and has proven nothing. A hash is only worth
@@ -38436,7 +38437,7 @@ That final failure is useful in scripts. A colored message is for a person; a no
 
 <Badge text="Windows VM" variant="note" />
 
-The complete implementation—including creation, parsing, verification, checked size arithmetic, and non-overwriting output—is [`integrity_manifest.rs`](/windows-labs/src/bin/integrity_manifest.rs).
+The complete implementation (including creation, parsing, verification, checked size arithmetic, and non-overwriting output) is [`integrity_manifest.rs`](/windows-labs/src/bin/integrity_manifest.rs).
 
 <GitHub path="windows-labs/src/bin/integrity_manifest.rs" />
 
@@ -39653,7 +39654,7 @@ The line that confuses nearly everyone is `Bot.__index = Bot`. Two separate
 things are happening there, and it helps to state them apart.
 
 A **metatable** is a table you attach to another table to say what should
-happen when an ordinary operation on it does not work out — a key that is
+happen when an ordinary operation on it does not work out: a key that is
 missing, an addition, a comparison. Lua looks inside it for specially named
 keys such as `__index` or `__add`, and uses whatever it finds there.
 
@@ -39666,7 +39667,7 @@ So `setmetatable(instance, Bot)` says “if a key is missing from this instance,
 ask `Bot` what to do,” and `Bot.__index = Bot` says “what to do is: look inside
 `Bot` itself.” Compressed into one line it reads as circular; separated into
 two steps it is ordinary. Forgetting to set `__index` is the classic beginner
-mistake — the metatable is attached, every method lookup still returns `nil`,
+mistake: the metatable is attached, every method lookup still returns `nil`,
 and nothing in the error explains why.
 
 Drawn out, the whole arrangement is two references. `scout`'s metatable is
@@ -40164,19 +40165,19 @@ lets you test automation without giving the test a process handle.
 
 When Lua requests an action, include the sequence it observed:
 
-<SpeedType id="lua-versioned-request" title="Request a versioned selection" recall={[{"text": "request", "hint": "Call the host operation that asks for an action."}, {"text": "entity_id = target.id", "hint": "Identify the chosen object in the request."}, {"text": "based_on = snapshot.sequence", "hint": "Attach the version of the snapshot used to make the choice."}]}>
+<SpeedType id="lua-versioned-request" title="Request a versioned selection" recall={[{"text": "request", "hint": "Call the host operation that asks for an action."}, {"text": "id = target.id", "hint": "Identify the chosen object in the request."}, {"text": "based_on = snapshot.sequence", "hint": "Attach the version of the snapshot used to make the choice."}]}>
 
 ```lua
 game.request({
     kind = "select_entity",
-    entity_id = target.id,
+    id = target.id,
     based_on = snapshot.sequence,
 })
 ```
 
 </SpeedType>
 
-The host can reject a request based on a snapshot that is too old. This is safer than pretending copied data is live.
+The host can reject a request based on a snapshot that is too old. This is safer than pretending copied data is live. The small lab host reads only `kind` and the fields each action needs, so it ignores `based_on`; enforcing it is one more comparison inside its `request` function.
 
 ```mermaid
 sequenceDiagram
@@ -40497,7 +40498,7 @@ cargo run --manifest-path lua-labs/Cargo.toml -- scripts/state_machine.lua
 
 The included script performs a tiny observe → mark → stop path against simulated data. Extend it one transition at a time, keeping every request bounded and visible in the host's final output.
 
-State machines do not make automation intelligent by themselves. They make its assumptions, wait conditions, and failures readable—which is more important first.
+State machines do not make automation intelligent by themselves. They make its assumptions, wait conditions, and failures readable, which is more important first.
 
 ---
 ## Lesson 11.7 — Script Budgets, Errors, and Recovery
@@ -40767,7 +40768,7 @@ eventually stop on a given input?
 
 We have seen a host run scripts and limit the work they can do. Before
 opening the virtual machine that executes them, consider why one program
-can run another at all—and why a host needs a step budget instead of a
+can run another at all, and why a host needs a step budget instead of a
 perfect test for whether a script will finish.
 
 Both answers come from a model of computing published in 1936, years before
@@ -40838,8 +40839,8 @@ and the machine writes a new leading 1, giving `1000`.
 
 Three rows are the whole program, yet they handle a number of any length.
 Notice also what the machine does *not* know. Nothing in the table mentions
-"eleven" or "twelve". The machine moves symbols around, and the meaning — binary
-numbers — comes from us. Lesson 1.2 said the same thing about bytes in memory:
+"eleven" or "twelve". The machine moves symbols around, and the meaning (binary
+numbers) comes from us. Lesson 1.2 said the same thing about bytes in memory:
 meaning comes from the code that reads them, not from the bytes.
 
 
@@ -41136,7 +41137,7 @@ Summary: Tokens, syntax, bytecode, and a bounded interpreter loop turn a short L
 
 The earlier Lua lessons used scripts from the outside and defined what the
 game host would let them do. The computability lesson ([Lesson 11.8](/pages/1/12/)) then showed how one
-program can execute another—and why no perfect termination checker can
+program can execute another, and why no perfect termination checker can
 replace a work budget. Now look inside the interpreter. The same small
 expression has to become operations a virtual machine can execute, and
 those operations still need limits and useful errors.
@@ -41249,7 +41250,7 @@ constant pool:  0:5   1:2   2:6   3:1   4:0
 Now the operands read as addresses within this listing. `JumpIfFalse(9)` sends
 a false condition to index 9, which is exactly where the else branch begins.
 `Jump(11)` carries the then branch past the else branch to the `Halt`. The
-`if`/`else` structure you wrote in Lua has become two jumps and a layout — the
+`if`/`else` structure you wrote in Lua has become two jumps and a layout: the
 compiler kept the meaning and threw away the shape.
 
 <CellFrames id="vm-stack-add" title="A stack machine adds 5 and 2" scenarios={vmStackCells} />
@@ -41636,7 +41637,7 @@ counter()   reads the cell -> 1, writes 2, returns 2
 
 “Open” and “closed” are just those two rows: while the frame lives the upvalue
 is a slot number, and afterwards it is a value in a cell. The identity never
-changes — it is the same `count` throughout — only where it is stored.
+changes (it is the same `count` throughout) only where it is stored.
 
 That distinction predicts a specific bug. Hand the same `count` to two
 closures, then close it by copying the value into each one rather than sharing
@@ -41745,7 +41746,7 @@ The original `mini_vm` lab intentionally stops before functions. Extend a copy i
 
 Each stage should have a failing test before it gets more features. A small verified interpreter teaches more than a large VM whose stack layout and call/return behavior are guesses.
 
-The detailed implementation path in [Build a Lua Interpreter in Rust](https://wubingzheng.github.io/build-lua-in-rust/en/) is useful further reading for functions and closure escape. Keep your own code original, compare observable behavior with the official Lua manual, and treat the reference implementation as a guide to questions—not a source to paste from.
+The detailed implementation path in [Build a Lua Interpreter in Rust](https://wubingzheng.github.io/build-lua-in-rust/en/) is useful further reading for functions and closure escape. Keep your own code original, compare observable behavior with the official Lua manual, and treat the reference implementation as a guide to questions, not a source to paste from.
 
 The VM explains how a script keeps state and reaches a host callback. It does
 not decide whether that callback's requested game action is valid. A copied
@@ -42390,7 +42391,7 @@ type QueryFullProcessImageNameW = unsafe extern "system" fn(
 
 The pointer type says more than “address of a function.” It records ABI, argument order, mutability, and result width.
 
-<MarginNote kind="alternative">A typed function pointer is a delivery contract, naming where arguments go and how results return—not merely an address to jump to.</MarginNote>
+<MarginNote kind="alternative">A typed function pointer is a delivery contract, naming where arguments go and how results return, not merely an address to jump to.</MarginNote>
 
 `extern "system"` names a different calling convention on each of the two targets this course builds, so the same alias arranges the same four values in two different ways. On 32-bit x86 it means **stdcall**: the caller pushes the arguments from last to first, so when the function starts they sit just above the return address, one per 4-byte stack slot, and the function removes them itself before returning.
 
@@ -42952,7 +42953,7 @@ Microsoft can change how a supported function is implemented while keeping its d
 
 <MarginNote kind="brief">A documented Windows function can keep its contract while the DLLs and internal layers implementing it change.</MarginNote>
 
-A **forwarded export** is not a jump instruction the loader inserts. The export table entry itself can hold a string such as `KERNELBASE.CreateFileW` in place of a code address. When `GetProcAddress` resolves that entry, it reads the string, locates the named DLL, and looks up the function there instead — following another forward if that entry also happens to be one. Whoever asked for `kernel32!CreateFileW` never sees this redirection; they get back a usable address in `KernelBase.dll` either way. That is why Microsoft can move an implementation between DLLs across Windows versions without breaking the caller's import:
+A **forwarded export** is not a jump instruction the loader inserts. The export table entry itself can hold a string such as `KERNELBASE.CreateFileW` in place of a code address. When `GetProcAddress` resolves that entry, it reads the string, locates the named DLL, and looks up the function there instead: following another forward if that entry also happens to be one. Whoever asked for `kernel32!CreateFileW` never sees this redirection; they get back a usable address in `KernelBase.dll` either way. That is why Microsoft can move an implementation between DLLs across Windows versions without breaking the caller's import:
 
 ```mermaid
 flowchart LR
@@ -44171,10 +44172,12 @@ Microsoft’s own driver security guidance begins with the same design question:
 Loading a driver puts new code into ring 0, so Windows checks where a driver
 came from before loading it. 64-bit Windows refuses kernel-mode code without a
 valid digital signature, the kind of signature [Lesson 10.8](/pages/9/07/)
-checked on game files. Since Windows 10 version 1607, on a PC with Secure Boot
-on, a new driver must be signed by Microsoft itself, through its hardware
-developer program, which requires the publisher to prove its identity with an
-extended-validation certificate. **Secure Boot** is the firmware check that
+checked on game files. Since Windows 10 version 1607, on a fresh install with
+Secure Boot on, a new driver must be signed by Microsoft itself, through its
+hardware developer program, which requires the publisher to prove its identity
+with an extended-validation certificate. (Machines upgraded from older Windows,
+and drivers signed with certificates issued before July 2015, are the
+exceptions that still load older signatures.) **Secure Boot** is the firmware check that
 allows only signed boot components to start, which also keeps these signature
 checks from being relaxed before Windows is running. Developers' test-signing
 modes relax them on purpose, so they belong only on a disposable test machine,
@@ -44416,7 +44419,7 @@ flowchart LR
 The interesting question is never "what was the trick?" It is always "what did
 the control measure, and how did that stop matching what it promised?" Each
 section below names the promise first, because a control with no stated promise
-cannot be bypassed — only surprised.
+cannot be bypassed, only surprised.
 
 ## Pattern 4: arithmetic that wraps inside the bound check
 
@@ -44464,7 +44467,7 @@ match offset.checked_add(length) {
 </SpeedType>
 
 Better still, hand the question to the slice, which cannot be argued out of its
-own length — `region.get(offset..end)` returns `None` for every range it does
+own length: `region.get(offset..end)` returns `None` for every range it does
 not own. Prefer asking a value that knows the answer over recomputing the
 answer yourself.
 
@@ -44490,7 +44493,7 @@ resolved path can satisfy.
 
 **The repair** is to resolve first and compare second. The lab's `resolve`
 walks the segments, pops on `..`, and returns `None` the moment the path climbs
-above its own root — because "this path escapes" is an answer the caller needs,
+above its own root, because "this path escapes" is an answer the caller needs,
 not an error to paper over.
 
 ## Pattern 6: an error treated as permission
@@ -44506,8 +44509,8 @@ two: matched, did not match, and could not tell. `unwrap_or(true)` folds the
 third into the first.
 
 Look at what that does to an attacker's job. Forging a file that hashes to the
-expected value is hard. Making the manifest unreadable — deleting it, locking
-it, truncating it — is trivial, and now produces the same result.
+expected value is hard. Making the manifest unreadable (deleting it, locking
+it, truncating it) is trivial, and now produces the same result.
 
 **The repair** is to fail closed (refuse when the check cannot finish) and to keep
 the third outcome distinct:
@@ -44571,7 +44574,7 @@ check. A guard on three of four paths is not a guard.
 **Promise:** each award is applied once.
 
 The integrity tag verifies. The amount is within bounds. The command is
-genuinely well-formed — and submitting it four times pays out four times:
+genuinely well-formed, and submitting it four times pays out four times:
 
 ```text
 weak_award(generation 1, amount 50) x4   ->  balance 200
@@ -44593,7 +44596,7 @@ if command.generation <= self.last_generation {
 ```
 
 Note what this costs: the receiver now has to remember something. Every
-anti-replay design pays that price somewhere — a counter, a window of recent
+anti-replay design pays that price somewhere: a counter, a window of recent
 identifiers, a timestamp with a bounded skew. A design that claims to stop
 replay while remaining completely stateless has not stopped replay.
 
@@ -44637,7 +44640,7 @@ over 600 ticks: 600 x 5 = 3,000 cm of free distance
 ```
 
 Thirty metres, and no individual check was ever wrong. This is the pattern that
-most resembles real anti-cheat tuning, because the tolerance is not a mistake —
+most resembles real anti-cheat tuning, because the tolerance is not a mistake:
 remove it and honest players trip the rule constantly.
 
 **The repair** keeps the per-tick tolerance and adds a budget across a window:
@@ -44682,7 +44685,7 @@ half-applied change is exactly the sort of thing that survives a restart.
 **The repair** is two phases: validate every item, then apply every item.
 Nothing is written until the whole request is known to be acceptable, so a
 denial genuinely means no change. When the effect cannot be made atomic, the
-alternative is an explicit rollback path — never a comment saying callers
+alternative is an explicit rollback path, never a comment saying callers
 should re-check.
 
 ## Compare all eight
@@ -45107,13 +45110,13 @@ The same layout accounts for every mask in the walk below:
 - **`& 0x1FF`** keeps nine bits, because `0x1FF` is 511 and each table holds
   512 entries. Nine bits is not a coincidence: 512 entries of eight bytes each
   comes to exactly 4,096 bytes, so every page table is itself exactly one page.
-- **`& 0xFFF`** keeps twelve bits — the offset within a 4 KiB page, since
+- **`& 0xFFF`** keeps twelve bits: the offset within a 4 KiB page, since
   `0xFFF` is 4,095.
 - **`& 0x000F_FFFF_FFFF_F000`** keeps bits 12 through 51 of an entry. The low
   twelve bits are cleared because an entry stores flags there (present,
   writable, user-accessible, large-page), and the high bits are cleared because
   they hold further flags rather than address. What remains is the physical
-  address of the next table — which is page-aligned, and therefore always had
+  address of the next table, which is page-aligned, and therefore always had
   twelve spare zero bits for those flags to live in.
 
 The complete implementation masks flag bits from each next-table address:
@@ -45187,7 +45190,7 @@ requires those two entries to hold neighbouring physical addresses.
 
 Nothing warns you when this happens. Translating once and then reading 32
 consecutive physical bytes quietly returns 24 bytes belonging to whatever
-follows the first page in physical memory — a completely unrelated allocation,
+follows the first page in physical memory: a completely unrelated allocation,
 another process's data, or nothing mapped at all. The bytes come back looking
 perfectly ordinary.
 
@@ -48159,7 +48162,7 @@ The target invariant is:
 Unpacked, that is four separate demands. Use an offset only on the exact build
 you proved it on. Use it only on an object you have confirmed is the one you
 meant. Never read past the end of that object. And check that the value coming
-back makes sense before believing it — a four-byte read that succeeds is not
+back makes sense before believing it: a four-byte read that succeeds is not
 the same thing as a four-byte read that returned health.
 
 ## Recover a layout from several independent checks
@@ -48766,7 +48769,7 @@ This tool combines the whole section:
 - iced-x86 identifies calls;
 - the debugger owns breakpoint state;
 - the logger moves events off the hot path;
-- RAII — resource acquisition is initialization, the habit of tying cleanup to a value's lifetime — restores bytes and closes handles.
+- RAII: resource acquisition is initialization, the habit of tying cleanup to a value's lifetime: restores bytes and closes handles.
 
 First prove the logger against a small test target whose source is available. Then run the real capstone against one narrow course target: in Wesnoth 1.14.9, log calls around `0x009B4D00` while ending one turn. [The optional build reference](#other-capstone-targets) lists an AssaultCube and an Urban Terror target for the same logger.
 
@@ -48867,12 +48870,12 @@ The full [`call_logger.rs`](/windows-labs/src/bin/call_logger.rs) is longer than
 
 <Steps>
 
-1. **Constants and guards** — caps, trap flag, known exclusions, detach cleanup.
-2. **Thread context helpers** — open only the event thread and get or set its suspended register state.
-3. **Static discovery** — copy executable regions and let iced-x86 return verified call instructions.
-4. **Breakpoint transaction** — save `E8`, install `0xCC`, and roll back already-installed sites on partial failure.
-5. **Exception state machine** — pair each breakpoint event with a later per-thread single-step event.
-6. **Event loop and shutdown** — continue every event once, close transferred handles, restore bytes, and detach.
+1. **Constants and guards**: caps, trap flag, known exclusions, detach cleanup.
+2. **Thread context helpers**: open only the event thread and get or set its suspended register state.
+3. **Static discovery**: copy executable regions and let iced-x86 return verified call instructions.
+4. **Breakpoint transaction**: save `E8`, install `0xCC`, and roll back already-installed sites on partial failure.
+5. **Exception state machine**: pair each breakpoint event with a later per-thread single-step event.
+6. **Event loop and shutdown**: continue every event once, close transferred handles, restore bytes, and detach.
 
 </Steps>
 
@@ -49655,7 +49658,7 @@ as a result.
 The rule to design against:
 
 > Every guarded operation leaves behind enough evidence to reconstruct four
-> things — which target it touched, what it decided, why, and what happened —
+> things (which target it touched, what it decided, why, and what happened)
 > without dumping secrets or unbounded blobs into the log.
 
 Those four are worth naming separately, because a log missing any one of them
@@ -49705,8 +49708,8 @@ seq  corr  event
  44    8   EffectFinished  changed=true   generation=14
 ```
 
-Read that stream the obvious way — pair each effect with the decision just
-before it — and everything looks correct. The effect at sequence 43 sits right
+Read that stream the obvious way (pair each effect with the decision just
+before it) and everything looks correct. The effect at sequence 43 sits right
 after an allowed decision, so nothing stands out, and the log appears to show
 two successful operations.
 
@@ -50036,7 +50039,7 @@ be internally consistent while describing the wrong entity or an impossible
 range.
 
 Watch it happen to the record above. Suppose `covered_checksum` had been written
-without the `max_health` term — an easy omission, since the field is rarely the
+without the `max_health` term: an easy omission, since the field is rarely the
 one being updated. For player 7 that shorter sum is 217 + 80 + 24,576 = 24,873,
 and 24,873 is what the record stores. Now change `max_health` from 100 to 60
 and leave the stored checksum as it is:
@@ -50278,7 +50281,7 @@ it are kept apart.
 ```mermaid
 flowchart TD
     S["Sources of an anti-debug signal"] --> A["the loader wrote it down:<br/>PEB.BeingDebugged @ +0x02,<br/>NtGlobalFlag, heap Flags/ForceFlags"]
-    S --> B["kernel bookkeeping:<br/>NtQueryInformationProcess —<br/>ProcessDebugPort / ProcessDebugObjectHandle"]
+    S --> B["kernel bookkeeping:<br/>NtQueryInformationProcess<br/>ProcessDebugPort / ProcessDebugObjectHandle"]
     S --> C["its own code:<br/>a checksum notices a 0xCC byte"]
     S --> D["thread context:<br/>DR0-DR3, DR7 in a suspended thread"]
     S --> E["who handles an exception first"]
@@ -50304,8 +50307,8 @@ Again a record, held somewhere else.
 with `0xCC`. A checksum over its own instructions notices that change.
 
 **Thread context.** A hardware breakpoint changes no code bytes, so a checksum
-misses it entirely. It lives in the CPU's debug registers — `DR0` through `DR3`
-holding addresses, `DR7` holding enable and condition bits — and those
+misses it entirely. It lives in the CPU's debug registers (`DR0` through `DR3`
+holding addresses, `DR7` holding enable and condition bits) and those
 registers are part of a thread's saved context. `GetThreadContext` reads that
 saved context from a *suspended target thread*, which is how a debugger inspects
 a thread and how a program can inspect one of its own other threads. Windows explicitly says a
@@ -50686,7 +50689,7 @@ The rule your decoder has to satisfy:
 > used for anything.
 
 The second half is the part people skip. A value that decodes cleanly is not
-the same as a value nobody tampered with — decoding will happily produce a
+the same as a value nobody tampered with: decoding will happily produce a
 plausible-looking number from bytes somebody edited.
 
 Trace both directions:
@@ -51683,7 +51686,7 @@ fn weak_name_based_policy(command: LabCommand) -> bool {
 ```mermaid
 flowchart LR
     A["WriteMemory"] -->|"name matches the denylist"| B["blocked"]
-    C["ApplyPatch"] -->|"name is not on the denylist"| D["allowed —<br/>but changes state too"]
+    C["ApplyPatch"] -->|"name is not on the denylist"| D["allowed<br/>but changes state too"]
 ```
 
 The weakness is **coverage by spelling**. Adding more forbidden names would
@@ -51712,7 +51715,7 @@ a question about names cannot.
 <MarginNote kind="alternative">Group the toy commands by what they change, like sorting tools by their job rather than by the name printed on the handle.</MarginNote>
 
 `effect_of` is now the single place that judgement lives. Adding a command to
-the lab means classifying it there, and the `match` makes that unavoidable —
+the lab means classifying it there, and the `match` makes that unavoidable:
 leave the new variant out and the code does not compile. The denylist that
 would have needed extending forever has become a decision the compiler insists
 you make once.
@@ -51864,8 +51867,8 @@ events.push(format!("allowed {command:?}"));
 flowchart TD
     A["command arrives"] --> B{"effect_based_policy?"}
     B -->|"allowed"| C["events.push(allowed)"]
-    B -->|"denied — old code"| D["return Denied,<br/>no event recorded"]
-    B -->|"denied — fixed code"| E["events.push(Denied)"]
+    B -->|"denied: old code"| D["return Denied,<br/>no event recorded"]
+    B -->|"denied: fixed code"| E["events.push(Denied)"]
 ```
 
 This is a **telemetry gap** (a missing record of what happened), not a control bypass. It still matters because a
@@ -51980,7 +51983,7 @@ thing itself.
 A greyed-out button stands in for “this player is allowed to do that.” A
 checksum over one field stands in for “this record is intact.” A debugger flag
 stands in for “this request is honest.” Every stand-in is easier to check than
-the real property, which is precisely why someone reached for it — and every one
+the real property, which is precisely why someone reached for it, and every one
 of them can be true while the real property is false.
 
 Once you see that shape, the repair stops being a guess. It is never “add more
@@ -52103,7 +52106,7 @@ checksum still matches.
 <MemoryStrip
   cells="player_id=7|health=80|max_health=100|generation=3|checksum=weak_checksum(80)"
   marks="1"
-  caption="The weak checksum reads only `health`. Changing `max_health` from 100 to 60 breaks `health <= max_health`, but the stored checksum still matches — it never looked at `max_health`."
+  caption="The weak checksum reads only `health`. Changing `max_health` from 100 to 60 breaks `health <= max_health`, but the stored checksum still matches: it never looked at `max_health`."
 />
 
 ### Minimal reproduction
@@ -52598,7 +52601,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-bug-check"><dfn>Bug check</dfn> <span class="glossary-alias">Blue screen, stop error</span></dt>
       <dd>Windows deliberately halting the whole machine after a kernel-mode failure it cannot safely recover from, showing a stop code and writing a crash dump.</dd>
       <dt id="term-build-fingerprint"><dfn>Build fingerprint</dfn></dt>
-      <dd>A set of evidence used to identify one exact program build—such as file size, timestamp, version fields, section layout, and cryptographic hash. Multiple signals are stronger than a filename alone.</dd>
+      <dd>A set of evidence used to identify one exact program build, such as file size, timestamp, version fields, section layout, and cryptographic hash. Multiple signals are stronger than a filename alone.</dd>
       <dt id="term-bypass"><dfn>Bypass</dfn></dt>
       <dd>A way of reaching an outcome without satisfying the control that was meant to guard it. Rigorous analysis states the intended invariant, the observable check, and the unguarded path; defensive work then repairs the invariant rather than merely adding another fragile check.</dd>
       <dt id="term-byte"><dfn>Byte</dfn></dt>
@@ -52664,7 +52667,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-context-switch"><dfn>Context switch</dfn></dt>
       <dd>Saving one thread's registers and loading another's so a core can run a different thread. Switching to a thread of another process also loads that process's page tables into <code>cr3</code>.</dd>
       <dt id="term-contradiction"><dfn>Contradiction</dfn></dt>
-      <dd>Evidence that two claims cannot both satisfy the stated model—for example, a decision says “denied” while the correlated game effect still changes canonical state.</dd>
+      <dd>Evidence that two claims cannot both satisfy the stated model, for example, a decision says “denied” while the correlated game effect still changes canonical state.</dd>
       <dt id="term-control"><dfn>Control</dfn></dt>
       <dd>Logic intended to preserve an invariant, such as validating a command before applying it. This differs from <a href="#term-control-flow">control flow</a>, which describes instruction order.</dd>
       <dt id="term-ioctl"><dfn>Control code</dfn> <span class="glossary-alias">IOCTL</span></dt>
@@ -52796,7 +52799,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-evasion"><dfn>Evasion</dfn></dt>
       <dd>Changing observable behavior so a detection or validation rule does not fire. A defensive analysis models the rule, its blind spots, and stronger invariants without assuming one bypass generalizes to other products or versions.</dd>
       <dt id="term-event"><dfn>Event</dfn></dt>
-      <dd>A record that something happened — a key press, an arriving network message, an expired timer, a resized window — delivered to code that responds to it.</dd>
+      <dd>A record that something happened (a key press, an arriving network message, an expired timer, a resized window) delivered to code that responds to it.</dd>
       <dt id="term-event-driven-programming"><dfn>Event-driven programming</dfn></dt>
       <dd>A program structure built around waiting for events and running a handler for each one, instead of running from top to bottom. Window procedures, debuggers, and servers work this way; a game combines it with a loop that runs every frame.</dd>
       <dt id="term-event-loop"><dfn>Event loop</dfn></dt>
@@ -52852,7 +52855,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-fragment"><dfn>Fragment</dfn></dt>
       <dd>A candidate contribution to a screen sample produced during rasterization. Depth, stencil, and blending tests decide whether and how it changes the framebuffer.</dd>
       <dt id="term-framing"><dfn>Framing</dfn></dt>
-      <dd>The rule that divides a byte stream into messages—for example, a fixed-size record, delimiter, or length prefix. TCP preserves byte order, not message boundaries, so applications provide framing.</dd>
+      <dd>The rule that divides a byte stream into messages, for example, a fixed-size record, delimiter, or length prefix. TCP preserves byte order, not message boundaries, so applications provide framing.</dd>
       <dt id="term-freshness"><dfn>Freshness</dfn></dt>
       <dd>Whether a check result still describes the state being used now. A correct result can become stale after an object generation, command, frame, or thread-visible state changes.</dd>
       <dt id="term-function"><dfn>Function</dfn></dt>
@@ -52866,7 +52869,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
     <div class="glossary-group__letter"><h2 id="glossary-g">G</h2><a href="#glossary-top">Top</a></div>
     <dl class="glossary-list">
       <dt id="term-game-engine"><dfn>Game engine</dfn></dt>
-      <dd>The reusable software that runs a game's loop, draws its frames, loads its files, and manages its objects, on which a particular game's content and rules are built. An engine calls the game's code every frame, which is what separates it from a library. Where a rule lives — engine code, a script, or a data file — decides how you change it and how long the change lasts.</dd>
+      <dd>The reusable software that runs a game's loop, draws its frames, loads its files, and manages its objects, on which a particular game's content and rules are built. An engine calls the game's code every frame, which is what separates it from a library. Where a rule lives (engine code, a script, or a data file) decides how you change it and how long the change lasts.</dd>
       <dt id="term-game-loop"><dfn>Game loop</dfn></dt>
       <dd>The cycle a running game repeats for as long as it runs: read input, update the world, draw a frame. The engine owns this loop and calls the game's update and draw code from it, which is why once-per-frame calls make reliable places to observe a game.</dd>
       <dt id="term-game-time"><dfn>Game time</dfn></dt>
@@ -52912,7 +52915,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-handedness"><dfn>Handedness</dfn> <span class="glossary-alias">Right-handed / Left-handed</span></dt>
       <dd>Whether positive rotation about an axis follows the right hand or the left, which also fixes the direction of a cross product. Bevy and Godot are right-handed; Unity and Unreal are left-handed, so converting a position between them flips one axis.</dd>
       <dt id="term-handle"><dfn>Handle</dfn></dt>
-      <dd>A numbered ticket standing for something Windows is managing on your behalf — an open process, file, or thread — together with what you are permitted to do with it. It is meaningful only inside the process that obtained it, it is not a pointer to the underlying object, and whoever opens it must close it.</dd>
+      <dd>A numbered ticket standing for something Windows is managing on your behalf (an open process, file, or thread) together with what you are permitted to do with it. It is meaningful only inside the process that obtained it, it is not a pointer to the underlying object, and whoever opens it must close it.</dd>
       <dt id="term-hardware-virtualization"><dfn>Hardware virtualization</dfn> <span class="glossary-alias">Intel VT-x, AMD-V</span></dt>
       <dd>Processor support that runs a guest in a separate mode with its own rings 0 to 3, at full speed, until an action the hypervisor listed causes a VM exit.</dd>
       <dt id="term-hash"><dfn>Hash</dfn></dt>
@@ -52974,11 +52977,11 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-instancing"><dfn>Instancing</dfn></dt>
       <dd>Drawing many copies of one mesh in a single draw call, with a buffer holding each copy's transform. It avoids the per-call cost of thousands of separate draws.</dd>
       <dt id="term-instruction"><dfn>Instruction</dfn></dt>
-      <dd>One decoded machine operation. On x86, instructions have variable byte lengths, so the next instruction boundary must be found by decoding—not by assuming a fixed size.</dd>
+      <dd>One decoded machine operation. On x86, instructions have variable byte lengths, so the next instruction boundary must be found by decoding, not by assuming a fixed size.</dd>
       <dt id="term-instruction-boundary"><dfn>Instruction boundary</dfn></dt>
       <dd>The byte where one valid decoded instruction starts or ends. A detour must overwrite whole instructions; jumping into the middle changes how all following bytes decode.</dd>
       <dt id="term-instruction-pointer"><dfn>Instruction pointer</dfn></dt>
-      <dd>The CPU register identifying the next instruction to execute—<code>eip</code> on 32-bit x86 and <code>rip</code> on x86-64.</dd>
+      <dd>The CPU register identifying the next instruction to execute: <code>eip</code> on 32-bit x86 and <code>rip</code> on x86-64.</dd>
       <dt id="term-integrity"><dfn>Integrity</dfn></dt>
       <dd>The property that data or code has not changed in an unauthorized or unexpected way. Integrity is different from confidentiality, which hides content.</dd>
       <dt id="term-integrity-check"><dfn>Integrity check</dfn></dt>
@@ -53122,7 +53125,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-npc"><dfn>Non-player character</dfn> <span class="glossary-alias">NPC</span></dt>
       <dd>A character the game controls rather than a person, such as a guard, a shopkeeper, or an enemy. The code that picks what it does next is usually called its AI.</dd>
       <dt id="term-normalization"><dfn>Normalization</dfn></dt>
-      <dd>Replacing unstable details with a common representation so structure can be compared—for example, mapping run-specific addresses to module-relative names before comparing traces.</dd>
+      <dd>Replacing unstable details with a common representation so structure can be compared, for example, mapping run-specific addresses to module-relative names before comparing traces.</dd>
       <dt id="term-nonce"><dfn>Nonce</dfn></dt>
       <dd>A value intended for one-time use in a cryptographic construction. Many AEAD modes require a unique nonce for every message under one key; reuse can destroy their guarantees.</dd>
       <dt id="term-ntstatus"><dfn>NTSTATUS</dfn></dt>
@@ -53198,7 +53201,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-pointee-type"><dfn>Pointee type</dfn></dt>
       <dd>The type of the data a pointer leads to, such as <code>f32</code> in <code>*const f32</code>. It decides how many bytes are read at the destination, how they are interpreted, and how far pointer arithmetic steps. It does not change the pointer's own size, which the process fixes at 4 or 8 bytes.</dd>
       <dt id="term-pointer"><dfn>Pointer</dfn></dt>
-      <dd>A value whose meaning is the address of something else. Reading the pointer gives you an address; reading again at that address gives you the data. Nothing in the bytes marks a value as a pointer — the code that uses it decides. Valid use also requires the right process, mapping, protection, type, alignment, and lifetime.</dd>
+      <dd>A value whose meaning is the address of something else. Reading the pointer gives you an address; reading again at that address gives you the data. Nothing in the bytes marks a value as a pointer: the code that uses it decides. Valid use also requires the right process, mapping, protection, type, alignment, and lifetime.</dd>
       <dt id="term-pointer-chain"><dfn>Pointer chain</dfn></dt>
       <dd>A sequence of “add an offset, read the pointer stored there” steps leading from a repeatable base to a dynamic object. Every dereference is a new validity check.</dd>
       <dt id="term-polling"><dfn>Polling</dfn></dt>
@@ -53208,7 +53211,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-postcondition"><dfn>Postcondition</dfn></dt>
       <dd>A fact a function promises after successful completion. Tests should check the postcondition rather than only whether the function returned.</dd>
       <dt id="term-precondition"><dfn>Precondition</dfn></dt>
-      <dd>A fact that must be true before an operation is valid—for example, that a range is readable and large enough for the requested type.</dd>
+      <dd>A fact that must be true before an operation is valid, for example, that a range is readable and large enough for the requested type.</dd>
       <dt id="term-prediction"><dfn>Prediction</dfn></dt>
       <dd>Applying local input before the server reply arrives. The client later corrects to the server state and can replay input the server has not acknowledged yet.</dd>
       <dt id="term-privilege"><dfn>Privilege</dfn></dt>
@@ -53380,7 +53383,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-stack"><dfn>Stack</dfn></dt>
       <dd>The memory a thread uses for function calls. Calling a function claims a block for its local values and return address; returning releases it again, so the space is reused constantly. Each thread has its own. It behaves like the last-in-first-out data structure of the same name, but it is a concrete memory region, not that abstract structure.</dd>
       <dt id="term-state"><dfn>State</dfn></dt>
-      <dd>Information that can make future behavior differ. A game’s state includes world values, current mode, timers, and pending events—not just visible variables.</dd>
+      <dd>Information that can make future behavior differ. A game’s state includes world values, current mode, timers, and pending events, not just visible variables.</dd>
       <dt id="term-state-machine"><dfn>State machine</dfn></dt>
       <dd>A model that names valid states and transitions. It is especially useful when the same input should mean different things in different modes.</dd>
       <dt id="term-static-typing"><dfn>Static typing</dfn></dt>
@@ -53558,7 +53561,7 @@ Canonical page: https://mustcodeal.github.io/rust-game-hacking-book/glossary/
       <dt id="term-window-message"><dfn>Window message</dfn></dt>
       <dd>A structured notification delivered to a Windows window procedure, such as input, paint, sizing, or lifecycle events. Posted messages are queued; sent messages may invoke the receiver synchronously.</dd>
       <dt id="term-window-procedure"><dfn>Window procedure</dfn></dt>
-      <dd>The function a Windows program registers for a window, which the message loop calls with each message — a key press, a resize, a close request. It must return quickly, or the window stops responding.</dd>
+      <dd>The function a Windows program registers for a window, which the message loop calls with each message: a key press, a resize, a close request. It must return quickly, or the window stops responding.</dd>
       <dt id="term-world-space"><dfn>World space</dfn></dt>
       <dd>The shared coordinate system in which scene objects are placed. An object’s model transform converts its local coordinates into world coordinates.</dd>
       <dt id="term-world-transform"><dfn>World transform</dfn></dt>

@@ -100,7 +100,7 @@ the hooked call displays “Hook reached the replacement IAT entry.”
 
 after IatPatch is dropped, the restored call displays “The original import is restored.”
 
-Those three visible states prove interception and restoration. The full buildable source—including bounded P E parsing and every unsafe invariant—is iat_hook_lab.rs.
+Those three visible states prove interception and restoration. The full buildable source (including bounded P E parsing and every unsafe invariant) is iat_hook_lab.rs.
 
 Section: How this connects to game labs.
 

@@ -32,7 +32,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 The pointer type says more than “address of a function.” It records A B I, application binary interface,, argument order, mutability, and result width.
 
-Alternative: A typed function pointer is a delivery contract, naming where arguments go and how results return—not merely an address to jump to.
+Alternative: A typed function pointer is a delivery contract, naming where arguments go and how results return, not merely an address to jump to.
 
 extern "system" names a different calling convention on each of the two targets this course builds, so the same alias arranges the same four values in two different ways. On 32-bit x86 it means stdcall: the caller pushes the arguments from last to first, so when the function starts they sit just above the return address, one per 4-byte stack slot, and the function removes them itself before returning.
 

@@ -10,7 +10,7 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 T C P may split one game message across several segments or combine bytes from several messages in one segment. Retransmissions can repeat packet data. The receiving application sees an ordered stream, so protocol parsing needs its own framing rule such as a length prefix or delimiter.
 
-A socket is an operating-system object representing one endpoint. A T C P connection is identified by source address, source port, destination address, and destination port—the four-tuple used below.
+A socket is an operating-system object representing one endpoint. A T C P connection is identified by source address, source port, destination address, and destination port: the four-tuple used below.
 
 Section: Follow a join request beyond loopback.
 

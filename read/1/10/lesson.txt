@@ -58,7 +58,7 @@ Section: The linker resolves names, then it does not need them either.
 
 A game is built from many object files plus libraries. When one file calls a function defined in another, that call is still an unresolved reference: the compiler knew the function name but not where it will end up. The linker matches references to definitions it has, lays the sections (blocks of code or data) out into the final image, and records the references that a loader must finish later. A call to an internal game function can be resolved here; a call into a D L L still needs the D L L’s address at run time.
 
-After that, many internal names have served their purpose. Debug information can be kept — the Microsoft toolchain often puts it in a separate .pdb file — but the EXE does not need it to run. Imports and exports can still carry names in the executable; the next section shows why an imported function name may remain.
+After that, many internal names have served their purpose. Debug information can be kept (the Microsoft toolchain often puts it in a separate .pdb file), but the EXE does not need it to run. Imports and exports can still carry names in the executable; the next section shows why an imported function name may remain.
 
 This explains why a debugger may show an imported Windows function’s name but only a numeric address for an internal game function. A binary without debug symbols is not necessarily obfuscated; it may simply lack source names that execution does not require.
 
@@ -70,9 +70,9 @@ Where the module will be. The linker does not know which address Windows will ch
 
 Alternative: Picture a street and a house number: the street can be built at a different place each day, but the house stays the same number along it.
 
-Where the D L L functions will be. The linker knows the game calls MessageBoxW in user32.dll, but not the address, which will not exist until the D L L is mapped. So it writes down the requirement — which D L L, which function — and leaves a table of slots for the loader to fill with real addresses. That table is the Import Address Table:
+Where the D L L functions will be. The linker knows the game calls MessageBoxW in user32.dll, but not the address, which will not exist until the D L L is mapped. So it writes down the requirement (which D L L, which function) and leaves a table of slots for the loader to fill with real addresses. That table is the Import Address Table:
 
-Lesson 8.4 hooks a program’s own copy of this table — a technique that works precisely because the linker left the address for someone else to fill in.
+Lesson 8.4 hooks a program’s own copy of this table: a technique that works precisely because the linker left the address for someone else to fill in.
 
 Section: The loader turns a file into a process.
 

@@ -20,7 +20,7 @@ In brief: Split recording in two: a fast sampler captures facts, and a separate 
 
 Section: Record overload and failure instead of hiding them.
 
-A fault is one thing going wrong: the disk pauses, a queue fills, the target closes, or the writer thread exits. A failure is the recorder breaking its promise to the learner—for example, inventing continuous data after samples were lost or labeling an incomplete file as clean.
+A fault is one thing going wrong: the disk pauses, a queue fills, the target closes, or the writer thread exits. A failure is the recorder breaking its promise to the learner, for example, inventing continuous data after samples were lost or labeling an incomplete file as clean.
 
 The design cannot prevent every fault. It can keep each one from becoming a misleading result:
 

@@ -106,7 +106,7 @@ That final failure is useful in scripts. A colored message is for a person; a no
 
 Section: Run the complete tool.
 
-The complete implementation—including creation, parsing, verification, checked size arithmetic, and non-overwriting output—is integrity_manifest.rs.
+The complete implementation (including creation, parsing, verification, checked size arithmetic, and non-overwriting output) is integrity_manifest.rs.
 
 Build it:
 

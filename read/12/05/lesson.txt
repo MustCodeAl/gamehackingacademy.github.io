@@ -84,6 +84,6 @@ Code example. The surrounding prose explains this example; the full lesson conta
 
 The included script performs a tiny observe to mark to stop path against simulated data. Extend it one transition at a time, keeping every request bounded and visible in the host’s final output.
 
-State machines do not make automation intelligent by themselves. They make its assumptions, wait conditions, and failures readable—which is more important first.
+State machines do not make automation intelligent by themselves. They make its assumptions, wait conditions, and failures readable, which is more important first.
 
 Full lesson, including exact code and visuals: https://mustcodeal.github.io/rust-game-hacking-book/pages/12/05/

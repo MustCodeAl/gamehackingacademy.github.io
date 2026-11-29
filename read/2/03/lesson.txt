@@ -4,9 +4,9 @@ Section: What a breakpoint does.
 
 A breakpoint asks the debugger to pause when a specific event happens. The two kinds we use most are:
 
-code breakpoint — pause when the C P U, central processing unit, reaches an instruction;
+code breakpoint: pause when the C P U, central processing unit, reaches an instruction;
 
-memory breakpoint — pause when code reads, writes, or executes at an address.
+memory breakpoint: pause when code reads, writes, or executes at an address.
 
 The pause is useful because the thread’s register state and instruction location are still available. A code breakpoint normally stops before its instruction; a data watchpoint may report an access after the instruction performed it. So when a write watchpoint fires, look at the highlighted instruction and also at the one just before it: the write you want may be the previous one.
 
@@ -36,7 +36,7 @@ Section: Memory breakpoints.
 
 A hardware breakpoint uses C P U debug registers to watch a small address range. It is ideal when you know the gold address but not the instruction that changes it.
 
-The debug registers can watch for a write, for a read or write, or for an execute — x86 has no read-only setting. A debugger that offers a pure read breakpoint implements it another way, usually with page protection.
+The debug registers can watch for a write, for a read or write, or for an execute: x86 has no read-only setting. A debugger that offers a pure read breakpoint implements it another way, usually with page protection.
 
 Choose the narrowest event that answers your question:
 
@@ -48,7 +48,7 @@ access only when you truly need both.
 
 Access breakpoints can fire constantly. More pauses do not automatically mean more understanding.
 
-Hardware watchpoints are limited resources—x86 provides only a small number of debug-address registers per thread—and supported widths/alignment are restricted. A debugger may emulate larger memory watches with guarded pages (whole 4096-byte blocks of memory that trap on any access), which is noisier because unrelated data on the same page can trigger.
+Hardware watchpoints are limited resources: x86 provides only a small number of debug-address registers per thread, and supported widths/alignment are restricted. A debugger may emulate larger memory watches with guarded pages (whole 4096-byte blocks of memory that trap on any access), which is noisier because unrelated data on the same page can trigger.
 
 Be precise about the event:
 

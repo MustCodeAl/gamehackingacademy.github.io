@@ -6,9 +6,9 @@ You find gold at this value, restart the game, and the address is different. Not
 
 Two common reasons are:
 
-dynamic allocation — the game asks for memory while it runs;
+dynamic allocation: the game asks for memory while it runs;
 
-A S L R, address space layout randomization,, short for Address Space Layout Randomization — Windows loads modules (the EXE and each D L L, dynamic link library,) at different base addresses between runs.
+A S L R, address space layout randomization,, short for Address Space Layout Randomization: Windows loads modules (the EXE and each D L L, dynamic link library,) at different base addresses between runs.
 
 Virtual addresses belong to one process. The same numeric address in two different processes can name completely different physical memory, and a freed address can later be reused for another allocation in the same process.
 
@@ -72,9 +72,9 @@ Walked with real numbers, the chain in the diagram above looks like this:
 
 Code example. The surrounding prose explains this example; the full lesson contains the exact code.
 
-Notice the rhythm: add, read, add, read — and then at the last step, add and stop. That final + hexadecimal 3 0 produces the address of gold, not a pointer to somewhere else. Reading a pointer there instead would take the number 250, treat it as an address, and try to read memory at this value.
+Notice the rhythm: add, read, add, read, and then at the last step, add and stop. That final + hexadecimal 3 0 produces the address of gold, not a pointer to somewhere else. Reading a pointer there instead would take the number 250, treat it as an address, and try to read memory at this value.
 
-That is the “one dereference too many” mistake, and it has a recognizable signature: the error names a very small address. Ordinary game values — health, gold, ammunition — are small numbers, so when one is mistakenly used as an address it points at the very bottom of the address space, where nothing is mapped. An error mentioning an address below a few thousand almost always means you dereferenced a value instead of a pointer.
+That is the “one dereference too many” mistake, and it has a recognizable signature: the error names a very small address. Ordinary game values (health, gold, ammunition) are small numbers, so when one is mistakenly used as an address it points at the very bottom of the address space, where nothing is mapped. An error mentioning an address below a few thousand almost always means you dereferenced a value instead of a pointer.
 
 Predict first
 
@@ -100,7 +100,7 @@ end at the expected value;
 
 fail safely when a pointer is null or unreadable.
 
-A pointer scan finds numeric relationships that existed in its snapshots. It does not prove ownership. Large offsets, very long chains, and links through short-lived allocations are more likely to be coincidences. Normal gameplay tests—opening menus, changing maps, loading a save—exercise those ownership assumptions.
+A pointer scan finds numeric relationships that existed in its snapshots. It does not prove ownership. Large offsets, very long chains, and links through short-lived allocations are more likely to be coincidences. Normal gameplay tests (opening menus, changing maps, loading a save) exercise those ownership assumptions.
 
 Narration: A path that breaks after you load a new map probably ran through a short-lived object. Testing across menus and loads exposes that before you rely on it.
 

@@ -6,7 +6,7 @@ Our small game has players, coins, and a shop. Call one player Ada. We will foll
 
 Section: A game turns actions into a changing world.
 
-A player supplies input, such as clicking the Buy button or pressing a movement key. The game interprets that input as a requested action. It checks its current state—the information it remembers about the world—and calculates any accepted change. It then draws or plays an output that the player can perceive. A common game loop repeats those steps as play continues:
+A player supplies input, such as clicking the Buy button or pressing a movement key. The game interprets that input as a requested action. It checks its current state (the information it remembers about the world) and calculates any accepted change. It then draws or plays an output that the player can perceive. A common game loop repeats those steps as play continues:
 
 The example takes the successful purchase path. If the player has only 10 gold and the item costs 25, the affordability check fails and gold stays 10. The screen reports what the game decided; it does not decide the purchase itself. Later in this lesson we will see why the screen may even hold a separate copy of that result.
 

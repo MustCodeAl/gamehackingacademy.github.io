@@ -10,7 +10,7 @@ Lesson 2.9 replaced a verified span of instructions with a jump to a code cave, 
 
 The hard part is that you are editing a program while it runs. Another thread may be executing the very bytes you are half-way through rewriting. A call may already be inside your replacement at the moment you decide to remove it. The game may throw away the object you hooked and build a fresh one.
 
-In the vocabulary of Chapter 2, a detour replaces one edge in the game’s control-flow graph — it changes where a single instruction leads. Every difficulty in this lesson comes from doing that to a graph other threads are walking at the same time.
+In the vocabulary of Chapter 2, a detour replaces one edge in the game’s control-flow graph: it changes where a single instruction leads. Every difficulty in this lesson comes from doing that to a graph other threads are walking at the same time.
 
 The installation invariant is:
 
@@ -58,7 +58,7 @@ You can watch it happen with a r i p-relative load. At the original site, the in
 
 Copy those seven bytes into a trampoline at a different address. The displacement is unchanged, but the address it is measured from is not:
 
-The bytes are byte-for-byte identical and the instruction is entirely valid. It just reads somewhere else now. Relative calls and conditional branches fail in exactly the same way, and the symptom is rarely a crash at the hook — it is a wrong value, or a jump into unrelated code, surfacing much later. The trampoline builder must either rewrite the operand correctly or reject the site. “Unsupported instruction” is a valid, reliable outcome.
+The bytes are byte-for-byte identical and the instruction is entirely valid. It just reads somewhere else now. Relative calls and conditional branches fail in exactly the same way, and the symptom is rarely a crash at the hook: it is a wrong value, or a jump into unrelated code, surfacing much later. The trampoline builder must either rewrite the operand correctly or reject the site. “Unsupported instruction” is a valid, reliable outcome.
 
 Section: Make installation a transaction.
 

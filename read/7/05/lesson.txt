@@ -146,7 +146,7 @@ For floating-point scans, exact byte equality is sometimes useful and sometimes 
 
 Section: Run the complete scanner.
 
-Start one supported course game with a value you can change visibly—for example, gold in Wesnoth—and run:
+Start one supported course game with a value you can change visibly (for example, gold in Wesnoth) and run:
 
 Terminal window
 

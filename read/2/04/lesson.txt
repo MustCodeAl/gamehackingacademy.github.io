@@ -14,13 +14,13 @@ Launch Wesnoth, begin a local match, and find the gold address again. Then attac
 
 The C P U, central processing unit, view contains four useful areas:
 
-disassembly—the instructions near the current position;
+disassembly: the instructions near the current position;
 
-registers—the C P U’s current scratch values;
+registers: the C P U’s current scratch values;
 
-dump—raw memory;
+dump: raw memory;
 
-stack—return addresses and temporary data.
+stack: return addresses and temporary data.
 
 Attaching may pause in Windows system code. That is normal. Resume the process before triggering your experiment.
 
