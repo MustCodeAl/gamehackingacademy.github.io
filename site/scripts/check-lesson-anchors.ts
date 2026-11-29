@@ -51,6 +51,22 @@ for (const [page, text] of sources) {
   }
 }
 
+// A link whose visible text names a lesson ("Lesson 8.1") must point at the page whose chapter is that number.
+const chapterOf = new Map<string, string>();
+for (const [page, text] of sources) {
+  const chapter = text.match(/^chapter:\s*["']?([\d.]+)["']?\s*$/m)?.[1];
+  if (chapter) chapterOf.set(page, chapter);
+}
+for (const [page, text] of sources) {
+  const body = text.replace(/```[\s\S]*?```/g, '');
+  for (const match of body.matchAll(/\[([^\]]*?\bLessons?\s+(\d+\.\d+)[^\]]*)\]\(\/pages\/(\d+)\/(\d+)\//g)) {
+    const target = `${match[3]}/${match[4]}`;
+    const actual = chapterOf.get(target);
+    if (actual && actual !== match[2]) missing.push(`${page}: "Lesson ${match[2]}" links to ${target}, which is Lesson ${actual}`);
+  }
+}
+
+
 const baselinePath = resolve(site, 'scripts/lesson-anchors-baseline.json');
 const baseline: string[] = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) as string[] : [];
 const fresh = missing.filter(entry => !baseline.includes(entry));
