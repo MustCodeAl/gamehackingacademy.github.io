@@ -116,7 +116,7 @@ export default defineConfig({
 					tag: 'script',
 					content: readerSettingsScript,
 				},
-				// Icons and the social card (written by scripts/make-identity-assets.mjs). The .ico serves browsers without SVG icons.
+				// Icons and the social card (written by scripts/make-identity-assets.ts). The .ico serves browsers without SVG icons.
 				{ tag: 'link', attrs: { rel: 'icon', href: `${BASE}/favicon.ico`, sizes: '32x32' } },
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${BASE}/apple-touch-icon.png` } },
 				{ tag: 'meta', attrs: { property: 'og:image', content: `${SITE}${BASE}/og-card.png` } },

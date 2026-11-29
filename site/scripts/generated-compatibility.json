@@ -106,12 +106,44 @@
       "implementation": "check-speedtype-recall.ts"
     },
     {
+      "entry": "check-account.mjs",
+      "implementation": "check-account.ts"
+    },
+    {
+      "entry": "check-assembly-traces.mjs",
+      "implementation": "check-assembly-traces.ts"
+    },
+    {
+      "entry": "check-behavior-tree-model.mjs",
+      "implementation": "check-behavior-tree-model.ts"
+    },
+    {
+      "entry": "check-handoff-traces.mjs",
+      "implementation": "check-handoff-traces.ts"
+    },
+    {
+      "entry": "check-reading-audio.mjs",
+      "implementation": "check-reading-audio.ts"
+    },
+    {
+      "entry": "check-rust-idiom-traces.mjs",
+      "implementation": "check-rust-idiom-traces.ts"
+    },
+    {
+      "entry": "check-scene-explorers.mjs",
+      "implementation": "check-scene-explorers.ts"
+    },
+    {
       "entry": "make-concept-art.mjs",
       "implementation": "make-concept-art.ts"
     },
     {
       "entry": "make-handoff-art.mjs",
       "implementation": "make-handoff-art.ts"
+    },
+    {
+      "entry": "make-identity-assets.mjs",
+      "implementation": "make-identity-assets.ts"
     },
     {
       "entry": "make-path-sprites.mjs",

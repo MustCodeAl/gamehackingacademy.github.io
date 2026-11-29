@@ -147,7 +147,7 @@ have meant nothing there, so the mark uses one accent.
 - `src/components/identity/PrintCover.astro`: the print title page.
 - `src/content/docs/404.mdx`: the 404 page.
 - `src/styles/identity.css`: every identity style.
-- `scripts/make-identity-assets.mjs`: writes the favicons and the social card
+- `scripts/make-identity-assets.ts`: writes the favicons and the social card
   (Chrome renders the SVG and HTML sources; run it with `PLAYWRIGHT_PATH` and
   `CHROME_PATH` set).
 
