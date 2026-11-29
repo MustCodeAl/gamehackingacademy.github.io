@@ -2,7 +2,7 @@
 .sf-controls { align-items: center; }
 .sf-counter { color: var(--ink-soft); font-size: .85rem; font-variant-numeric: tabular-nums; }
 .sf-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: .5rem; }
-.sf-now { display: grid; gap: .2rem; margin: 0 0 .6rem; padding: .55rem .75rem; border: .0625rem solid var(--line); border-left: .35rem solid var(--mdg-flow); border-radius: .35rem; background: color-mix(in oklch, var(--mdg-flow) 6%, var(--paper)); font-size: .9rem; line-height: 1.45; min-height: 7.5rem; align-content: start; }
+.sf-now { display: grid; gap: .2rem; margin: 0 0 .6rem; padding: .55rem .75rem; border: .0625rem solid color-mix(in oklch, var(--mdg-flow) 45%, var(--line)); border-radius: .35rem; background: color-mix(in oklch, var(--mdg-flow) 5%, var(--paper)); font-size: .9rem; line-height: 1.45; min-height: 7.5rem; align-content: start; }
 .sf-now strong { font-size: .95rem; overflow-wrap: anywhere; }
 .sf-now span { overflow-wrap: anywhere; }
 .sf-regs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: 0 0 .6rem; }

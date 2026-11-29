@@ -19,7 +19,7 @@
 .memory-mechanism__motion-note,.memory-mechanism__legend { font-size: .8rem; color: var(--ink-soft); }
 .memory-mechanism__error { color: var(--danger); font-size: .9rem; }
 .memory-mechanism__counter { font-family: var(--mono); font-size: .8rem; }
-.memory-mechanism__status { padding: .6rem .75rem; border-left: .25rem solid var(--chapter-accent, var(--rust)); background: var(--chapter-tint, var(--surface-alt)); }
+.memory-mechanism__status { padding: .6rem .75rem; border: .0625rem solid color-mix(in oklch, var(--chapter-accent, var(--rust)) 45%, var(--line)); border-radius: .35rem; background: var(--chapter-tint, var(--surface-alt)); }
 .memory-mechanism__board { position: relative; margin-block: 1rem; }
 .memory-mechanism__registers { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap: .5rem; margin-bottom: .9rem; }
 .memory-mechanism__node { border: .0625rem solid var(--line); padding: .6rem; background: var(--paper); min-width: 0; }

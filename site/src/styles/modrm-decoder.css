@@ -17,7 +17,7 @@
 .mr-field { grid-column: span 3; padding-top: .25rem; border-top: .25rem solid var(--f); text-align: center; font-size: .85rem; line-height: 1.3; overflow-wrap: anywhere; }
 .mr-field[data-field="mod"] { grid-column: span 2; }
 .mr-field b { display: block; }
-.mr-result { margin: .75rem 0 0; padding: .6rem .75rem; border: .0625rem solid var(--line); border-left: .35rem solid var(--mdg-flow); border-radius: .35rem; background: color-mix(in oklch, var(--mdg-flow) 6%, var(--paper)); font-size: .92rem; line-height: 1.5; }
+.mr-result { margin: .75rem 0 0; padding: .6rem .75rem; border: .0625rem solid color-mix(in oklch, var(--mdg-flow) 45%, var(--line)); border-radius: .35rem; background: color-mix(in oklch, var(--mdg-flow) 5%, var(--paper)); font-size: .92rem; line-height: 1.5; }
 .mr-result code { font-weight: 700; }
 .mr-sib { margin: .75rem 0 0; padding: .6rem .75rem; border: .0625rem dashed var(--mdg-warn); border-radius: .35rem; font-size: .9rem; line-height: 1.5; }
 .mr-sib[hidden], .mr-sibfield[hidden] { display: none; }

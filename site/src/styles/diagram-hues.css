@@ -1,8 +1,15 @@
-/* Colour set shared by the native diagrams (flow lanes, cell frames). Borders and arrows use the full hue; fills mix it
-   into the page colour, so text stays --ink on every theme. The "semantic off" reader setting turns all of it neutral. */
+/* Colour set shared by the native diagrams (flow lanes, cell frames). The five meanings of reader-semantic.css
+   (data, flow, success, warn, danger) are used as they are; the other four hues sit between them at the same lightness
+   and chroma, so a figure follows the palette and brightness the reader chose and never outshouts the text beside it.
+   Borders and arrows use the hue; fills are a faint wash of it in the page colour, so text stays --ink on every theme.
+   The "semantic off" reader setting turns all of it neutral. */
 .flow, .cells {
-  --h-blue: #2f6fe4; --h-green: #1f9d63; --h-orange: #e8791d; --h-purple: #8a5cf0; --h-pink: #d6407f;
-  --h-yellow: #d6a100; --h-teal: #13a39b; --h-red: #de4a4a; --h-gray: #64748b;
+  --h-blue: var(--semantic-data); --h-purple: var(--semantic-flow); --h-green: var(--semantic-success);
+  --h-yellow: var(--semantic-warn); --h-red: var(--semantic-danger);
+  --h-orange: oklch(var(--semantic-lightness) var(--semantic-chroma) 52);
+  --h-teal: oklch(var(--semantic-lightness) var(--semantic-chroma) 200);
+  --h-pink: oklch(var(--semantic-lightness) var(--semantic-chroma) 350);
+  --h-gray: color-mix(in oklch, var(--ink) 58%, var(--paper));
 }
 .flow [data-hue="blue"], .cells [data-hue="blue"] { --hue: var(--h-blue); }
 .flow [data-hue="green"], .cells [data-hue="green"] { --hue: var(--h-green); }
