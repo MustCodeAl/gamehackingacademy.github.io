@@ -38,7 +38,7 @@ already be inside your replacement at the moment you decide to remove it. The
 game may throw away the object you hooked and build a fresh one.
 
 In the vocabulary of Chapter 2, a detour replaces one edge in the game's
-control-flow graph — it changes where a single instruction leads. Every
+control-flow graph: it changes where a single instruction leads. Every
 difficulty in this lesson comes from doing that to a graph other threads are
 walking at the same time.
 
@@ -153,7 +153,7 @@ flowchart LR
 
 The bytes are byte-for-byte identical and the instruction is entirely valid. It
 just reads somewhere else now. Relative calls and conditional branches fail in
-exactly the same way, and the symptom is rarely a crash at the hook — it is a
+exactly the same way, and the symptom is rarely a crash at the hook: it is a
 wrong value, or a jump into unrelated code, surfacing much later.
 The trampoline builder must either rewrite the operand correctly or reject the
 site. “Unsupported instruction” is a valid, reliable outcome.

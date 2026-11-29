@@ -299,7 +299,7 @@ This tool combines the whole section:
 - iced-x86 identifies calls;
 - the debugger owns breakpoint state;
 - the logger moves events off the hot path;
-- RAII — resource acquisition is initialization, the habit of tying cleanup to a value's lifetime — restores bytes and closes handles.
+- RAII: resource acquisition is initialization, the habit of tying cleanup to a value's lifetime: restores bytes and closes handles.
 
 First prove the logger against a small test target whose source is available. Then run the real capstone against one narrow course target: in Wesnoth 1.14.9, log calls around `0x009B4D00` while ending one turn. [The optional build reference](#other-capstone-targets) lists an AssaultCube and an Urban Terror target for the same logger.
 
@@ -400,12 +400,12 @@ The full [`call_logger.rs`](/windows-labs/src/bin/call_logger.rs) is longer than
 
 <Steps>
 
-1. **Constants and guards** — caps, trap flag, known exclusions, detach cleanup.
-2. **Thread context helpers** — open only the event thread and get or set its suspended register state.
-3. **Static discovery** — copy executable regions and let iced-x86 return verified call instructions.
-4. **Breakpoint transaction** — save `E8`, install `0xCC`, and roll back already-installed sites on partial failure.
-5. **Exception state machine** — pair each breakpoint event with a later per-thread single-step event.
-6. **Event loop and shutdown** — continue every event once, close transferred handles, restore bytes, and detach.
+1. **Constants and guards**: caps, trap flag, known exclusions, detach cleanup.
+2. **Thread context helpers**: open only the event thread and get or set its suspended register state.
+3. **Static discovery**: copy executable regions and let iced-x86 return verified call instructions.
+4. **Breakpoint transaction**: save `E8`, install `0xCC`, and roll back already-installed sites on partial failure.
+5. **Exception state machine**: pair each breakpoint event with a later per-thread single-step event.
+6. **Event loop and shutdown**: continue every event once, close transferred handles, restore bytes, and detach.
 
 </Steps>
 

@@ -247,7 +247,7 @@ patterns do, which lets hardware compare floats cheaply.
 ### Step 4: read the fraction field
 
 The last 23 bits are the digits after the binary point. In decimal, the digits
-after the point are worth a tenth, a hundredth, a thousandth — each position a
+after the point are worth a tenth, a hundredth, a thousandth: each position a
 tenth of the one before. In binary each position is worth **half** the one
 before:
 
@@ -424,7 +424,7 @@ pointee type controls a pointer that moves.
 A pointer has to be able to hold any address the process might use. A 32-bit
 process numbers its memory with 32-bit addresses. That gives it 2³² =
 4,294,967,296 possible addresses, from 0 to 4,294,967,295, and a pointer needs
-all 32 bits — 4 bytes — to name any one of them. What it points to plays no
+all 32 bits (4 bytes) to name any one of them. What it points to plays no
 part: a pointer to a single byte and a pointer to a 2,000-byte player object are
 both 4 bytes. A 64-bit process uses 64-bit addresses, so every pointer in it is
 8 bytes.
@@ -491,8 +491,8 @@ convert values.
 <Accordion title="Optional reference: what the rest of the fraction bits are for">
 
 For 10.0, only one fraction bit is set and the other 22 are 0. They are not
-wasted. They hold finer and finer halves — ⅛, 1/16, 1/32, all the way down to
-1/8,388,608 — and 10.0 simply does not need any of them, because it is exactly
+wasted. They hold finer and finer halves (⅛, 1/16, 1/32, all the way down to
+1/8,388,608), and 10.0 simply does not need any of them, because it is exactly
 1.25 × 8. That is like writing 1.2500000 in decimal: the extra zeros are real
 digits that happen to be zero.
 

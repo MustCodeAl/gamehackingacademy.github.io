@@ -34,7 +34,7 @@ that runs once per frame. Lesson 5.3 showed where a PE file stores its
 export list; this lookup now uses that file-format detail.
 
 This is not obfuscation. Direct3D is built on **COM**, the Component Object
-Model — Microsoft's convention for handing out objects whose methods are reached
+Model: Microsoft's convention for handing out objects whose methods are reached
 through a table of function pointers rather than by name. COM does not expose
 methods as exports. It exposes objects.
 
@@ -169,8 +169,8 @@ explains why identical numbers alone do not identify the same object.
 
 ## Do this to a program you wrote
 
-The target here is your own program. Write a minimal Direct3D 11 program —
-a window, a device, a swap chain, a clear-and-present loop — and hook that.
+The target here is your own program. Write a minimal Direct3D 11 program
+(a window, a device, a swap chain, a clear-and-present loop) and hook that.
 Every mistake is then yours to observe, and nothing depends on a specific game
 build.
 
@@ -214,8 +214,8 @@ same verification and rollback reasoning to patched instruction bytes.
 
 ## The replacement must match the ABI exactly
 
-A COM method has a hidden first parameter — the interface pointer, the same
-`this` you met in Lesson 3.8 — and uses the `system` convention:
+A COM method has a hidden first parameter (the interface pointer, the same
+`this` you met in Lesson 3.8) and uses the `system` convention:
 
 <MarginNote kind="brief">A COM method receives its interface pointer before the visible arguments; the replacement must include that hidden receiver.</MarginNote>
 
@@ -232,7 +232,7 @@ still runs, `sync_interval` reads whatever was in the `this` register, and the
 failure looks like a rendering glitch rather than a signature mistake.
 
 Return the `HRESULT` you received from the original. Callers check it, and
-`Present` genuinely can fail — a lost device returns an error the game is
+`Present` genuinely can fail: a lost device returns an error the game is
 expecting to handle.
 
 ## The lifecycle is where hooks actually break
@@ -259,8 +259,8 @@ cargo test --bin vtable_hook_lab
 ```
 
 **Installing twice saves your own replacement as "the original."** The
-replacement then forwards to itself, and the stack overflows on the next frame
-— far from the second install, which is what makes it confusing. Refuse the
+replacement then forwards to itself, and the stack overflows on the next frame,
+far from the second install, which is what makes it confusing. Refuse the
 second install by checking whether the slot already holds your function.
 
 **Restoring blindly discards whoever installed after you.** If another tool
@@ -268,10 +268,10 @@ hooked the same slot later, writing your saved pointer back removes their
 replacement *and* leaves them forwarding to a function no longer in the table.
 Restore only when the slot still holds your own function.
 
-**Holding a lock across the forwarded call deadlocks** — that is, two paths end
+**Holding a lock across the forwarded call deadlocks**, that is, two paths end
 up each waiting for something the other holds, and neither ever continues. The
 original is free to re-enter the hooked path. Copy the original pointer out, release the lock, then
-call — the lab does exactly this and says why in a comment.
+call: the lab does exactly this and says why in a comment.
 
 **The device can be recreated underneath you.** A resolution change or an
 alt-tab causes `ResizeBuffers`, and in Direct3D 9 a lost device causes `Reset`.

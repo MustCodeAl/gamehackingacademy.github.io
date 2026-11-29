@@ -43,7 +43,7 @@ as a result.
 The rule to design against:
 
 > Every guarded operation leaves behind enough evidence to reconstruct four
-> things — which target it touched, what it decided, why, and what happened —
+> things (which target it touched, what it decided, why, and what happened)
 > without dumping secrets or unbounded blobs into the log.
 
 Those four are worth naming separately, because a log missing any one of them
@@ -93,8 +93,8 @@ seq  corr  event
  44    8   EffectFinished  changed=true   generation=14
 ```
 
-Read that stream the obvious way — pair each effect with the decision just
-before it — and everything looks correct. The effect at sequence 43 sits right
+Read that stream the obvious way (pair each effect with the decision just
+before it) and everything looks correct. The effect at sequence 43 sits right
 after an allowed decision, so nothing stands out, and the log appears to show
 two successful operations.
 

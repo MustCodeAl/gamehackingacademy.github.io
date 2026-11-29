@@ -211,7 +211,7 @@ Both programs need matching answers to these four questions:
 
 Most of that cannot be worked out by staring at one message's bytes, because it is
 not written in them. Both programs have to know it in advance. That is precisely why
-reverse engineering a protocol means recovering those four answers — and why a
+reverse engineering a protocol means recovering those four answers, and why a
 byte layout on its own only ever answers the second one.
 
 :::note
@@ -254,7 +254,7 @@ transport:         ordered TCP byte stream
 network:           loopback IP packets
 ```
 
-**WML**, Wesnoth Markup Language, is Wesnoth’s own tagged text format for structured data — chat messages, maps, units, and more all get written as bracketed tags such as `[message]` and `[/message]` wrapping quoted `key="value"` fields. It is the serialization format this chapter keeps reversing. The **gzip** format is a common way to compress data; here it shrinks the WML text before the length prefix is added.
+**WML**, Wesnoth Markup Language, is Wesnoth’s own tagged text format for structured data: chat messages, maps, units, and more all get written as bracketed tags such as `[message]` and `[/message]` wrapping quoted `key="value"` fields. It is the serialization format this chapter keeps reversing. The **gzip** format is a common way to compress data; here it shrinks the WML text before the length prefix is added.
 
 When something fails, ask which layer broke. A correct TCP connection does not prove the WML is valid. A valid gzip stream does not prove the length prefix used the right byte order.
 
@@ -444,7 +444,7 @@ result is a connected stream; framing and protocol checks still remain.
 
 ## Encryption changes what you can see
 
-If a protocol uses modern encryption correctly, a packet capture shows encrypted bytes, addresses, sizes, and timing—not readable messages. Do not try to defeat encryption or certificate checks.
+If a protocol uses modern encryption correctly, a packet capture shows encrypted bytes, addresses, sizes, and timing, not readable messages. Do not try to defeat encryption or certificate checks.
 
 For learning, use:
 

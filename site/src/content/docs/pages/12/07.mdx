@@ -21,7 +21,7 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 The earlier Lua lessons used scripts from the outside and defined what the
 game host would let them do. The computability lesson ([Lesson 11.8](/pages/1/12/)) then showed how one
-program can execute another—and why no perfect termination checker can
+program can execute another, and why no perfect termination checker can
 replace a work budget. Now look inside the interpreter. The same small
 expression has to become operations a virtual machine can execute, and
 those operations still need limits and useful errors.
@@ -134,7 +134,7 @@ constant pool:  0:5   1:2   2:6   3:1   4:0
 Now the operands read as addresses within this listing. `JumpIfFalse(9)` sends
 a false condition to index 9, which is exactly where the else branch begins.
 `Jump(11)` carries the then branch past the else branch to the `Halt`. The
-`if`/`else` structure you wrote in Lua has become two jumps and a layout — the
+`if`/`else` structure you wrote in Lua has become two jumps and a layout: the
 compiler kept the meaning and threw away the shape.
 
 <CellFrames id="vm-stack-add" title="A stack machine adds 5 and 2" scenarios={vmStackCells} />

@@ -78,7 +78,7 @@ sequenceDiagram
     participant Overlay as overlay thread
     Update->>State: write x position
     Overlay->>State: read x, y, and health
-    Note over Overlay: sees the new x with the old<br/>y and health — a state that<br/>never existed
+    Note over Overlay: sees the new x with the old<br/>y and health: a state that<br/>never existed
     Update->>State: write y position
 ```
 

@@ -181,19 +181,19 @@ lets you test automation without giving the test a process handle.
 
 When Lua requests an action, include the sequence it observed:
 
-<SpeedType id="lua-versioned-request" title="Request a versioned selection" recall={[{"text": "request", "hint": "Call the host operation that asks for an action."}, {"text": "entity_id = target.id", "hint": "Identify the chosen object in the request."}, {"text": "based_on = snapshot.sequence", "hint": "Attach the version of the snapshot used to make the choice."}]}>
+<SpeedType id="lua-versioned-request" title="Request a versioned selection" recall={[{"text": "request", "hint": "Call the host operation that asks for an action."}, {"text": "id = target.id", "hint": "Identify the chosen object in the request."}, {"text": "based_on = snapshot.sequence", "hint": "Attach the version of the snapshot used to make the choice."}]}>
 
 ```lua
 game.request({
     kind = "select_entity",
-    entity_id = target.id,
+    id = target.id,
     based_on = snapshot.sequence,
 })
 ```
 
 </SpeedType>
 
-The host can reject a request based on a snapshot that is too old. This is safer than pretending copied data is live.
+The host can reject a request based on a snapshot that is too old. This is safer than pretending copied data is live. The small lab host reads only `kind` and the fields each action needs, so it ignores `based_on`; enforcing it is one more comparison inside its `request` function.
 
 ```mermaid
 sequenceDiagram

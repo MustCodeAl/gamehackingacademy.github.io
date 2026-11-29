@@ -73,8 +73,8 @@ So the signature keeps the first four bytes and wildcards the last four:
 29 47 04 E8 ?? ?? ?? ??
 ```
 
-Wildcards are not “bytes we forgot.” Each one here has a stated reason —
-“relative call displacement, changes whenever code moves” — and that written
+Wildcards are not “bytes we forgot.” Each one here has a stated reason:
+“relative call displacement, changes whenever code moves”, and that written
 reason is the difference between a wildcard and a shrug. Too few wildcards make
 the signature fragile. Too many make it common and ambiguous.
 

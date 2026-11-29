@@ -151,7 +151,7 @@ missing conversion looks like.
 
 ## A basis defines the local axes
 
-A **basis** is the set of directions you measure coordinates against — the
+A **basis** is the set of directions you measure coordinates against: the
 rulers you are holding up. A camera basis usually holds `right`, `up`, and
 `forward`.
 
@@ -192,9 +192,9 @@ formula with the wrong convention is still a wrong result.
 
 Many first-person games describe view direction with:
 
-- **yaw**—turn left or right;
-- **pitch**—look up or down;
-- **roll**—tilt sideways.
+- **yaw**: turn left or right;
+- **pitch**: look up or down;
+- **roll**: tilt sideways.
 
 To point toward a target, first find the difference:
 
@@ -220,11 +220,11 @@ fn aim_angles(delta: Vec3) -> (f32, f32) {
 `atan2` handles all four directions around a circle. Ordinary `atan(y / x)` loses information and breaks when `x` is zero.
 
 Run real numbers through it. Put the camera at the origin and a target at
-`(3.0, 4.0, 0.0)` — three units along `x`, four along `y`, no height
+`(3.0, 4.0, 0.0)`: three units along `x`, four along `y`, no height
 difference. `delta.y.atan2(delta.x)` is `atan2(4, 3) ≈ 53.13°`, so the target
 sits about 53 degrees around from the positive `x` axis. `flat_distance` is
 `hypot(3, 4) = 5`: the straight-line distance across the ground, ignoring
-height entirely. With `delta.z = 0`, pitch is `atan2(0, 5) = 0°` — level, as
+height entirely. With `delta.z = 0`, pitch is `atan2(0, 5) = 0°`: level, as
 expected. Raise the target to `(3.0, 4.0, 5.0)` instead and pitch becomes
 `atan2(5, 5) = 45°`: the target is now as far up as it is away, a 45-degree
 climb.
@@ -340,7 +340,7 @@ Every transform a renderer uses is just a choice of numbers in those rows. Ones
 down the diagonal and zeros elsewhere copy the point unchanged. Twos in the
 first three diagonal entries, with the final diagonal entry still `1`, double
 the spatial coordinates while keeping `w = 1`; that scales the model. The `d` entry is added
-no matter what the input was, which is exactly what moving something requires —
+no matter what the input was, which is exactly what moving something requires,
 and it is why a 3D point is carried as four numbers rather than three. That
 trailing `1` exists to give `d` something to multiply.
 
@@ -485,7 +485,7 @@ linear transforms must keep the origin fixed. That restriction is easy to
 confirm for yourself: multiplying any 3×3 matrix by the point `(0, 0, 0)`
 multiplies every entry in the matrix by zero, so the answer is always
 `(0, 0, 0)` again. No arrangement of nine numbers can shift the origin
-somewhere else — and shifting everything by a fixed amount is precisely what
+somewhere else, and shifting everything by a fixed amount is precisely what
 translation means. **Homogeneous coordinates** add a
 fourth component so translation fits into the same matrix pipeline as rotation and
 scale:

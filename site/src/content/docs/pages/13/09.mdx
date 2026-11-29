@@ -51,7 +51,7 @@ flowchart LR
 The interesting question is never "what was the trick?" It is always "what did
 the control measure, and how did that stop matching what it promised?" Each
 section below names the promise first, because a control with no stated promise
-cannot be bypassed — only surprised.
+cannot be bypassed, only surprised.
 
 ## Pattern 4: arithmetic that wraps inside the bound check
 
@@ -99,7 +99,7 @@ match offset.checked_add(length) {
 </SpeedType>
 
 Better still, hand the question to the slice, which cannot be argued out of its
-own length — `region.get(offset..end)` returns `None` for every range it does
+own length: `region.get(offset..end)` returns `None` for every range it does
 not own. Prefer asking a value that knows the answer over recomputing the
 answer yourself.
 
@@ -125,7 +125,7 @@ resolved path can satisfy.
 
 **The repair** is to resolve first and compare second. The lab's `resolve`
 walks the segments, pops on `..`, and returns `None` the moment the path climbs
-above its own root — because "this path escapes" is an answer the caller needs,
+above its own root, because "this path escapes" is an answer the caller needs,
 not an error to paper over.
 
 ## Pattern 6: an error treated as permission
@@ -141,8 +141,8 @@ two: matched, did not match, and could not tell. `unwrap_or(true)` folds the
 third into the first.
 
 Look at what that does to an attacker's job. Forging a file that hashes to the
-expected value is hard. Making the manifest unreadable — deleting it, locking
-it, truncating it — is trivial, and now produces the same result.
+expected value is hard. Making the manifest unreadable (deleting it, locking
+it, truncating it) is trivial, and now produces the same result.
 
 **The repair** is to fail closed (refuse when the check cannot finish) and to keep
 the third outcome distinct:
@@ -206,7 +206,7 @@ check. A guard on three of four paths is not a guard.
 **Promise:** each award is applied once.
 
 The integrity tag verifies. The amount is within bounds. The command is
-genuinely well-formed — and submitting it four times pays out four times:
+genuinely well-formed, and submitting it four times pays out four times:
 
 ```text
 weak_award(generation 1, amount 50) x4   ->  balance 200
@@ -228,7 +228,7 @@ if command.generation <= self.last_generation {
 ```
 
 Note what this costs: the receiver now has to remember something. Every
-anti-replay design pays that price somewhere — a counter, a window of recent
+anti-replay design pays that price somewhere: a counter, a window of recent
 identifiers, a timestamp with a bounded skew. A design that claims to stop
 replay while remaining completely stateless has not stopped replay.
 
@@ -272,7 +272,7 @@ over 600 ticks: 600 x 5 = 3,000 cm of free distance
 ```
 
 Thirty metres, and no individual check was ever wrong. This is the pattern that
-most resembles real anti-cheat tuning, because the tolerance is not a mistake —
+most resembles real anti-cheat tuning, because the tolerance is not a mistake:
 remove it and honest players trip the rule constantly.
 
 **The repair** keeps the per-tick tolerance and adds a budget across a window:
@@ -317,7 +317,7 @@ half-applied change is exactly the sort of thing that survives a restart.
 **The repair** is two phases: validate every item, then apply every item.
 Nothing is written until the whole request is known to be acceptable, so a
 denial genuinely means no change. When the effect cannot be made atomic, the
-alternative is an explicit rollback path — never a comment saying callers
+alternative is an explicit rollback path, never a comment saying callers
 should re-check.
 
 ## Compare all eight

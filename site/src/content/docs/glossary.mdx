@@ -138,7 +138,7 @@ hideTitle: true
       <dt id="term-bug-check"><dfn>Bug check</dfn> <span class="glossary-alias">Blue screen, stop error</span></dt>
       <dd>Windows deliberately halting the whole machine after a kernel-mode failure it cannot safely recover from, showing a stop code and writing a crash dump.</dd>
       <dt id="term-build-fingerprint"><dfn>Build fingerprint</dfn></dt>
-      <dd>A set of evidence used to identify one exact program build—such as file size, timestamp, version fields, section layout, and cryptographic hash. Multiple signals are stronger than a filename alone.</dd>
+      <dd>A set of evidence used to identify one exact program build, such as file size, timestamp, version fields, section layout, and cryptographic hash. Multiple signals are stronger than a filename alone.</dd>
       <dt id="term-bypass"><dfn>Bypass</dfn></dt>
       <dd>A way of reaching an outcome without satisfying the control that was meant to guard it. Rigorous analysis states the intended invariant, the observable check, and the unguarded path; defensive work then repairs the invariant rather than merely adding another fragile check.</dd>
       <dt id="term-byte"><dfn>Byte</dfn></dt>
@@ -204,7 +204,7 @@ hideTitle: true
       <dt id="term-context-switch"><dfn>Context switch</dfn></dt>
       <dd>Saving one thread's registers and loading another's so a core can run a different thread. Switching to a thread of another process also loads that process's page tables into <code>cr3</code>.</dd>
       <dt id="term-contradiction"><dfn>Contradiction</dfn></dt>
-      <dd>Evidence that two claims cannot both satisfy the stated model—for example, a decision says “denied” while the correlated game effect still changes canonical state.</dd>
+      <dd>Evidence that two claims cannot both satisfy the stated model, for example, a decision says “denied” while the correlated game effect still changes canonical state.</dd>
       <dt id="term-control"><dfn>Control</dfn></dt>
       <dd>Logic intended to preserve an invariant, such as validating a command before applying it. This differs from <a href="#term-control-flow">control flow</a>, which describes instruction order.</dd>
       <dt id="term-ioctl"><dfn>Control code</dfn> <span class="glossary-alias">IOCTL</span></dt>
@@ -336,7 +336,7 @@ hideTitle: true
       <dt id="term-evasion"><dfn>Evasion</dfn></dt>
       <dd>Changing observable behavior so a detection or validation rule does not fire. A defensive analysis models the rule, its blind spots, and stronger invariants without assuming one bypass generalizes to other products or versions.</dd>
       <dt id="term-event"><dfn>Event</dfn></dt>
-      <dd>A record that something happened — a key press, an arriving network message, an expired timer, a resized window — delivered to code that responds to it.</dd>
+      <dd>A record that something happened (a key press, an arriving network message, an expired timer, a resized window) delivered to code that responds to it.</dd>
       <dt id="term-event-driven-programming"><dfn>Event-driven programming</dfn></dt>
       <dd>A program structure built around waiting for events and running a handler for each one, instead of running from top to bottom. Window procedures, debuggers, and servers work this way; a game combines it with a loop that runs every frame.</dd>
       <dt id="term-event-loop"><dfn>Event loop</dfn></dt>
@@ -392,7 +392,7 @@ hideTitle: true
       <dt id="term-fragment"><dfn>Fragment</dfn></dt>
       <dd>A candidate contribution to a screen sample produced during rasterization. Depth, stencil, and blending tests decide whether and how it changes the framebuffer.</dd>
       <dt id="term-framing"><dfn>Framing</dfn></dt>
-      <dd>The rule that divides a byte stream into messages—for example, a fixed-size record, delimiter, or length prefix. TCP preserves byte order, not message boundaries, so applications provide framing.</dd>
+      <dd>The rule that divides a byte stream into messages, for example, a fixed-size record, delimiter, or length prefix. TCP preserves byte order, not message boundaries, so applications provide framing.</dd>
       <dt id="term-freshness"><dfn>Freshness</dfn></dt>
       <dd>Whether a check result still describes the state being used now. A correct result can become stale after an object generation, command, frame, or thread-visible state changes.</dd>
       <dt id="term-function"><dfn>Function</dfn></dt>
@@ -406,7 +406,7 @@ hideTitle: true
     <div class="glossary-group__letter"><h2 id="glossary-g">G</h2><a href="#glossary-top">Top</a></div>
     <dl class="glossary-list">
       <dt id="term-game-engine"><dfn>Game engine</dfn></dt>
-      <dd>The reusable software that runs a game's loop, draws its frames, loads its files, and manages its objects, on which a particular game's content and rules are built. An engine calls the game's code every frame, which is what separates it from a library. Where a rule lives — engine code, a script, or a data file — decides how you change it and how long the change lasts.</dd>
+      <dd>The reusable software that runs a game's loop, draws its frames, loads its files, and manages its objects, on which a particular game's content and rules are built. An engine calls the game's code every frame, which is what separates it from a library. Where a rule lives (engine code, a script, or a data file) decides how you change it and how long the change lasts.</dd>
       <dt id="term-game-loop"><dfn>Game loop</dfn></dt>
       <dd>The cycle a running game repeats for as long as it runs: read input, update the world, draw a frame. The engine owns this loop and calls the game's update and draw code from it, which is why once-per-frame calls make reliable places to observe a game.</dd>
       <dt id="term-game-time"><dfn>Game time</dfn></dt>
@@ -452,7 +452,7 @@ hideTitle: true
       <dt id="term-handedness"><dfn>Handedness</dfn> <span class="glossary-alias">Right-handed / Left-handed</span></dt>
       <dd>Whether positive rotation about an axis follows the right hand or the left, which also fixes the direction of a cross product. Bevy and Godot are right-handed; Unity and Unreal are left-handed, so converting a position between them flips one axis.</dd>
       <dt id="term-handle"><dfn>Handle</dfn></dt>
-      <dd>A numbered ticket standing for something Windows is managing on your behalf — an open process, file, or thread — together with what you are permitted to do with it. It is meaningful only inside the process that obtained it, it is not a pointer to the underlying object, and whoever opens it must close it.</dd>
+      <dd>A numbered ticket standing for something Windows is managing on your behalf (an open process, file, or thread) together with what you are permitted to do with it. It is meaningful only inside the process that obtained it, it is not a pointer to the underlying object, and whoever opens it must close it.</dd>
       <dt id="term-hardware-virtualization"><dfn>Hardware virtualization</dfn> <span class="glossary-alias">Intel VT-x, AMD-V</span></dt>
       <dd>Processor support that runs a guest in a separate mode with its own rings 0 to 3, at full speed, until an action the hypervisor listed causes a VM exit.</dd>
       <dt id="term-hash"><dfn>Hash</dfn></dt>
@@ -514,11 +514,11 @@ hideTitle: true
       <dt id="term-instancing"><dfn>Instancing</dfn></dt>
       <dd>Drawing many copies of one mesh in a single draw call, with a buffer holding each copy's transform. It avoids the per-call cost of thousands of separate draws.</dd>
       <dt id="term-instruction"><dfn>Instruction</dfn></dt>
-      <dd>One decoded machine operation. On x86, instructions have variable byte lengths, so the next instruction boundary must be found by decoding—not by assuming a fixed size.</dd>
+      <dd>One decoded machine operation. On x86, instructions have variable byte lengths, so the next instruction boundary must be found by decoding, not by assuming a fixed size.</dd>
       <dt id="term-instruction-boundary"><dfn>Instruction boundary</dfn></dt>
       <dd>The byte where one valid decoded instruction starts or ends. A detour must overwrite whole instructions; jumping into the middle changes how all following bytes decode.</dd>
       <dt id="term-instruction-pointer"><dfn>Instruction pointer</dfn></dt>
-      <dd>The CPU register identifying the next instruction to execute—<code>eip</code> on 32-bit x86 and <code>rip</code> on x86-64.</dd>
+      <dd>The CPU register identifying the next instruction to execute: <code>eip</code> on 32-bit x86 and <code>rip</code> on x86-64.</dd>
       <dt id="term-integrity"><dfn>Integrity</dfn></dt>
       <dd>The property that data or code has not changed in an unauthorized or unexpected way. Integrity is different from confidentiality, which hides content.</dd>
       <dt id="term-integrity-check"><dfn>Integrity check</dfn></dt>
@@ -662,7 +662,7 @@ hideTitle: true
       <dt id="term-npc"><dfn>Non-player character</dfn> <span class="glossary-alias">NPC</span></dt>
       <dd>A character the game controls rather than a person, such as a guard, a shopkeeper, or an enemy. The code that picks what it does next is usually called its AI.</dd>
       <dt id="term-normalization"><dfn>Normalization</dfn></dt>
-      <dd>Replacing unstable details with a common representation so structure can be compared—for example, mapping run-specific addresses to module-relative names before comparing traces.</dd>
+      <dd>Replacing unstable details with a common representation so structure can be compared, for example, mapping run-specific addresses to module-relative names before comparing traces.</dd>
       <dt id="term-nonce"><dfn>Nonce</dfn></dt>
       <dd>A value intended for one-time use in a cryptographic construction. Many AEAD modes require a unique nonce for every message under one key; reuse can destroy their guarantees.</dd>
       <dt id="term-ntstatus"><dfn>NTSTATUS</dfn></dt>
@@ -738,7 +738,7 @@ hideTitle: true
       <dt id="term-pointee-type"><dfn>Pointee type</dfn></dt>
       <dd>The type of the data a pointer leads to, such as <code>f32</code> in <code>*const f32</code>. It decides how many bytes are read at the destination, how they are interpreted, and how far pointer arithmetic steps. It does not change the pointer's own size, which the process fixes at 4 or 8 bytes.</dd>
       <dt id="term-pointer"><dfn>Pointer</dfn></dt>
-      <dd>A value whose meaning is the address of something else. Reading the pointer gives you an address; reading again at that address gives you the data. Nothing in the bytes marks a value as a pointer — the code that uses it decides. Valid use also requires the right process, mapping, protection, type, alignment, and lifetime.</dd>
+      <dd>A value whose meaning is the address of something else. Reading the pointer gives you an address; reading again at that address gives you the data. Nothing in the bytes marks a value as a pointer: the code that uses it decides. Valid use also requires the right process, mapping, protection, type, alignment, and lifetime.</dd>
       <dt id="term-pointer-chain"><dfn>Pointer chain</dfn></dt>
       <dd>A sequence of “add an offset, read the pointer stored there” steps leading from a repeatable base to a dynamic object. Every dereference is a new validity check.</dd>
       <dt id="term-polling"><dfn>Polling</dfn></dt>
@@ -748,7 +748,7 @@ hideTitle: true
       <dt id="term-postcondition"><dfn>Postcondition</dfn></dt>
       <dd>A fact a function promises after successful completion. Tests should check the postcondition rather than only whether the function returned.</dd>
       <dt id="term-precondition"><dfn>Precondition</dfn></dt>
-      <dd>A fact that must be true before an operation is valid—for example, that a range is readable and large enough for the requested type.</dd>
+      <dd>A fact that must be true before an operation is valid, for example, that a range is readable and large enough for the requested type.</dd>
       <dt id="term-prediction"><dfn>Prediction</dfn></dt>
       <dd>Applying local input before the server reply arrives. The client later corrects to the server state and can replay input the server has not acknowledged yet.</dd>
       <dt id="term-privilege"><dfn>Privilege</dfn></dt>
@@ -920,7 +920,7 @@ hideTitle: true
       <dt id="term-stack"><dfn>Stack</dfn></dt>
       <dd>The memory a thread uses for function calls. Calling a function claims a block for its local values and return address; returning releases it again, so the space is reused constantly. Each thread has its own. It behaves like the last-in-first-out data structure of the same name, but it is a concrete memory region, not that abstract structure.</dd>
       <dt id="term-state"><dfn>State</dfn></dt>
-      <dd>Information that can make future behavior differ. A game’s state includes world values, current mode, timers, and pending events—not just visible variables.</dd>
+      <dd>Information that can make future behavior differ. A game’s state includes world values, current mode, timers, and pending events, not just visible variables.</dd>
       <dt id="term-state-machine"><dfn>State machine</dfn></dt>
       <dd>A model that names valid states and transitions. It is especially useful when the same input should mean different things in different modes.</dd>
       <dt id="term-static-typing"><dfn>Static typing</dfn></dt>
@@ -1098,7 +1098,7 @@ hideTitle: true
       <dt id="term-window-message"><dfn>Window message</dfn></dt>
       <dd>A structured notification delivered to a Windows window procedure, such as input, paint, sizing, or lifecycle events. Posted messages are queued; sent messages may invoke the receiver synchronously.</dd>
       <dt id="term-window-procedure"><dfn>Window procedure</dfn></dt>
-      <dd>The function a Windows program registers for a window, which the message loop calls with each message — a key press, a resize, a close request. It must return quickly, or the window stops responding.</dd>
+      <dd>The function a Windows program registers for a window, which the message loop calls with each message: a key press, a resize, a close request. It must return quickly, or the window stops responding.</dd>
       <dt id="term-world-space"><dfn>World space</dfn></dt>
       <dd>The shared coordinate system in which scene objects are placed. An object’s model transform converts its local coordinates into world coordinates.</dd>
       <dt id="term-world-transform"><dfn>World transform</dfn></dt>

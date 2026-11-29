@@ -20,9 +20,9 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 An aim-assistance experiment contains three different problems:
 
-1. **Snapshot** — where are the camera and candidates right now?
-2. **Decision** — which candidate is valid and closest to the crosshair?
-3. **Action** — where and when should the verified view-angle update happen?
+1. **Snapshot**: where are the camera and candidates right now?
+2. **Decision**: which candidate is valid and closest to the crosshair?
+3. **Action**: where and when should the verified view-angle update happen?
 
 Keep these layers separate. Most of the interesting work belongs in safe, testable code.
 
@@ -47,8 +47,8 @@ the snapshot and the validation, are the ones that quietly break.
 If the snapshot mixed two frames together, flawless trigonometry will aim
 confidently at where something used to be. If validation mistook a reused entity
 slot for a live one, the ranking step will happily pick a target that no longer
-exists. Neither failure looks like a maths error — the numbers are all
-beautifully computed — which is what makes them hard to find.
+exists. Neither failure looks like a maths error (the numbers are all
+beautifully computed), which is what makes them hard to find.
 
 Maths cannot repair a bad snapshot. It can only give the wrong answer more decimal places.
 
@@ -151,7 +151,7 @@ const ENTITY_LIST: *const *const *mut AssaultCubePlayer =
 const PLAYER_COUNT: *const i32 = 0x0050_F500 as *const i32;
 ```
 
-First prove the layout by adding `1.0` to `(*local).yaw` once per update. Your view should spin smoothly. If it does not, stop—the build or layout is wrong.
+First prove the layout by adding `1.0` to `(*local).yaw` once per update. Your view should spin smoothly. If it does not, stop: the build or layout is wrong.
 
 ## Calculate desired angles
 
@@ -354,7 +354,7 @@ Two degrees, and the sign says which way to turn.
 
 `rem_euclid` rather than `%` is the part worth remembering. Rust's `%` takes
 its sign from the left operand, so `-178 % 360` is `-178`, and the formula
-would hand back `-358` — the long way round, which is the exact bug the
+would hand back `-358`: the long way round, which is the exact bug the
 function exists to prevent. `rem_euclid` always returns a non-negative
 remainder, which is what makes the wrap correct for negative inputs.
 
@@ -481,8 +481,8 @@ fixed offset. Animation changes bone positions each frame.
 bone_world = entity_world × skeleton_pose × bone_bind_inverse × local_point
 ```
 
-A model is rigged once in a resting posture called the **bind pose** — arms
-down, standing straight — and every vertex is authored relative to its bone as
+A model is rigged once in a resting posture called the **bind pose** (arms
+down, standing straight), and every vertex is authored relative to its bone as
 that bone sits in that one fixed posture. `bone_bind_inverse` undoes the
 bone's original resting transform, leaving the vertex expressed purely
 relative to the bone, with the authoring pose divided back out. `skeleton_pose`
@@ -508,7 +508,7 @@ shooter position `o`, solve for a positive time `t`:
 (v·v - s²)t² + 2((p-o)·v)t + (p-o)·(p-o) = 0
 ```
 
-Get from one line to the other by squaring both sides — legal here because
+Get from one line to the other by squaring both sides: legal here because
 both sides are distances, so neither can be negative. Write `q = p - o` for
 the target's position relative to the shooter, so the constraint reads
 `|q + vt| = st`. Squaring a vector's length turns it into a dot product with

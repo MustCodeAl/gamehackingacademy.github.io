@@ -125,7 +125,7 @@ your disk.
 
 That distinction has practical teeth. If you download `mod.zip` and
 `mod.zip.sha256` from the same page, and someone is able to change that page,
-they can change both — and the two will agree perfectly:
+they can change both, and the two will agree perfectly:
 
 ```mermaid
 flowchart TD
@@ -133,7 +133,7 @@ flowchart TD
     P --> H["mod.zip.sha256<br/>(attacker's hash of those bytes)"]
     Z --> V{"you hash mod.zip<br/>and compare"}
     H --> V
-    V -->|"matches"| M["verification succeeds —<br/>but proves nothing:<br/>the attacker wrote both files"]
+    V -->|"matches"| M["verification succeeds<br/>but proves nothing:<br/>the attacker wrote both files"]
 ```
 
 Verification reports success and has proven nothing. A hash is only worth

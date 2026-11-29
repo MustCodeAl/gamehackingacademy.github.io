@@ -160,13 +160,13 @@ The same layout accounts for every mask in the walk below:
 - **`& 0x1FF`** keeps nine bits, because `0x1FF` is 511 and each table holds
   512 entries. Nine bits is not a coincidence: 512 entries of eight bytes each
   comes to exactly 4,096 bytes, so every page table is itself exactly one page.
-- **`& 0xFFF`** keeps twelve bits — the offset within a 4 KiB page, since
+- **`& 0xFFF`** keeps twelve bits: the offset within a 4 KiB page, since
   `0xFFF` is 4,095.
 - **`& 0x000F_FFFF_FFFF_F000`** keeps bits 12 through 51 of an entry. The low
   twelve bits are cleared because an entry stores flags there (present,
   writable, user-accessible, large-page), and the high bits are cleared because
   they hold further flags rather than address. What remains is the physical
-  address of the next table — which is page-aligned, and therefore always had
+  address of the next table, which is page-aligned, and therefore always had
   twelve spare zero bits for those flags to live in.
 
 The complete implementation masks flag bits from each next-table address:
@@ -240,7 +240,7 @@ requires those two entries to hold neighbouring physical addresses.
 
 Nothing warns you when this happens. Translating once and then reading 32
 consecutive physical bytes quietly returns 24 bytes belonging to whatever
-follows the first page in physical memory — a completely unrelated allocation,
+follows the first page in physical memory: a completely unrelated allocation,
 another process's data, or nothing mapped at all. The bytes come back looking
 perfectly ordinary.
 

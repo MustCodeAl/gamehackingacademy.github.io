@@ -353,7 +353,7 @@ game hooks.
 The cave interrupts a function in the middle of its work. That function had
 values sitting in registers and a comparison result sitting in the flags, and
 it expects to find all of them untouched when execution resumes. Everything the
-cave does — including the ordinary Rust inside `cave_body` — is free to
+cave does (including the ordinary Rust inside `cave_body`) is free to
 overwrite them. `pushfd` copies the flags onto the stack and `pushad` then copies all eight
 general-purpose registers; `popad` and `popfd` restore them in the opposite
 order, so the interrupted function never notices that anything

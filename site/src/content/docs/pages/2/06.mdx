@@ -48,11 +48,11 @@ flowchart TD
 
 A responsible detour has:
 
-1. **hook site** — the instructions being replaced;
-2. **saved bytes** — an exact copy of those original instructions;
-3. **cave** — memory where the new code can execute;
-4. **extra logic** — the observation or change;
-5. **return address** — the first untouched instruction after the hook.
+1. **hook site**: the instructions being replaced;
+2. **saved bytes**: an exact copy of those original instructions;
+3. **cave**: memory where the new code can execute;
+4. **extra logic**: the observation or change;
+5. **return address**: the first untouched instruction after the hook.
 
 If any one is wrong, the game may crash or behave strangely.
 
@@ -80,7 +80,7 @@ A five-byte jump written over it covers `8B 01 8D 74 26` and strands the final
 leftover tail of a `lea`.” It sees a fresh byte stream beginning with `00`,
 which starts a completely different instruction that swallows whatever follows
 as its operands. Execution continues confidently into nonsense, and the crash
-usually surfaces somewhere unrelated a few instructions later — which is what
+usually surfaces somewhere unrelated a few instructions later, which is what
 makes this mistake so hard to diagnose after the fact.
 
 <MemoryStrip

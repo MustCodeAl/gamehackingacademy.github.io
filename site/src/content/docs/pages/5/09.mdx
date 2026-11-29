@@ -133,7 +133,7 @@ delay it until after clipping.
 
 If `w` is zero, the division is undefined. In the convention used in this
 lesson, where a point in front of the camera has a positive `w`, a negative `w`
-puts the point behind the camera — and the division still yields a perfectly
+puts the point behind the camera, and the division still yields a perfectly
 ordinary-looking coordinate, with both signs flipped. This is the classic
 overlay bug: an enemy standing directly behind the player gets drawn on screen
 in front, mirrored to the opposite side, with the box sliding the wrong way as
@@ -154,8 +154,8 @@ x_scale = y_scale / aspect
 
 Here is where that comes from. Picture the frustum at some depth `d` straight
 ahead of the camera. Half the vertical field of view is the angle from the
-center line up to the top edge of what the camera sees, so — for a right
-triangle with that angle and an adjacent side of length `d` — the frustum's
+center line up to the top edge of what the camera sees, so, for a right
+triangle with that angle and an adjacent side of length `d`, the frustum's
 half-height at that depth is `d × tan(fov_y / 2)`. A point sitting exactly on
 that top edge has `view_y = d × tan(fov_y / 2)`, and it needs to land at the
 very top of the screen, NDC `y = 1`. Since `screen_y` is proportional to
@@ -164,7 +164,7 @@ its reciprocal: `y_scale = 1 / tan(fov_y / 2)`.
 
 Concrete numbers make the zoom effect visible. At `fov_y = 90°`, half the angle
 is `45°` and `tan(45°) = 1`, so `y_scale = 1`. Narrow the field of view to
-`60°`: half the angle is `30°`, `tan(30°) ≈ 0.577`, and `y_scale ≈ 1.732` — a
+`60°`: half the angle is `30°`, `tan(30°) ≈ 0.577`, and `y_scale ≈ 1.732`: a
 bigger multiplier, so the same `view_y / view_depth` now produces a larger NDC
 value and the scene looks zoomed in. A smaller field of view makes
 `tan(fov_y / 2)` smaller, so the scale grows and the view zooms in.
@@ -291,7 +291,7 @@ transposing until one screenshot looks plausible.
 Those three interact in a way that actively hides mistakes. Transposing a
 matrix swaps its rows and columns, and switching between row-vector and
 column-vector multiplication has precisely the same effect on the arithmetic.
-Two wrong answers therefore cancel, and the transform appears to work — for
+Two wrong answers therefore cancel, and the transform appears to work: for
 the wrong reasons:
 
 ```text
@@ -430,7 +430,7 @@ the clip range or compare against a compatible depth buffer. Do not display
 
 <MarginNote kind="brief">Projected depth belongs to the camera’s depth convention; use world or view-space distance when displaying a range in metres.</MarginNote>
 
-If all markers move incorrectly, the likely problem is matrix layout or coordinate conventions—not a random “scale constant.”
+If all markers move incorrectly, the likely problem is matrix layout or coordinate conventions, not a random “scale constant.”
 
 ## Find the matrix by behavior
 

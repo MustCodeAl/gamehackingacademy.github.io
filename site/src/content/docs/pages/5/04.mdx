@@ -235,7 +235,7 @@ walls in bright red. If the HUD, world, or later effects stay tinted, those
 assumed defaults did not match the state owned by that render pass.
 
 :::caution
-This is an exact-build, best-effort fallback—not general OpenGL state
+This is an exact-build, best-effort fallback, not general OpenGL state
 restoration. It assumes texture and color arrays are normally enabled,
 `GL_COLOR_MATERIAL` is normally disabled, the current color is white, the depth
 range is `0..1`, and the depth function is `GL_LEQUAL`. A renderer may legally

@@ -254,7 +254,7 @@ The line that confuses nearly everyone is `Bot.__index = Bot`. Two separate
 things are happening there, and it helps to state them apart.
 
 A **metatable** is a table you attach to another table to say what should
-happen when an ordinary operation on it does not work out — a key that is
+happen when an ordinary operation on it does not work out: a key that is
 missing, an addition, a comparison. Lua looks inside it for specially named
 keys such as `__index` or `__add`, and uses whatever it finds there.
 
@@ -267,7 +267,7 @@ So `setmetatable(instance, Bot)` says “if a key is missing from this instance,
 ask `Bot` what to do,” and `Bot.__index = Bot` says “what to do is: look inside
 `Bot` itself.” Compressed into one line it reads as circular; separated into
 two steps it is ordinary. Forgetting to set `__index` is the classic beginner
-mistake — the metatable is attached, every method lookup still returns `nil`,
+mistake: the metatable is attached, every method lookup still returns `nil`,
 and nothing in the error explains why.
 
 Drawn out, the whole arrangement is two references. `scout`'s metatable is

@@ -67,7 +67,7 @@ Closing the handle and unmapping the view are separate cleanup operations. The l
 <MarginNote kind="brief">The handle names the shared mapping; the view is the address where this process can access its bytes.</MarginNote>
 ## Paging-file-backed means no ordinary file is required
 
-`CreateFileMappingW` normally accepts a file handle. Passing `INVALID_HANDLE_VALUE` asks Windows for storage backed by the system paging file instead. We must provide a nonzero maximum size—in this lab, 4096 bytes.
+`CreateFileMappingW` normally accepts a file handle. Passing `INVALID_HANDLE_VALUE` asks Windows for storage backed by the system paging file instead. We must provide a nonzero maximum size: in this lab, 4096 bytes.
 
 The name starts with `Local\`, so it lives in the current logon session's local namespace. We do not use `Global\`, which can require extra privilege and makes the scope wider than this lab needs.
 
@@ -142,7 +142,7 @@ arriving in the middle of a write:
 <CellFrames id="torn-shared-read" title="A reader arrives between the length and the text" scenarios={tornReadCells} />
 
 The reader's length check passes, the UTF-8 decode very likely succeeds, and
-the text returned is simply wrong — or is half of the previous message. Writing
+the text returned is simply wrong, or is half of the previous message. Writing
 the payload before the length narrows that window without closing it, since the
 CPU and the compiler may reorder the two stores anyway. Closing it takes a
 sequence number the reader checks before and after copying, or a real

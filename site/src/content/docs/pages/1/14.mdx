@@ -236,7 +236,7 @@ fn decode_records(bytes: &[u8]) -> Result<Vec<u16>, &'static str> {
 The buffer `[4, 0, 9, 0]` decodes as two little-endian numbers, 4 and 9.
 Appending `255` makes this complete-packet parser return an error. For a
 stream being received in pieces, keeping that byte for the next read may
-be appropriate; [Lesson 8.1](/pages/6/01/) explains that distinction.
+be appropriate; [Lesson 9.1](/pages/6/01/) explains that distinction.
 This function fixes the group size at two. A zero size would panic.
 
 <MarginNote kind="clarify">chunks_exact does not certify that the entire buffer contains complete records. Checking the remainder supplies that guarantee.</MarginNote>

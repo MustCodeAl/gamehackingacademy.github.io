@@ -173,8 +173,8 @@ internal game function can be resolved here; a call into a DLL still needs the
 DLL's address at run time.
 
 After that, many internal names have served their purpose. Debug
-information can be kept — the Microsoft toolchain often puts it in a
-separate `.pdb` file — but the EXE does not need it to run. Imports and
+information can be kept (the Microsoft toolchain often puts it in a
+separate `.pdb` file), but the EXE does not need it to run. Imports and
 exports can still carry names in the executable; the next section shows
 why an imported function name may remain.
 
@@ -200,8 +200,8 @@ starting address.
 
 **Where the DLL functions will be.** The linker knows the game calls
 `MessageBoxW` in `user32.dll`, but not the address, which will not exist until
-the DLL is mapped. So it writes down the requirement — which DLL, which
-function — and leaves a table of slots for the loader to fill with real
+the DLL is mapped. So it writes down the requirement (which DLL, which
+function) and leaves a table of slots for the loader to fill with real
 addresses. That table is the <HoverCard kind="reference" href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format" body="Microsoft's PE format specification describes the import tables, including the Import Address Table, field by field.">Import Address Table</HoverCard>:
 
 <MemoryStrip
@@ -211,7 +211,7 @@ addresses. That table is the <HoverCard kind="reference" href="https://learn.mic
   caption="One Import Address Table slot. The game's code calls through the slot, so the call works only once the loader has written the real address there."
 />
 
-Lesson 6.5 hooks a program's own copy of this table — a technique that works
+Lesson 6.5 hooks a program's own copy of this table: a technique that works
 precisely because the linker left the address for someone else to fill in.
 
 ## The loader turns a file into a process

@@ -62,14 +62,14 @@ sequenceDiagram
     Code->>Windows: OpenProcess(...)
     Windows-->>Code: handle 0x12C (the process)
     Code->>Windows: CloseHandle(0x12C)
-    Note over Windows: correct — slot 0x12C is now free
+    Note over Windows: correct: slot 0x12C is now free
     Code->>Windows: CreateFile(log file)
     Windows-->>Code: handle 0x12C (the log file)
     Code->>Windows: CloseHandle(0x12C) again
     Note over Windows: the log file closes instead,<br/>and nothing reports an error
 ```
 
-Step 4 does not report an error. It closes something perfectly real — just not
+Step 4 does not report an error. It closes something perfectly real, just not
 the object you meant. The failure appears later, in unrelated code, at a moment
 that depends on the exact order in which the program happened to allocate
 handles. That timing dependence is precisely why double-close bugs are so hard
@@ -309,7 +309,7 @@ Other APIs return borrowed handles whose documentation says another component ow
 flowchart TD
     H["a HANDLE value"] --> Q{"does the API's contract say<br/>you now own a new handle?"}
     Q -->|"yes, e.g. OpenProcess,<br/>CreateEventW"| O["wrap as OwnedHandle:<br/>Drop calls CloseHandle"]
-    Q -->|"no — pseudo-handle<br/>or borrowed handle"| B["never pass it to CloseHandle"]
+    Q -->|"no: pseudo-handle<br/>or borrowed handle"| B["never pass it to CloseHandle"]
 ```
 
 Before wrapping a handle, answer:

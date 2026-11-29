@@ -88,7 +88,7 @@ in the game or scanner.
 
 ## State, type, and protection answer different questions
 
-Windows describes a region using three groups of facts — and they are independent axes, not a hierarchy:
+Windows describes a region using three groups of facts, and they are independent axes, not a hierarchy:
 
 <MarginNote kind="brief">Region state, mapping type, and access protection describe different facts; check all relevant fields before reading.</MarginNote>
 
@@ -170,7 +170,7 @@ if returned == 0 {
     break;
 }
 
-// 📏 Move from the returned base—not merely from `current`—to the first address
+// 📏 Move from the returned base (not merely from `current`) to the first address
 // after this entire run of pages with identical attributes.
 let next = (information.BaseAddress as usize)
     .checked_add(information.RegionSize)

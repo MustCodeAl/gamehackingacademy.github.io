@@ -22,8 +22,8 @@ You find gold at `0x1234_5678`, restart the game, and the address is different. 
 
 Two common reasons are:
 
-- **dynamic allocation** — the game asks for memory while it runs;
-- **ASLR**, short for Address Space Layout Randomization — Windows loads modules (the EXE and each DLL) at different base addresses between runs.
+- **dynamic allocation**: the game asks for memory while it runs;
+- **ASLR**, short for Address Space Layout Randomization: Windows loads modules (the EXE and each DLL) at different base addresses between runs.
 
 Virtual addresses belong to one process. The same numeric address in two different processes can name completely different physical memory, and a freed address can later be reused for another allocation in the same process.
 
@@ -114,14 +114,14 @@ read the pointer there     ->  0x0691_A200    the current player
 read four bytes there      ->  250            the value you wanted
 ```
 
-Notice the rhythm: add, read, add, read — and then at the last step, add and
+Notice the rhythm: add, read, add, read, and then at the last step, add and
 stop. That final `+ 0x30` produces the address *of* gold, not a pointer to
 somewhere else. Reading a pointer there instead would take the number 250,
 treat it as an address, and try to read memory at `0x0000_00FA`.
 
 That is the “one dereference too many” mistake, and it has a recognizable
-signature: the error names a very small address. Ordinary game values —
-health, gold, ammunition — are small numbers, so when one is mistakenly used
+signature: the error names a very small address. Ordinary game values
+(health, gold, ammunition) are small numbers, so when one is mistakenly used
 as an address it points at the very bottom of the address space, where nothing
 is mapped. An error mentioning an address below a few thousand almost always
 means you dereferenced a value instead of a pointer.
@@ -159,7 +159,7 @@ A result is not automatically correct. Validate it across several clean restarts
 - end at the expected value;
 - fail safely when a pointer is null or unreadable.
 
-A pointer scan finds numeric relationships that existed in its snapshots. It does not prove ownership. Large offsets, very long chains, and links through short-lived allocations are more likely to be coincidences. Normal gameplay tests—opening menus, changing maps, loading a save—exercise those ownership assumptions.
+A pointer scan finds numeric relationships that existed in its snapshots. It does not prove ownership. Large offsets, very long chains, and links through short-lived allocations are more likely to be coincidences. Normal gameplay tests (opening menus, changing maps, loading a save) exercise those ownership assumptions.
 
 <MarginNote kind="narration">A path that breaks after you load a new map probably ran through a short-lived object. Testing across menus and loads exposes that before you rely on it.</MarginNote>
 

@@ -105,7 +105,7 @@ counter()   reads the cell -> 1, writes 2, returns 2
 
 “Open” and “closed” are just those two rows: while the frame lives the upvalue
 is a slot number, and afterwards it is a value in a cell. The identity never
-changes — it is the same `count` throughout — only where it is stored.
+changes (it is the same `count` throughout) only where it is stored.
 
 That distinction predicts a specific bug. Hand the same `count` to two
 closures, then close it by copying the value into each one rather than sharing
@@ -214,7 +214,7 @@ The original `mini_vm` lab intentionally stops before functions. Extend a copy i
 
 Each stage should have a failing test before it gets more features. A small verified interpreter teaches more than a large VM whose stack layout and call/return behavior are guesses.
 
-The detailed implementation path in [Build a Lua Interpreter in Rust](https://wubingzheng.github.io/build-lua-in-rust/en/) is useful further reading for functions and closure escape. Keep your own code original, compare observable behavior with the official Lua manual, and treat the reference implementation as a guide to questions—not a source to paste from.
+The detailed implementation path in [Build a Lua Interpreter in Rust](https://wubingzheng.github.io/build-lua-in-rust/en/) is useful further reading for functions and closure escape. Keep your own code original, compare observable behavior with the official Lua manual, and treat the reference implementation as a guide to questions, not a source to paste from.
 
 The VM explains how a script keeps state and reaches a host callback. It does
 not decide whether that callback's requested game action is valid. A copied

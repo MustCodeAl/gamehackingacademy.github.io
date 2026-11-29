@@ -139,7 +139,7 @@ be internally consistent while describing the wrong entity or an impossible
 range.
 
 Watch it happen to the record above. Suppose `covered_checksum` had been written
-without the `max_health` term — an easy omission, since the field is rarely the
+without the `max_health` term: an easy omission, since the field is rarely the
 one being updated. For player 7 that shorter sum is 217 + 80 + 24,576 = 24,873,
 and 24,873 is what the record stores. Now change `max_health` from 100 to 60
 and leave the stored checksum as it is:

@@ -111,7 +111,7 @@ product, which gives the record's address.
 This is an illustrative shape, not a claimed byte-for-byte Wesnoth listing.
 
 The constant is the useful part. You do not have to infer the record size by
-finding two players and subtracting their addresses — the instruction states
+finding two players and subtracting their addresses: the instruction states
 it, because the compiler had to know the stride to generate this code at all.
 Read it off, then confirm it against two real players rather than trusting a
 single instruction.
@@ -306,7 +306,7 @@ for player in read_players(&process, table, count, &layout)? {
 
 </Frame>
 
-Refresh slowly—once or twice per second is enough for a learning tool. Constant reads waste CPU and make failures harder to follow.
+Refresh slowly: once or twice per second is enough for a learning tool. Constant reads waste CPU and make failures harder to follow.
 
 ## Exact Wesnoth 1.14.9 stat path
 

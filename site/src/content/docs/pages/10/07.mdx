@@ -84,7 +84,7 @@ Microsoft can change how a supported function is implemented while keeping its d
 
 <MarginNote kind="brief">A documented Windows function can keep its contract while the DLLs and internal layers implementing it change.</MarginNote>
 
-A **forwarded export** is not a jump instruction the loader inserts. The export table entry itself can hold a string such as `KERNELBASE.CreateFileW` in place of a code address. When `GetProcAddress` resolves that entry, it reads the string, locates the named DLL, and looks up the function there instead — following another forward if that entry also happens to be one. Whoever asked for `kernel32!CreateFileW` never sees this redirection; they get back a usable address in `KernelBase.dll` either way. That is why Microsoft can move an implementation between DLLs across Windows versions without breaking the caller's import:
+A **forwarded export** is not a jump instruction the loader inserts. The export table entry itself can hold a string such as `KERNELBASE.CreateFileW` in place of a code address. When `GetProcAddress` resolves that entry, it reads the string, locates the named DLL, and looks up the function there instead: following another forward if that entry also happens to be one. Whoever asked for `kernel32!CreateFileW` never sees this redirection; they get back a usable address in `KernelBase.dll` either way. That is why Microsoft can move an implementation between DLLs across Windows versions without breaking the caller's import:
 
 ```mermaid
 flowchart LR

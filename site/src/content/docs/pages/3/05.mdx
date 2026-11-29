@@ -101,7 +101,7 @@ capacity_end - begin = 0x400 = 4×256         = 1024 bytes
 
 The gap between `end` and `capacity_end` is the container's spare room. That is
 exactly why the count has to come from `end` rather than from the size of the
-allocation — using the allocation would report 32 entities, 22 of which were
+allocation: using the allocation would report 32 entities, 22 of which were
 never constructed.
 
 <MarginNote kind="alternative">Think of a bookshelf with empty slots: begin is the left end, end is just after the last book, capacity end is the shelf's far edge. Count books, not slots.</MarginNote>

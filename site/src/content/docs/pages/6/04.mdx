@@ -351,7 +351,7 @@ packet is thrown away. It gets worse from there: `current` never advances past
 `65535`, so every sequence number after the wrap looks old in the same way, and
 the connection appears to stop receiving updates entirely.
 
-The modular test asks a different question — how far forward is `incoming` from
+The modular test asks a different question: how far forward is `incoming` from
 `current`, counting the wrap? `(0 - 65535) mod 65536` is `1`, a single step
 ahead, so the packet is accepted and `current` moves on. Accept only while that
 distance stays inside an agreed window such as `1..=32767`. A distance of

@@ -27,7 +27,7 @@ const actors = [
 	], { o: 0 }),
 	group('request', 337, 188, [
 		rect('requestBox', 0, 0, 123, 61, { role: 'input' }),
-		text('requestFields', 9, 18, ['select_entity', 'entity_id: 7', 'based_on: 41'], { size: 11, mono: true }),
+		text('requestFields', 9, 18, ['select_entity', 'id: 7', 'based_on: 41'], { size: 11, mono: true }),
 	], { o: 0 }),
 	cell('lookup', 178, 262, 126, 28, 'lookup entity 7', { size: 12, role: 'process', o: 0 }),
 	line('lookupRoute', 175, 270, 84, 170, { arrow: true, role: 'process', draw: 0, o: 0 }),

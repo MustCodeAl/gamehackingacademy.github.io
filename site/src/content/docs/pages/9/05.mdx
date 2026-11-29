@@ -38,7 +38,7 @@ C:\Users\Player\startup.bat
 
 If an installer joins those names directly onto the chosen mod directory, `..`
 or an absolute path can escape the folder. Joining is not a containment
-operation — it is string concatenation with a separator, and it will happily
+operation: it is string concatenation with a separator, and it will happily
 build a path that leads somewhere else entirely:
 
 ```text
@@ -243,7 +243,7 @@ If validation fails, delete only the known staging directory. The game remains u
 
 ## Treat file extensions as hints
 
-Renaming an executable to `grass.png` does not make it an image. For formats you understand, inspect the **magic bytes** — fixed bytes at the start of a file that identify its format — and parse headers:
+Renaming an executable to `grass.png` does not make it an image. For formats you understand, inspect the **magic bytes** (fixed bytes at the start of a file that identify its format) and parse headers:
 
 <SpeedType id="png-signature-check" title="Type the PNG signature check" recall={[{"text": "looks_like_png", "hint": "Recall the name of this prefix-checking helper."}, {"text": "bytes: &[u8]", "hint": "Borrow a slice of bytes without taking ownership."}, {"text": "starts_with", "hint": "Check the beginning of the slice against the signature."}]}>
 

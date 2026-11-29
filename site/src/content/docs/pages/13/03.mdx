@@ -103,7 +103,7 @@ it are kept apart.
 ```mermaid
 flowchart TD
     S["Sources of an anti-debug signal"] --> A["the loader wrote it down:<br/>PEB.BeingDebugged @ +0x02,<br/>NtGlobalFlag, heap Flags/ForceFlags"]
-    S --> B["kernel bookkeeping:<br/>NtQueryInformationProcess —<br/>ProcessDebugPort / ProcessDebugObjectHandle"]
+    S --> B["kernel bookkeeping:<br/>NtQueryInformationProcess<br/>ProcessDebugPort / ProcessDebugObjectHandle"]
     S --> C["its own code:<br/>a checksum notices a 0xCC byte"]
     S --> D["thread context:<br/>DR0-DR3, DR7 in a suspended thread"]
     S --> E["who handles an exception first"]
@@ -129,8 +129,8 @@ Again a record, held somewhere else.
 with `0xCC`. A checksum over its own instructions notices that change.
 
 **Thread context.** A hardware breakpoint changes no code bytes, so a checksum
-misses it entirely. It lives in the CPU's debug registers — `DR0` through `DR3`
-holding addresses, `DR7` holding enable and condition bits — and those
+misses it entirely. It lives in the CPU's debug registers (`DR0` through `DR3`
+holding addresses, `DR7` holding enable and condition bits) and those
 registers are part of a thread's saved context. `GetThreadContext` reads that
 saved context from a *suspended target thread*, which is how a debugger inspects
 a thread and how a program can inspect one of its own other threads. Windows explicitly says a

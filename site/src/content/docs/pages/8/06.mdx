@@ -377,7 +377,7 @@ fn ask_lab_window_to_refresh(window: HWND) -> anyhow::Result<usize> {
     let mut message_result = 0_usize;
 
     // 🛡️ This custom message belongs to our own lab window. It carries only
-    // integer values—never a pointer into this process.
+    // integer values, never a pointer into this process.
     let delivered = unsafe {
         SendMessageTimeoutW(
             window,

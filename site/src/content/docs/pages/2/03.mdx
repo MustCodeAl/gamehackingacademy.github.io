@@ -20,8 +20,8 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 
 A breakpoint asks the debugger to pause when a specific event happens. The two kinds we use most are:
 
-- **code breakpoint** — pause when the CPU reaches an instruction;
-- **memory breakpoint** — pause when code reads, writes, or executes at an address.
+- **code breakpoint**: pause when the CPU reaches an instruction;
+- **memory breakpoint**: pause when code reads, writes, or executes at an address.
 
 The pause is useful because the thread's register state and instruction location
 are still available. A code breakpoint normally stops before its instruction;
@@ -63,7 +63,7 @@ A hardware breakpoint uses CPU debug registers to watch a small address range. I
 />
 
 The debug registers can watch for a write, for a read *or* write, or for an
-execute — x86 has no read-only setting. A debugger that offers a pure read
+execute: x86 has no read-only setting. A debugger that offers a pure read
 breakpoint implements it another way, usually with page protection.
 
 Choose the narrowest event that answers your question:
@@ -74,8 +74,8 @@ Choose the narrowest event that answers your question:
 
 Access breakpoints can fire constantly. More pauses do not automatically mean more understanding.
 
-Hardware watchpoints are limited resources—x86 provides only a small number of
-debug-address registers per thread—and supported widths/alignment are
+Hardware watchpoints are limited resources: x86 provides only a small number of
+debug-address registers per thread, and supported widths/alignment are
 restricted. A debugger may emulate larger memory watches with guarded pages (whole 4096-byte blocks of memory that trap on any access),
 which is noisier because unrelated data on the same page can trigger.
 

@@ -90,7 +90,7 @@ fn weak_name_based_policy(command: LabCommand) -> bool {
 ```mermaid
 flowchart LR
     A["WriteMemory"] -->|"name matches the denylist"| B["blocked"]
-    C["ApplyPatch"] -->|"name is not on the denylist"| D["allowed —<br/>but changes state too"]
+    C["ApplyPatch"] -->|"name is not on the denylist"| D["allowed<br/>but changes state too"]
 ```
 
 The weakness is **coverage by spelling**. Adding more forbidden names would
@@ -119,7 +119,7 @@ a question about names cannot.
 <MarginNote kind="alternative">Group the toy commands by what they change, like sorting tools by their job rather than by the name printed on the handle.</MarginNote>
 
 `effect_of` is now the single place that judgement lives. Adding a command to
-the lab means classifying it there, and the `match` makes that unavoidable —
+the lab means classifying it there, and the `match` makes that unavoidable:
 leave the new variant out and the code does not compile. The denylist that
 would have needed extending forever has become a decision the compiler insists
 you make once.
@@ -271,8 +271,8 @@ events.push(format!("allowed {command:?}"));
 flowchart TD
     A["command arrives"] --> B{"effect_based_policy?"}
     B -->|"allowed"| C["events.push(allowed)"]
-    B -->|"denied — old code"| D["return Denied,<br/>no event recorded"]
-    B -->|"denied — fixed code"| E["events.push(Denied)"]
+    B -->|"denied: old code"| D["return Denied,<br/>no event recorded"]
+    B -->|"denied: fixed code"| E["events.push(Denied)"]
 ```
 
 This is a **telemetry gap** (a missing record of what happened), not a control bypass. It still matters because a

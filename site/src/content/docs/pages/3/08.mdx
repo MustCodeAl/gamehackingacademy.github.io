@@ -97,7 +97,7 @@ That supports a tentative contract:
 type GhaStart = unsafe extern "system" fn(argument: *mut core::ffi::c_void) -> u32;
 ```
 
-`extern "system"` selects the platform's Windows **ABI**—application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level API. `unsafe` is required here: the compiler cannot prove that a raw address really points to a function with this exact contract.
+`extern "system"` selects the platform's Windows **ABI**: application binary interface, the complete machine-level agreement between compiled pieces: which registers or stack slots carry arguments, who cleans up the stack, and where the return value lands. It is the compiled counterpart to a source-level API. `unsafe` is required here: the compiler cannot prove that a raw address really points to a function with this exact contract.
 
 ## Where each part of the contract shows up
 

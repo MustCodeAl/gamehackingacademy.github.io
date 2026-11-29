@@ -351,7 +351,7 @@ fn main() {
 
 ## Understand the connection race
 
-A client can open the pipe after `CreateNamedPipeW` creates it but just before the server calls `ConnectNamedPipe`. Windows then returns `ERROR_PIPE_CONNECTED`. That does not mean the connection failed—it means the client already won the race.
+A client can open the pipe after `CreateNamedPipeW` creates it but just before the server calls `ConnectNamedPipe`. Windows then returns `ERROR_PIPE_CONNECTED`. That does not mean the connection failed: it means the client already won the race.
 
 <MarginNote kind="narration">A client can connect before the server starts waiting; that successful connection must not be mistaken for a failed session.</MarginNote>
 

@@ -56,7 +56,7 @@ ordered sequence of vertex indices:
 
 The call does not directly identify a model. OpenGL combines those indices with
 the currently bound vertex attributes, textures, transforms, and other state. One
-character may require several draws—body, head, weapon, shadow—and one draw may
+character may require several draws (body, head, weapon, shadow) and one draw may
 contain many instances or a batch of unrelated objects.
 
 <MarginNote kind="brief">A draw request identifies submitted geometry and bound state, not one complete game object.</MarginNote>
@@ -275,8 +275,8 @@ struct DrawFingerprint {
 `call_site` distinguishes engine submission paths, but compiler inlining and
 updates can change it. `texture` can identify a material in one scene, but skins,
 quality settings, and atlases can change it. A feature can be trusted to
-identify a category only after changing one thing at a time — the model, the
-map, a graphics setting — leaves it pointing at the same objects.
+identify a category only after changing one thing at a time (the model, the
+map, a graphics setting) leaves it pointing at the same objects.
 
 This is a classification problem. A threshold such as `count > 500` separates the examples you observed, not necessarily the concept “player.” Test it against weapons, detailed scenery, menus, different models, and different graphics settings. Report false positives (something your classifier caught that is not a player) and false negatives (a player your classifier missed) instead of quietly turning a correlation into a definition.
 
@@ -353,7 +353,7 @@ inherits:
 depth buffer after projection, by remapping the normalized `-1..1` range onto
 whatever window-space interval you pass in. The default call is
 `glDepthRange(0.0, 1.0)`: keep every fragment's real depth. Calling
-`glDepthRange(0.0, 0.0)` instead collapses that mapping to a single point —
+`glDepthRange(0.0, 0.0)` instead collapses that mapping to a single point:
 every fragment's stored depth becomes `0.0`, the value reserved for the
 nearest possible surface, no matter how far away the vertex actually was.
 `GL_LEQUAL` passes a fragment whose depth is less than or equal to the stored

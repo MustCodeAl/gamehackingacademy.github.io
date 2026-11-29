@@ -122,10 +122,12 @@ Microsoft’s own driver security guidance begins with the same design question:
 Loading a driver puts new code into ring 0, so Windows checks where a driver
 came from before loading it. 64-bit Windows refuses kernel-mode code without a
 valid digital signature, the kind of signature [Lesson 10.8](/pages/9/07/)
-checked on game files. Since Windows 10 version 1607, on a PC with Secure Boot
-on, a new driver must be signed by Microsoft itself, through its hardware
-developer program, which requires the publisher to prove its identity with an
-extended-validation certificate. **Secure Boot** is the firmware check that
+checked on game files. Since Windows 10 version 1607, on a fresh install with
+Secure Boot on, a new driver must be signed by Microsoft itself, through its
+hardware developer program, which requires the publisher to prove its identity
+with an extended-validation certificate. (Machines upgraded from older Windows,
+and drivers signed with certificates issued before July 2015, are the
+exceptions that still load older signatures.) **Secure Boot** is the firmware check that
 allows only signed boot components to start, which also keeps these signature
 checks from being relaxed before Windows is running. Developers' test-signing
 modes relax them on purpose, so they belong only on a disposable test machine,

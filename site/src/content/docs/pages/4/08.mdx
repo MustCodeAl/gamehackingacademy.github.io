@@ -52,7 +52,7 @@ The producer (the sampler) never waits for disk. The consumer (the writer thread
 
 A **fault** is one thing going wrong: the disk pauses, a queue fills, the target
 closes, or the writer thread exits. A **failure** is the recorder breaking its
-promise to the learner—for example, inventing continuous data after samples
+promise to the learner, for example, inventing continuous data after samples
 were lost or labeling an incomplete file as clean.
 
 The design cannot prevent every fault. It can keep each one from becoming a

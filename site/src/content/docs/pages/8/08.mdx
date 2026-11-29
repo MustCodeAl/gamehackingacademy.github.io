@@ -19,14 +19,15 @@ import MarginNote from '../../../../components/kit/MarginNote.astro';
 import SpeedType from '../../../../components/kit/SpeedType.astro';
 
 
-The tool architecture in [Lesson 8.9](/pages/8/10/) gives snapshots, commands,
-features, and cleanup separate owners; this lesson repeats the parts it needs.
-Rendering adds a timing constraint:
+The next lesson, [Lesson 8.9](/pages/8/10/), organizes a whole tool so that
+snapshots, commands, features, and cleanup each have one owner. This lesson
+repeats the few parts of that design that rendering needs, so you can read it
+first. Rendering adds a timing constraint:
 positions and the camera that projects them must describe the same captured
 update. A well-organized tool can still draw incorrect markers if those values
 come from different moments.
 
-This lesson applies that architecture to radar, overlays, aim analysis, and
+This lesson applies those ownership rules to radar, overlays, aim analysis, and
 render hooks. The snippets describe interfaces inside a combined tool; the
 complete dispatcher and patch owners are linked below.
 
@@ -442,7 +443,7 @@ cargo build --release --target i686-pc-windows-msvc
   .\target\i686-pc-windows-msvc\release\gha_windows_labs.dll
 ```
 
-The complete compiled implementation—including export lookup, the naked cave, exact-byte verification, both graphics modes, and restoration—is in [`opengl_hooks.rs`](/windows-labs/src/windows_impl/opengl_hooks.rs). The hotkey worker is in [`dll.rs`](/windows-labs/src/windows_impl/dll.rs).
+The complete compiled implementation (including export lookup, the naked cave, exact-byte verification, both graphics modes, and restoration) is in [`opengl_hooks.rs`](/windows-labs/src/windows_impl/opengl_hooks.rs). The hotkey worker is in [`dll.rs`](/windows-labs/src/windows_impl/dll.rs).
 
 <GitHub path="windows-labs/src/windows_impl/opengl_hooks.rs" />
 
